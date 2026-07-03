@@ -1,0 +1,18 @@
+{
+  "model_type": "ViT-Inspired (Patch Attention + GradientBoosting)",
+  "patch_size": 16,
+  "img_size": 224,
+  "num_patches": 196,
+  "feature_dim": 42,
+  "total_samples": 1265,
+  "train_samples": 1012,
+  "test_samples": 253,
+  "test_accuracy": 0.9644,
+  "roc_auc": 0.8561,
+  "f1_score": 0.9817,
+  "precision": 0.9719,
+  "recall": 0.9918,
+  "cv_mean_accuracy": 0.9644,
+  "cv_std_accuracy": 0.0061,
+  "training_time_sec": 11.4
+}

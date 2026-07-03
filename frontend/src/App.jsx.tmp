@@ -1,0 +1,395 @@
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  Activity, Zap, Cpu, Globe, Search,
+  Microscope, FileText, Shield, Fingerprint, BarChart3,
+  History as HistoryIcon
+} from 'lucide-react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { Points, PointMaterial, Float } from '@react-three/drei';
+import * as THREE from 'three';
+
+// ── Background Network Nodes ──────────────────────────────────────
+function NetworkBackground() {
+  return (
+    <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none opacity-40">
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {/* Abstract network lines based on the image background */}
+        <line x1="0" y1="20%" x2="20%" y2="40%" stroke="#22d3ee" strokeWidth="1" opacity="0.3" />
+        <line x1="20%" y1="40%" x2="10%" y2="70%" stroke="#22d3ee" strokeWidth="1" opacity="0.3" />
+        <line x1="10%" y1="70%" x2="0%" y2="90%" stroke="#22d3ee" strokeWidth="1" opacity="0.3" />
+        <circle cx="20%" cy="40%" r="4" fill="#22d3ee" />
+        <circle cx="20%" cy="40%" r="12" fill="url(#glow)" />
+        <circle cx="10%" cy="70%" r="6" fill="#22d3ee" />
+        <circle cx="10%" cy="70%" r="20" fill="url(#glow)" />
+        
+        <line x1="100%" y1="10%" x2="80%" y2="30%" stroke="#22d3ee" strokeWidth="1" opacity="0.3" />
+        <line x1="80%" y1="30%" x2="90%" y2="60%" stroke="#22d3ee" strokeWidth="1" opacity="0.3" />
+        <circle cx="80%" cy="30%" r="5" fill="#22d3ee" />
+        <circle cx="80%" cy="30%" r="15" fill="url(#glow)" />
+        <circle cx="90%" cy="60%" r="3" fill="#22d3ee" />
+      </svg>
+    </div>
+  );
+}
+
+// ── 3D Bio-Mechanical Lung Core ─────────────────────────────────
+function BioLung3D() {
+  const points = useMemo(() => {
+    const p = new Float32Array(15000 * 3);
+    for (let i = 0; i < 15000; i++) {
+      const isLeft = Math.random() > 0.5;
+      const xOffset = isLeft ? -5 : 5;
+      const t = Math.random() * Math.PI * 2;
+      const u = Math.acos(2 * Math.random() - 1);
+      const r = (6 + Math.sin(u) * 2) * Math.pow(Math.random(), 0.5);
+      p[i * 3] = r * Math.sin(u) * Math.cos(t) * 0.8 + xOffset;
+      p[i * 3 + 1] = r * Math.cos(u) * 1.6;
+      p[i * 3 + 2] = r * Math.sin(u) * Math.sin(t) * 0.6;
+    }
+    return p;
+  }, []);
+
+  return (
+    <group rotation={[0.1, 0, 0]}>
+      <Points positions={points} stride={3} frustumCulled={false}>
+        <PointMaterial transparent color="#22d3ee" size={0.05} sizeAttenuation depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.6} />
+      </Points>
+      <mesh position={[0, 4, 0]}>
+        <cylinderGeometry args={[0.2, 0.4, 8, 16]} />
+        <meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={2} transparent opacity={0.3} />
+      </mesh>
+    </group>
+  );
+}
+
+// ── UI Mini Components ──────────────────────────────────────────
+const MiniGraph = ({ color }) => (
+  <svg width="60" height="20" viewBox="0 0 60 20" className="opacity-80">
+    <polyline points="0,15 10,10 20,18 30,5 40,12 50,2 60,10" fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
+    <circle cx="50" cy="2" r="2" fill={color} />
+  </svg>
+);
+
+const TapeWheel = ({ delay }) => (
+  <div className="relative w-16 h-16 rounded-full border-2 border-cyan-500/30 flex items-center justify-center bg-black/40 shadow-[inset_0_0_15px_rgba(34,211,238,0.2)]">
+    <div className={`absolute w-full h-full animate-spin-slow`} style={{ animationDelay: delay }}>
+      <div className="w-2 h-2 bg-cyan-400 rounded-full absolute top-1 left-1/2 -translate-x-1/2 shadow-[0_0_10px_#22d3ee]" />
+      <div className="w-1.5 h-1.5 bg-cyan-500/50 rounded-full absolute bottom-2 left-1/4" />
+      <div className="w-1.5 h-1.5 bg-cyan-500/50 rounded-full absolute bottom-2 right-1/4" />
+    </div>
+    <div className="w-6 h-6 rounded-full border border-cyan-500/50 bg-[#0a1520] z-10" />
+  </div>
+);
+
+// ── Main Application ─────────────────────────────────────────────
+export default function App() {
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [telemetry, setTelemetry] = useState({ cpu: 0, ram: 73.1, latency: 30.7, nodes: 4 });
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setSelectedImage(file);
+      setPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const detect = async () => {
+    if (!selectedImage) return;
+    setLoading(true);
+    setTimeout(() => {
+      setResult({ prediction: "No TB Detected", confidence: 0.98 });
+      setLoading(false);
+    }, 2000);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#050b10] text-slate-300 font-sans p-6 relative overflow-hidden flex flex-col justify-center items-center selection:bg-cyan-500/40">
+      
+      {/* Background & 3D Layer */}
+      <NetworkBackground />
+      <div className="absolute inset-0 z-0 flex items-center justify-center opacity-80 pointer-events-none scale-125">
+         <Canvas camera={{ position: [0, 0, 30], fov: 40 }} dpr={[1, 2]}>
+           <ambientLight intensity={0.5} />
+           <pointLight position={[0, 0, 10]} intensity={2} color="#22d3ee" />
+           <Float speed={2} rotationIntensity={0.2} floatIntensity={0.5}>
+             <BioLung3D />
+           </Float>
+         </Canvas>
+      </div>
+
+      {/* --- MASSIVE GLASS UI WRAPPER --- */}
+      <div className="relative z-10 w-[1800px] max-w-[95vw] h-[95vh] max-h-[1000px] rounded-[3rem] border border-cyan-500/20 bg-gradient-to-b from-[#0a1828]/80 to-[#050b10]/90 backdrop-blur-md shadow-[0_0_100px_rgba(0,0,0,0.8),inset_0_0_60px_rgba(34,211,238,0.05)] overflow-hidden flex flex-col">
+        
+        {/* Glowing Edges */}
+        <div className="absolute left-0 top-1/4 bottom-1/4 w-[2px] bg-cyan-400 shadow-[0_0_20px_2px_#22d3ee] rounded-full" />
+        <div className="absolute right-0 top-1/4 bottom-1/4 w-[2px] bg-cyan-400 shadow-[0_0_20px_2px_#22d3ee] rounded-full" />
+
+        {/* --- HEADER --- */}
+        <header className="flex justify-between items-center px-12 pt-10 pb-6 relative">
+          
+          {/* Logo Section */}
+          <div className="flex items-center gap-4 flex-1">
+            <div className="w-14 h-14 border border-cyan-400 rounded-2xl flex items-center justify-center bg-cyan-500/10 shadow-[0_0_20px_rgba(34,211,238,0.2)]">
+               <Microscope size={28} className="text-cyan-400" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-wider text-white">TB-OS <span className="text-cyan-400 font-normal">V2.0</span></h1>
+              <p className="text-[10px] font-bold tracking-[0.2em] text-cyan-500/80 uppercase mt-0.5">Multimodal Bio-Intelligence</p>
+            </div>
+          </div>
+
+          {/* Center Metrics (Curved Cutout Style) */}
+          <div className="flex-1 flex justify-center">
+            <div className="relative px-8 py-2 border-t border-cyan-500/30 flex gap-8 items-center bg-gradient-to-b from-cyan-500/5 to-transparent rounded-t-[2rem]">
+               <div className="absolute -left-6 top-0 w-6 h-full border-t border-r border-cyan-500/30 rounded-tr-3xl" />
+               <div className="absolute -right-6 top-0 w-6 h-full border-t border-l border-cyan-500/30 rounded-tl-3xl" />
+               
+               {[
+                 { label: "NEURAL COMPUTE", val: "0%", icon: Cpu },
+                 { label: "SYNAPSE RAM", val: "73.1%", icon: Zap },
+                 { label: "API LATENCY", val: "30.7ms", icon: Activity },
+                 { label: "NODES LINKED", val: "04", icon: Globe }
+               ].map((m, i) => (
+                 <div key={i} className="flex flex-col items-center gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <m.icon size={12} className="text-cyan-400" />
+                      <span className="text-[8px] font-bold tracking-widest text-slate-500 uppercase">{m.label}</span>
+                    </div>
+                    <span className="text-sm font-bold text-white">{m.val}</span>
+                 </div>
+               ))}
+            </div>
+          </div>
+
+          {/* Right Buttons */}
+          <div className="flex-1 flex justify-end items-center gap-6">
+            <button className="text-xs font-bold text-slate-400 hover:text-white transition-colors">Documentation</button>
+            <button className="text-xs font-bold text-slate-400 hover:text-white transition-colors">Lab Protocols</button>
+            <div className="px-4 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
+              <span className="text-[10px] font-bold text-emerald-400 tracking-widest uppercase">NODES ONLINE</span>
+            </div>
+          </div>
+        </header>
+
+        {/* --- MAIN CONTENT GRID --- */}
+        <main className="flex-1 grid grid-cols-12 gap-8 px-12 relative">
+          
+          {/* LEFT COLUMN */}
+          <div className="col-span-3 flex flex-col pt-8 pb-12 gap-8">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/10">
+                <Zap size={12} className="text-cyan-400" />
+                <span className="text-[9px] font-bold text-cyan-400 tracking-widest uppercase">LATEST MODEL: RESNET-CSV FUSION</span>
+              </div>
+              <h2 className="text-5xl font-black text-white leading-[1.1] tracking-tight">
+                Accelerating <br />
+                <span className="text-cyan-400 drop-shadow-[0_0_15px_rgba(34,211,238,0.4)]">TB Risk Discovery.</span>
+              </h2>
+              <p className="text-sm text-slate-400 leading-relaxed max-w-[90%]">
+                Unlock deeper clinical insights by fusing high-resolution microscopy with comprehensive blood metabolomics. Our AI engine delivers precise risk scoring in seconds.
+              </p>
+            </div>
+
+            <div className="mt-auto">
+              <label className="cursor-pointer block group">
+                <input type="file" className="hidden" onChange={handleFileChange} accept="image/*" />
+                <div className="relative w-full aspect-square max-w-[320px] rounded-3xl border border-cyan-500/40 bg-[#0a1828]/80 backdrop-blur-md flex flex-col items-center justify-center shadow-[0_0_40px_rgba(34,211,238,0.1),inset_0_0_30px_rgba(34,211,238,0.05)] overflow-hidden transition-all hover:border-cyan-400">
+                  {/* Grid Background */}
+                  <div className="absolute inset-0 bg-[linear-gradient(rgba(34,211,238,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.1)_1px,transparent_1px)] bg-[size:40px_40px] opacity-30" />
+                  
+                  {/* Glowing inner box border */}
+                  <div className="absolute inset-4 border border-cyan-500/30 rounded-2xl shadow-[inset_0_0_20px_rgba(34,211,238,0.1)] pointer-events-none" />
+
+                  {preview ? (
+                    <img src={preview} className="absolute inset-0 w-full h-full object-cover rounded-3xl opacity-60 mix-blend-screen" alt="upload" />
+                  ) : (
+                    <div className="relative z-10 flex flex-col items-center">
+                      <div className="p-4 rounded-2xl bg-cyan-500/10 mb-4 shadow-[0_0_30px_rgba(34,211,238,0.2)]">
+                        <Microscope size={48} className="text-cyan-400" />
+                      </div>
+                      <span className="text-base font-bold text-white tracking-wide">Microscopy Image</span>
+                      <span className="text-[10px] text-slate-500 mt-2 uppercase tracking-widest">JPG, PNG, TIFF.. Up to 100MB</span>
+                    </div>
+                  )}
+                </div>
+              </label>
+            </div>
+          </div>
+
+          {/* CENTER COLUMN */}
+          <div className="col-span-6 relative flex flex-col items-center justify-end pb-12">
+            
+            {/* Floating Biomarker Stream Panel */}
+            <div className="absolute left-0 bottom-48 w-64 bg-[#0a1828]/90 border border-cyan-500/30 rounded-2xl p-4 backdrop-blur-xl shadow-[0_20px_40px_rgba(0,0,0,0.5)]">
+              <div className="flex items-center gap-2 mb-4 border-b border-white/5 pb-2">
+                <FileText size={14} className="text-cyan-400" />
+                <span className="text-[10px] font-bold text-white tracking-widest uppercase">BIOMARKER STREAM</span>
+              </div>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <div className="text-[9px] text-cyan-400 uppercase tracking-widest font-bold">METABOLOMIC FLOW</div>
+                    <div className="text-[8px] text-slate-500 uppercase tracking-widest">METABOLONIC FLOW</div>
+                  </div>
+                  <MiniGraph color="#22d3ee" />
+                </div>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <div className="text-[9px] text-emerald-400 uppercase tracking-widest font-bold">PROTEOMIC STREAM</div>
+                    <div className="text-[8px] text-slate-500 uppercase tracking-widest">LACTATE, CITRATE, ALANINE</div>
+                  </div>
+                  <MiniGraph color="#10b981" />
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Controls */}
+            <div className="flex items-end gap-12 z-20">
+              
+              {/* Search/Input Bar */}
+              <div className="flex flex-col gap-2">
+                <div className="flex justify-between w-full px-2">
+                  <span className="text-[10px] font-bold text-slate-400 tracking-widest">SYSTEM READY</span>
+                  <span className="text-[10px] font-bold text-cyan-500 tracking-widest animate-pulse">AWAITING INPUT</span>
+                </div>
+                <div className="flex items-center h-12 w-64 bg-[#0a1828] border border-cyan-500/30 rounded-full px-4 shadow-[inset_0_0_15px_rgba(0,0,0,0.8)]">
+                  <Search size={16} className="text-slate-500 mr-3" />
+                  <span className="text-xs text-slate-400 tracking-widest uppercase font-semibold">INITIALIZE ANALYSIS</span>
+                  <div className="ml-auto w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center">
+                    <div className="w-2 h-2 rounded-full bg-cyan-400" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Fingerprint Main Action Button */}
+              <div className="flex flex-col items-center gap-4 relative">
+                <div className="absolute -top-12 whitespace-nowrap text-center">
+                   <div className="text-sm font-bold text-white tracking-[0.2em] uppercase">INITIALIZE ANALYSIS</div>
+                   <div className="text-[9px] text-cyan-400 tracking-widest uppercase mt-1 animate-pulse">AWAITING AUTHENTICATION</div>
+                </div>
+                
+                <button onClick={detect} disabled={loading} className="relative w-28 h-28 flex items-center justify-center group active:scale-95 transition-transform">
+                  <div className="absolute inset-0 rounded-full border-4 border-[#0a1828] bg-gradient-to-b from-[#1a2d42] to-[#0a1828] shadow-[0_15px_30px_rgba(0,0,0,0.8)]" />
+                  {/* Glowing Rings */}
+                  <div className="absolute inset-[-4px] rounded-full border border-cyan-500/50 group-hover:border-cyan-400 transition-colors" />
+                  <div className="absolute inset-1 rounded-full border border-cyan-500/20" />
+                  <div className="absolute inset-4 rounded-full bg-[#050b10] shadow-[inset_0_0_20px_rgba(0,0,0,0.8)] flex items-center justify-center">
+                    {loading ? (
+                      <div className="w-10 h-10 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <Fingerprint size={40} className="text-cyan-400 drop-shadow-[0_0_10px_#22d3ee] group-hover:scale-110 transition-transform" />
+                    )}
+                  </div>
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN */}
+          <div className="col-span-3 flex flex-col pt-8 pb-12 gap-8">
+            
+            {/* Live Analytics Main Box */}
+            <div className="w-full flex-1 bg-[#0a1828]/80 border border-cyan-500/20 rounded-3xl p-6 relative flex flex-col overflow-hidden shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+               <div className="flex items-center gap-2 mb-6">
+                 <BarChart3 size={16} className="text-slate-400" />
+                 <span className="text-xs font-bold text-slate-300 tracking-widest uppercase">LIVE ANALYTICS</span>
+               </div>
+               
+               <div className="flex-1 flex items-center justify-center relative">
+                 {/* Large Center Circle */}
+                 <div className="relative w-56 h-56 rounded-full border border-cyan-500/10 flex items-center justify-center bg-gradient-to-b from-cyan-500/5 to-transparent shadow-[inset_0_0_40px_rgba(34,211,238,0.05)]">
+                    {/* Outer arc accents */}
+                    <svg className="absolute inset-[-10px] w-[calc(100%+20px)] h-[calc(100%+20px)]" viewBox="0 0 100 100">
+                      <path d="M 10 50 A 40 40 0 0 1 30 15" fill="none" stroke="#22d3ee" strokeWidth="0.5" strokeDasharray="2 4" opacity="0.5"/>
+                      <path d="M 90 50 A 40 40 0 0 0 70 85" fill="none" stroke="#22d3ee" strokeWidth="0.5" strokeDasharray="2 4" opacity="0.5"/>
+                    </svg>
+                    
+                    <div className="flex flex-col items-center z-10 text-center">
+                      <div className="mb-4 text-cyan-400 drop-shadow-[0_0_15px_#22d3ee]">
+                        {/* Abstract Logo */}
+                        <svg width="40" height="50" viewBox="0 0 40 50">
+                          <circle cx="20" cy="35" r="12" fill="currentColor" opacity="0.8" />
+                          <path d="M 20 0 L 20 25 L 10 35" stroke="currentColor" strokeWidth="3" fill="none" />
+                          <path d="M 15 15 L 25 15" stroke="currentColor" strokeWidth="2" />
+                        </svg>
+                      </div>
+                      <h3 className="text-2xl font-black text-white tracking-[0.2em] leading-tight">NEURAL<br/>STANDBY</h3>
+                      <p className="text-[7px] text-cyan-400 uppercase tracking-widest mt-2 font-bold">ANALYSING MULTI-MODALITY DATA EXPOY</p>
+                    </div>
+                 </div>
+               </div>
+
+               {/* Bottom Corners Info */}
+               <div className="absolute bottom-4 left-6 flex items-center gap-1 opacity-50">
+                 <div className="w-1 h-3 border-l border-b border-cyan-400" />
+                 <span className="text-[8px] font-bold tracking-widest uppercase">LIVE ANALYSIS</span>
+               </div>
+               <div className="absolute bottom-4 right-6 flex items-center gap-1 opacity-50">
+                 <span className="text-[8px] font-bold tracking-widest uppercase">AI ANALYSIS</span>
+                 <div className="w-1 h-3 border-r border-b border-cyan-400" />
+               </div>
+            </div>
+
+            {/* Recent Records Tape Box */}
+            <div className="w-full h-40 bg-[#0a1828]/80 border border-cyan-500/30 rounded-3xl p-5 relative shadow-[0_20px_40px_rgba(0,0,0,0.5)] flex flex-col justify-between">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <HistoryIcon size={14} className="text-slate-400" />
+                  <span className="text-[10px] font-bold text-white tracking-widest uppercase">RECENT RECORDS</span>
+                </div>
+                <button className="px-3 py-1 rounded-full border border-white/20 text-[9px] font-bold text-slate-300 tracking-widest uppercase hover:bg-white/10 transition-colors">
+                  CLEAR LOGS
+                </button>
+              </div>
+
+              {/* Tape Drive Visual */}
+              <div className="h-20 bg-[#050b10] border border-cyan-500/20 rounded-2xl relative flex items-center justify-between px-6 shadow-[inset_0_0_20px_rgba(0,0,0,1)]">
+                 <TapeWheel delay="0s" />
+                 
+                 <div className="flex-1 px-6 flex flex-col items-center">
+                   <span className="text-xs font-bold text-cyan-400 tracking-[0.3em] uppercase mb-2">WRITING LOG</span>
+                   <div className="w-full h-1 bg-slate-800 rounded-full relative overflow-hidden">
+                     <div className="absolute left-0 top-0 h-full w-1/3 bg-cyan-400 rounded-full shadow-[0_0_10px_#22d3ee] animate-pulse" />
+                   </div>
+                 </div>
+                 
+                 <TapeWheel delay="-5s" />
+
+                 {/* Glass reflection overlay */}
+                 <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent rounded-2xl pointer-events-none" />
+              </div>
+            </div>
+
+          </div>
+        </main>
+
+        {/* --- FOOTER --- */}
+        <footer className="px-12 pb-6 flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-slate-500 relative z-20">
+          <div className="flex items-center gap-2 text-cyan-400">
+             <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_#22d3ee]" />
+             <span>DIAGNOSTIC LEDGER ACTIVE</span>
+          </div>
+          <div className="flex items-center gap-8">
+             <span>ENCRYPTED RESEARCH PROTOCOL V3.5.6</span>
+             <span>GLOBAL NODE MESH: 06 LINKED</span>
+             <Globe size={14} className="text-cyan-400 opacity-60" />
+          </div>
+        </footer>
+
+      </div>
+    </div>
+  );
+}

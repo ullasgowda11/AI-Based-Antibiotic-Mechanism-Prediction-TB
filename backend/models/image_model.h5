@@ -1,0 +1,3 @@
+# Dummy image model file
+# In a real implementation, this would be a trained Keras/TensorFlow model
+# saved as .h5 file containing CNN weights for microscopy image analysis

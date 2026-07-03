@@ -1,0 +1,3 @@
+# Dummy metabolomics model file
+# In a real implementation, this would be a trained Keras/TensorFlow model
+# saved as .h5 file containing Dense Neural Network weights for metabolomics analysis

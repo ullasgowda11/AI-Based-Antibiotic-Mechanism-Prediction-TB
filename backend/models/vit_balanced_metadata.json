@@ -1,0 +1,21 @@
+{
+  "model_type": "ViT-Inspired GBM (Balanced Dataset)",
+  "patch_size": 16,
+  "img_size": 224,
+  "feature_dim": 42,
+  "total_samples": 2265,
+  "new_dataset_samples": 1000,
+  "old_dataset_samples": 1265,
+  "positive_samples": 1318,
+  "negative_samples": 947,
+  "train_samples": 1812,
+  "test_samples": 453,
+  "test_accuracy": 0.9536,
+  "roc_auc": 0.9818,
+  "f1_score": 0.9597,
+  "precision": 0.9728,
+  "recall": 0.947,
+  "cv_mean_accuracy": 0.9479,
+  "cv_std_accuracy": 0.0124,
+  "training_time_sec": 26.23
+}
