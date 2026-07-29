@@ -11,6 +11,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Points, PointMaterial, OrbitControls, Float, Grid } from '@react-three/drei';
 import * as THREE from 'three';
 import { jsPDF } from 'jspdf';
+import ExternalValidationDashboard from './ExternalValidationDashboard';
 
 // ── Global Particle Field (Background) ──────────────────────────
 
@@ -616,6 +617,7 @@ export default function App() {
   const [manualMeta, setManualMeta] = useState({
     glucose: '5.0', lactate: '1.5', creatinine: '0.9', alanine: '300', citrate: '150'
   });
+  const [currentView, setCurrentView] = useState('diagnostic'); // 'diagnostic' | 'validation'
 
   useEffect(() => {
     const fetchTelemetry = async () => {
@@ -1054,20 +1056,19 @@ export default function App() {
       const formData = new FormData();
       formData.append("image", selectedImage);
 
-      let endpoint = "http://127.0.0.1:5000/predict";
+      let endpoint;
 
       if (metaMode === 'manual') {
         // Manual mode: send values as form fields to /predict/manual
         endpoint = "http://127.0.0.1:5000/predict/manual";
         Object.entries(manualMeta).forEach(([k, v]) => formData.append(k, v));
+      } else if (csvFile) {
+        // CSV mode with file: use multimodal endpoint
+        endpoint = "http://127.0.0.1:5000/predict";
+        formData.append("metabolomics", csvFile);
       } else {
-        // CSV mode
-        if (csvFile) {
-          formData.append("metabolomics", csvFile);
-        } else {
-          const csv = "glucose,lactate,creatinine,alanine,citrate\n5.6,1.8,0.9,350,55";
-          formData.append("metabolomics", new Blob([csv], { type: "text/csv" }), "data.csv");
-        }
+        // Image-only mode: no CSV provided
+        endpoint = "http://127.0.0.1:5000/predict/image";
       }
 
       const res = await fetch(endpoint, { method: "POST", body: formData });
@@ -1076,8 +1077,12 @@ export default function App() {
         setResult(data);
         setIsCritical(data.prediction === "Tuberculosis Detected");
         setHistory(prev => [{ ...data, id: Date.now(), time: new Date().toLocaleTimeString() }, ...prev]);
+      } else {
+        const err = await res.json().catch(() => ({ error: 'Unknown error' }));
+        console.error('Prediction failed:', err);
+        alert(`Analysis failed: ${err.error || 'Unknown error'}`);
       }
-    } catch (e) { console.error(e); }
+    } catch (e) { console.error('Network error:', e); }
     setLoading(false);
   };
 
@@ -1120,19 +1125,22 @@ export default function App() {
         </div>
 
         <div className="flex flex-col items-end gap-8">
-          <div className="flex gap-8">
-            <MagneticButton onClick={() => setIsCritical(!isCritical)} className={`px-6 py-3 border rounded-xl text-[16px] font-black uppercase tracking-[0.4em] transition-all ${isCritical ? 'bg-rose-500/20 border-rose-500/50 text-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.4)]' : 'bg-white/5 border-white/10 text-slate-500 hover:bg-white/10'}`}>
+          <div className="flex gap-4 items-center">
+            <MagneticButton onClick={() => setCurrentView('diagnostic')} className={`px-6 py-3 border rounded-xl text-[15px] font-black uppercase tracking-[0.3em] transition-all ${currentView === 'diagnostic' ? 'bg-cyan-500/20 border-cyan-500/60 text-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.3)]' : 'bg-white/5 border-white/10 text-slate-500 hover:bg-white/10'}`}>
+              LIVE DIAGNOSTICS
+            </MagneticButton>
+            <MagneticButton onClick={() => setCurrentView('validation')} className={`px-6 py-3 border rounded-xl text-[15px] font-black uppercase tracking-[0.3em] transition-all ${currentView === 'validation' ? 'bg-cyan-500/20 border-cyan-500/60 text-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.3)]' : 'bg-white/5 border-white/10 text-slate-500 hover:bg-white/10'}`}>
+              EXTERNAL VALIDATION
+            </MagneticButton>
+            <MagneticButton onClick={() => setIsCritical(!isCritical)} className={`px-6 py-3 border rounded-xl text-[15px] font-black uppercase tracking-[0.3em] transition-all ${isCritical ? 'bg-rose-500/20 border-rose-500/50 text-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.4)]' : 'bg-white/5 border-white/10 text-slate-500 hover:bg-white/10'}`}>
               {isCritical ? 'X-RAY ACTIVE' : 'X-RAY MODE'}
             </MagneticButton>
-            <MagneticButton onClick={generatePDF} className={`px-6 py-3 border rounded-xl text-[16px] font-black uppercase tracking-[0.4em] transition-all ${result ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/20 hover:text-white shadow-[0_0_15px_rgba(34,211,238,0.2)]' : 'bg-white/5 border-white/10 text-slate-500 hover:bg-white/10'}`}>
+            <MagneticButton onClick={generatePDF} className={`px-6 py-3 border rounded-xl text-[15px] font-black uppercase tracking-[0.3em] transition-all ${result ? 'bg-cyan-500/10 border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/20 hover:text-white shadow-[0_0_15px_rgba(34,211,238,0.2)]' : 'bg-white/5 border-white/10 text-slate-500 hover:bg-white/10'}`}>
               Export PDF
-            </MagneticButton>
-            <MagneticButton onClick={() => setShowProtocols(true)} className="px-6 py-3 bg-white/5 border border-white/10 rounded-xl text-[16px] font-black uppercase tracking-[0.4em] hover:bg-cyan-500/10 hover:border-cyan-500/40 transition-all text-slate-500 hover:text-white">
-              Lab Protocols
             </MagneticButton>
             <div className="px-6 py-3 bg-emerald-500/5 border border-emerald-500/20 rounded-xl flex items-center gap-3 shadow-[inset_0_0_20px_rgba(16,185,129,0.1)]">
               <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_15px_#10b981]" />
-              <span className="text-[16px] font-black uppercase tracking-[0.4em] text-emerald-400">NDDES ONLINE</span>
+              <span className="text-[15px] font-black uppercase tracking-[0.3em] text-emerald-400">NDDES ONLINE</span>
             </div>
           </div>
 
@@ -1156,14 +1164,16 @@ export default function App() {
         </div>
       </header>
 
-      <main className="grid grid-cols-12 gap-12 relative z-10 max-w-[1900px] mx-auto px-10 min-h-[75vh]">
-
-        {/* --- LEFT SECTOR --- */}
+      <main className="relative z-10 max-w-[1900px] mx-auto px-10 min-h-[75vh]">
+        {currentView === 'validation' ? (
+          <ExternalValidationDashboard />
+        ) : (
+          <div className="grid grid-cols-12 gap-12">
         <div className="col-span-12 lg:col-span-4 flex flex-col justify-between">
           <div className="space-y-10">
             <div className="flex items-center gap-4 bg-cyan-500/5 w-fit px-5 py-2 rounded-xl border border-cyan-500/20">
               <Shield size={14} className="text-cyan-400" />
-              <span className="text-[16px] font-black text-cyan-400 tracking-[0.4em] uppercase italic">Latest Model: ResNet-CSV Fusion</span>
+              <span className="text-[16px] font-black text-cyan-400 tracking-[0.4em] uppercase italic">Model: ViT-Ensemble v2.0</span>
             </div>
             <h2 className="text-[6rem] font-black text-white leading-[0.8] tracking-tighter">
               Accelerating <br />
@@ -1183,7 +1193,14 @@ export default function App() {
                     <div className="h-2 w-48 bg-white/5 rounded-full overflow-hidden">
                       <div className={`h-full ${result.prediction === "Tuberculosis Detected" ? "bg-rose-500" : "bg-emerald-500"}`} style={{ width: `${result.confidence * 100}%` }} />
                     </div>
-                    <div className="text-[16px] font-black text-slate-500 uppercase tracking-widest">{Math.round(result.confidence * 100)}% CONFIDENCE SCORE</div>
+                    <div className="text-[16px] font-black text-slate-500 uppercase tracking-widest">{(result.confidence * 100).toFixed(1)}% CONFIDENCE</div>
+                    {result.processing_time_ms != null && (
+                      <div className="text-[12px] font-bold text-slate-700 uppercase tracking-widest">
+                        {result.image_confidence != null && `IMG: ${(result.image_confidence * 100).toFixed(1)}%`}
+                        {result.metabolomics_confidence != null && ` · META: ${(result.metabolomics_confidence * 100).toFixed(1)}%`}
+                        {` · ${result.processing_time_ms}ms`}
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               ) : (
@@ -1422,6 +1439,8 @@ export default function App() {
             </div>
           </GlassPanel>
         </div>
+          </div>
+        )}
       </main>
 
       {/* --- HUD FOOTER --- */}

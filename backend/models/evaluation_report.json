@@ -1,0 +1,199 @@
+{
+  "image_model": {
+    "total_samples": 1000,
+    "accuracy": 97.5,
+    "roc_auc": 0.9706,
+    "f1": 0.8663,
+    "precision": 0.931,
+    "recall": 0.81,
+    "confusion_matrix": {
+      "TN": 894,
+      "FP": 6,
+      "FN": 19,
+      "TP": 81
+    },
+    "misclassified_negatives": [
+      {
+        "filename": "231229_386_57.jpg",
+        "true_label": "Negative",
+        "predicted": "Positive",
+        "confidence": 0.7046,
+        "correct": false
+      },
+      {
+        "filename": "240104_632_82.jpg",
+        "true_label": "Negative",
+        "predicted": "Positive",
+        "confidence": 0.5902,
+        "correct": false
+      },
+      {
+        "filename": "240409_689_31.jpg",
+        "true_label": "Negative",
+        "predicted": "Positive",
+        "confidence": 0.8822,
+        "correct": false
+      },
+      {
+        "filename": "240524_664_33.jpg",
+        "true_label": "Negative",
+        "predicted": "Positive",
+        "confidence": 0.5555,
+        "correct": false
+      },
+      {
+        "filename": "240524_840_47.jpg",
+        "true_label": "Negative",
+        "predicted": "Positive",
+        "confidence": 0.7186,
+        "correct": false
+      },
+      {
+        "filename": "240525_364_60.jpg",
+        "true_label": "Negative",
+        "predicted": "Positive",
+        "confidence": 0.5305,
+        "correct": false
+      }
+    ],
+    "misclassified_positives": [
+      {
+        "filename": "231226_460_59.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.1293,
+        "correct": false
+      },
+      {
+        "filename": "231226_660_63.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.0006,
+        "correct": false
+      },
+      {
+        "filename": "240118_316_43.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.1968,
+        "correct": false
+      },
+      {
+        "filename": "240307_312_60.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.3369,
+        "correct": false
+      },
+      {
+        "filename": "240307_362_59.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.1939,
+        "correct": false
+      },
+      {
+        "filename": "240307_364_51.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.4334,
+        "correct": false
+      },
+      {
+        "filename": "240307_384_96.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.0914,
+        "correct": false
+      },
+      {
+        "filename": "240307_412_58.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.2692,
+        "correct": false
+      },
+      {
+        "filename": "240307_488_14.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.1065,
+        "correct": false
+      },
+      {
+        "filename": "240307_490_28.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.4639,
+        "correct": false
+      },
+      {
+        "filename": "240307_532_91.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.3662,
+        "correct": false
+      },
+      {
+        "filename": "240307_558_81.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.0117,
+        "correct": false
+      },
+      {
+        "filename": "240307_564_25.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.4574,
+        "correct": false
+      },
+      {
+        "filename": "240528_384_86.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.0313,
+        "correct": false
+      },
+      {
+        "filename": "240528_438_19.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.2043,
+        "correct": false
+      },
+      {
+        "filename": "240528_458_89.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.1234,
+        "correct": false
+      },
+      {
+        "filename": "240603_360_64.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.0149,
+        "correct": false
+      },
+      {
+        "filename": "240603_434_85.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.3412,
+        "correct": false
+      },
+      {
+        "filename": "240603_440_39.jpg",
+        "true_label": "Positive",
+        "predicted": "Negative",
+        "confidence": 0.0141,
+        "correct": false
+      }
+    ]
+  },
+  "determinism": {
+    "image": false,
+    "metabolomics": true
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "external_microscopy": {
+    "positive": {
+      "folder": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\datasets\\external_validation\\microscopy\\positive",
+      "expected_label": "Positive",
+      "total_files_found": 0,
+      "valid_images": 0,
+      "corrupted_images": [],
+      "unreadable_files": [],
+      "unexpected_formats": [],
+      "dimension_stats": {},
+      "duplicate_hashes": [],
+      "duplicate_filenames": [],
+      "files_details": []
+    },
+    "negative": {
+      "folder": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\datasets\\external_validation\\microscopy\\negative",
+      "expected_label": "Negative",
+      "total_files_found": 0,
+      "valid_images": 0,
+      "corrupted_images": [],
+      "unreadable_files": [],
+      "unexpected_formats": [],
+      "dimension_stats": {},
+      "duplicate_hashes": [],
+      "duplicate_filenames": [],
+      "files_details": []
+    },
+    "total_valid_images": 0,
+    "total_corrupted": 0,
+    "total_duplicates": 0
+  }
+}

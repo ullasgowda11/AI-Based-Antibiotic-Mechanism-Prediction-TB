@@ -1,0 +1,509 @@
+{
+  "total_misclassifications": 25,
+  "false_positives": [
+    {
+      "filename": "231229_386_57.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Negative\\231229_386_57.jpg",
+      "ground_truth": "Negative",
+      "ground_truth_val": 0,
+      "predicted": "Positive",
+      "predicted_val": 1,
+      "confidence": 0.7046,
+      "inference_time_ms": 164.85,
+      "correct": false,
+      "outcome": "FP"
+    },
+    {
+      "filename": "240104_632_82.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Negative\\240104_632_82.jpg",
+      "ground_truth": "Negative",
+      "ground_truth_val": 0,
+      "predicted": "Positive",
+      "predicted_val": 1,
+      "confidence": 0.5902,
+      "inference_time_ms": 179.29,
+      "correct": false,
+      "outcome": "FP"
+    },
+    {
+      "filename": "240409_689_31.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Negative\\240409_689_31.jpg",
+      "ground_truth": "Negative",
+      "ground_truth_val": 0,
+      "predicted": "Positive",
+      "predicted_val": 1,
+      "confidence": 0.8822,
+      "inference_time_ms": 133.04,
+      "correct": false,
+      "outcome": "FP"
+    },
+    {
+      "filename": "240524_664_33.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Negative\\240524_664_33.jpg",
+      "ground_truth": "Negative",
+      "ground_truth_val": 0,
+      "predicted": "Positive",
+      "predicted_val": 1,
+      "confidence": 0.5555,
+      "inference_time_ms": 93.01,
+      "correct": false,
+      "outcome": "FP"
+    },
+    {
+      "filename": "240524_840_47.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Negative\\240524_840_47.jpg",
+      "ground_truth": "Negative",
+      "ground_truth_val": 0,
+      "predicted": "Positive",
+      "predicted_val": 1,
+      "confidence": 0.7186,
+      "inference_time_ms": 132.89,
+      "correct": false,
+      "outcome": "FP"
+    },
+    {
+      "filename": "240525_364_60.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Negative\\240525_364_60.jpg",
+      "ground_truth": "Negative",
+      "ground_truth_val": 0,
+      "predicted": "Positive",
+      "predicted_val": 1,
+      "confidence": 0.5305,
+      "inference_time_ms": 127.49,
+      "correct": false,
+      "outcome": "FP"
+    }
+  ],
+  "false_negatives": [
+    {
+      "filename": "231226_460_59.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\231226_460_59.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.1293,
+      "inference_time_ms": 199.34,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "231226_660_63.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\231226_660_63.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.0006,
+      "inference_time_ms": 155.41,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240118_316_43.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240118_316_43.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.1968,
+      "inference_time_ms": 128.85,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_312_60.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_312_60.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.3369,
+      "inference_time_ms": 174.43,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_362_59.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_362_59.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.1939,
+      "inference_time_ms": 149.22,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_364_51.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_364_51.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.4334,
+      "inference_time_ms": 158.72,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_384_96.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_384_96.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.0914,
+      "inference_time_ms": 137.79,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_412_58.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_412_58.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.2692,
+      "inference_time_ms": 125.19,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_488_14.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_488_14.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.1065,
+      "inference_time_ms": 123.29,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_490_28.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_490_28.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.4639,
+      "inference_time_ms": 127.68,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_532_91.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_532_91.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.3662,
+      "inference_time_ms": 191.07,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_558_81.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_558_81.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.0117,
+      "inference_time_ms": 123.23,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240307_564_25.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240307_564_25.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.4574,
+      "inference_time_ms": 117.41,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240528_384_86.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240528_384_86.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.0313,
+      "inference_time_ms": 169.22,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240528_438_19.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240528_438_19.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.2043,
+      "inference_time_ms": 198.44,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240528_458_89.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240528_458_89.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.1234,
+      "inference_time_ms": 165.72,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240603_360_64.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240603_360_64.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.0149,
+      "inference_time_ms": 111.39,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240603_434_85.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240603_434_85.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.3412,
+      "inference_time_ms": 121.42,
+      "correct": false,
+      "outcome": "FN"
+    },
+    {
+      "filename": "240603_440_39.jpg",
+      "path": "C:\\Users\\Ullas gowda\\OneDrive\\Desktop\\Major Project\\backend\\Detecting Mycobacterium tuberculosis Bacilli from TB Smear Images\\Positive\\240603_440_39.jpg",
+      "ground_truth": "Positive",
+      "ground_truth_val": 1,
+      "predicted": "Negative",
+      "predicted_val": 0,
+      "confidence": 0.0141,
+      "inference_time_ms": 114.12,
+      "correct": false,
+      "outcome": "FN"
+    }
+  ],
+  "misclassifications": [
+    {
+      "filename": "231226_460_59.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.1293,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "231226_660_63.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.0006,
+      "outcome": "FN",
+      "possible_reason": "Atypical Bacilli Morphology / Low Staining Contrast"
+    },
+    {
+      "filename": "240118_316_43.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.1968,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240307_312_60.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.3369,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240307_362_59.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.1939,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240307_364_51.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.4334,
+      "outcome": "FN",
+      "possible_reason": "High Model Uncertainty (Confidence near decision boundary)"
+    },
+    {
+      "filename": "240307_384_96.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.0914,
+      "outcome": "FN",
+      "possible_reason": "Atypical Bacilli Morphology / Low Staining Contrast"
+    },
+    {
+      "filename": "240307_412_58.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.2692,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240307_488_14.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.1065,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240307_490_28.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.4639,
+      "outcome": "FN",
+      "possible_reason": "High Model Uncertainty (Confidence near decision boundary)"
+    },
+    {
+      "filename": "240307_532_91.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.3662,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240307_558_81.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.0117,
+      "outcome": "FN",
+      "possible_reason": "Atypical Bacilli Morphology / Low Staining Contrast"
+    },
+    {
+      "filename": "240307_564_25.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.4574,
+      "outcome": "FN",
+      "possible_reason": "High Model Uncertainty (Confidence near decision boundary)"
+    },
+    {
+      "filename": "240528_384_86.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.0313,
+      "outcome": "FN",
+      "possible_reason": "Atypical Bacilli Morphology / Low Staining Contrast"
+    },
+    {
+      "filename": "240528_438_19.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.2043,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240528_458_89.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.1234,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240603_360_64.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.0149,
+      "outcome": "FN",
+      "possible_reason": "Atypical Bacilli Morphology / Low Staining Contrast"
+    },
+    {
+      "filename": "240603_434_85.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.3412,
+      "outcome": "FN",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240603_440_39.jpg",
+      "ground_truth": "Positive",
+      "predicted": "Negative",
+      "confidence": 0.0141,
+      "outcome": "FN",
+      "possible_reason": "Atypical Bacilli Morphology / Low Staining Contrast"
+    },
+    {
+      "filename": "231229_386_57.jpg",
+      "ground_truth": "Negative",
+      "predicted": "Positive",
+      "confidence": 0.7046,
+      "outcome": "FP",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240104_632_82.jpg",
+      "ground_truth": "Negative",
+      "predicted": "Positive",
+      "confidence": 0.5902,
+      "outcome": "FP",
+      "possible_reason": "High Model Uncertainty (Confidence near decision boundary)"
+    },
+    {
+      "filename": "240409_689_31.jpg",
+      "ground_truth": "Negative",
+      "predicted": "Positive",
+      "confidence": 0.8822,
+      "outcome": "FP",
+      "possible_reason": "Artifact / Cellular Debris Misclassified as Bacilli"
+    },
+    {
+      "filename": "240524_664_33.jpg",
+      "ground_truth": "Negative",
+      "predicted": "Positive",
+      "confidence": 0.5555,
+      "outcome": "FP",
+      "possible_reason": "High Model Uncertainty (Confidence near decision boundary)"
+    },
+    {
+      "filename": "240524_840_47.jpg",
+      "ground_truth": "Negative",
+      "predicted": "Positive",
+      "confidence": 0.7186,
+      "outcome": "FP",
+      "possible_reason": "Sub-optimal Feature Representation / Background Noise"
+    },
+    {
+      "filename": "240525_364_60.jpg",
+      "ground_truth": "Negative",
+      "predicted": "Positive",
+      "confidence": 0.5305,
+      "outcome": "FP",
+      "possible_reason": "High Model Uncertainty (Confidence near decision boundary)"
+    }
+  ]
+}
