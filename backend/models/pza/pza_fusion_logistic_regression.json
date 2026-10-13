@@ -1,0 +1,16 @@
+{
+  "model_type": "LogisticRegression_LateFusion",
+  "antibiotic": "PZA",
+  "selected_C": 0.001,
+  "weights": {
+    "cxr_logit_coef": 0.019690631609349776,
+    "genomic_logit_coef": 0.293200015939636
+  },
+  "intercept": -0.1088928141225598,
+  "features": [
+    "cxr_logit",
+    "genomic_logit"
+  ],
+  "epsilon": 1e-06,
+  "random_state": 42
+}

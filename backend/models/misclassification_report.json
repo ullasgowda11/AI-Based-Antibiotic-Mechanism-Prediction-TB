@@ -9,7 +9,7 @@
       "predicted": "Positive",
       "predicted_val": 1,
       "confidence": 0.7046,
-      "inference_time_ms": 164.85,
+      "inference_time_ms": 91.2,
       "correct": false,
       "outcome": "FP"
     },
@@ -21,7 +21,7 @@
       "predicted": "Positive",
       "predicted_val": 1,
       "confidence": 0.5902,
-      "inference_time_ms": 179.29,
+      "inference_time_ms": 167.19,
       "correct": false,
       "outcome": "FP"
     },
@@ -33,7 +33,7 @@
       "predicted": "Positive",
       "predicted_val": 1,
       "confidence": 0.8822,
-      "inference_time_ms": 133.04,
+      "inference_time_ms": 165.49,
       "correct": false,
       "outcome": "FP"
     },
@@ -45,7 +45,7 @@
       "predicted": "Positive",
       "predicted_val": 1,
       "confidence": 0.5555,
-      "inference_time_ms": 93.01,
+      "inference_time_ms": 189.21,
       "correct": false,
       "outcome": "FP"
     },
@@ -57,7 +57,7 @@
       "predicted": "Positive",
       "predicted_val": 1,
       "confidence": 0.7186,
-      "inference_time_ms": 132.89,
+      "inference_time_ms": 185.75,
       "correct": false,
       "outcome": "FP"
     },
@@ -69,7 +69,7 @@
       "predicted": "Positive",
       "predicted_val": 1,
       "confidence": 0.5305,
-      "inference_time_ms": 127.49,
+      "inference_time_ms": 169.11,
       "correct": false,
       "outcome": "FP"
     }
@@ -83,7 +83,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.1293,
-      "inference_time_ms": 199.34,
+      "inference_time_ms": 170.97,
       "correct": false,
       "outcome": "FN"
     },
@@ -95,7 +95,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.0006,
-      "inference_time_ms": 155.41,
+      "inference_time_ms": 196.77,
       "correct": false,
       "outcome": "FN"
     },
@@ -107,7 +107,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.1968,
-      "inference_time_ms": 128.85,
+      "inference_time_ms": 189.88,
       "correct": false,
       "outcome": "FN"
     },
@@ -119,7 +119,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.3369,
-      "inference_time_ms": 174.43,
+      "inference_time_ms": 190.6,
       "correct": false,
       "outcome": "FN"
     },
@@ -131,7 +131,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.1939,
-      "inference_time_ms": 149.22,
+      "inference_time_ms": 207.42,
       "correct": false,
       "outcome": "FN"
     },
@@ -143,7 +143,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.4334,
-      "inference_time_ms": 158.72,
+      "inference_time_ms": 188.27,
       "correct": false,
       "outcome": "FN"
     },
@@ -155,7 +155,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.0914,
-      "inference_time_ms": 137.79,
+      "inference_time_ms": 178.36,
       "correct": false,
       "outcome": "FN"
     },
@@ -167,7 +167,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.2692,
-      "inference_time_ms": 125.19,
+      "inference_time_ms": 173.93,
       "correct": false,
       "outcome": "FN"
     },
@@ -179,7 +179,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.1065,
-      "inference_time_ms": 123.29,
+      "inference_time_ms": 215.57,
       "correct": false,
       "outcome": "FN"
     },
@@ -191,7 +191,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.4639,
-      "inference_time_ms": 127.68,
+      "inference_time_ms": 233.2,
       "correct": false,
       "outcome": "FN"
     },
@@ -203,7 +203,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.3662,
-      "inference_time_ms": 191.07,
+      "inference_time_ms": 185.92,
       "correct": false,
       "outcome": "FN"
     },
@@ -215,7 +215,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.0117,
-      "inference_time_ms": 123.23,
+      "inference_time_ms": 213.11,
       "correct": false,
       "outcome": "FN"
     },
@@ -227,7 +227,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.4574,
-      "inference_time_ms": 117.41,
+      "inference_time_ms": 193.19,
       "correct": false,
       "outcome": "FN"
     },
@@ -239,7 +239,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.0313,
-      "inference_time_ms": 169.22,
+      "inference_time_ms": 203.77,
       "correct": false,
       "outcome": "FN"
     },
@@ -251,7 +251,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.2043,
-      "inference_time_ms": 198.44,
+      "inference_time_ms": 194.11,
       "correct": false,
       "outcome": "FN"
     },
@@ -263,7 +263,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.1234,
-      "inference_time_ms": 165.72,
+      "inference_time_ms": 184.69,
       "correct": false,
       "outcome": "FN"
     },
@@ -275,7 +275,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.0149,
-      "inference_time_ms": 111.39,
+      "inference_time_ms": 188.96,
       "correct": false,
       "outcome": "FN"
     },
@@ -287,7 +287,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.3412,
-      "inference_time_ms": 121.42,
+      "inference_time_ms": 183.72,
       "correct": false,
       "outcome": "FN"
     },
@@ -299,7 +299,7 @@
       "predicted": "Negative",
       "predicted_val": 0,
       "confidence": 0.0141,
-      "inference_time_ms": 114.12,
+      "inference_time_ms": 200.02,
       "correct": false,
       "outcome": "FN"
     }

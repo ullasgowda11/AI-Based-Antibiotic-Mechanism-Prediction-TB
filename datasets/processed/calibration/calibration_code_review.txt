@@ -1,0 +1,65 @@
+======================================================================
+CALIBRATION METHODOLOGY CODE REVIEW
+======================================================================
+
+1. Overall Verdict
+----------------------------------------------------------------------
+The script correctly enforces strict dataset isolation, ensuring the test set is completely excluded from the fitting and selection phases. However, the script contains a SEVERE mathematical error in its implementation of Platt Scaling, making the current script UNSAFE to execute as-is.
+
+2. Problems Found & Severity
+----------------------------------------------------------------------
+
+PROBLEM A (SEVERE): Mathematically Incorrect Platt Scaling
+- The script passes raw XGBoost probabilities (range [0, 1]) directly into `LogisticRegression()`.
+- True Platt Scaling requires the inputs to the logistic regression to be unbound log-odds (logits), not bounded probabilities.
+- Passing bounded probabilities into a sigmoid function means the model is fitting: `P_calib = 1 / (1 + exp(-(A * p_orig + B)))`. This squashes a [0, 1] input through another sigmoid, creating a highly constrained, S-shaped distortion rather than a proper calibration curve.
+- What should be changed: The raw probabilities must first be converted to logits using `logit(p) = log(p / (1 - p))` before being passed to `LogisticRegression`. (Note: clip probabilities slightly away from 0 and 1 to avoid log(0) errors).
+
+PROBLEM B (MODERATE): Arbitrary 5% Improvement Rule
+- The script uses a hard-coded heuristic: `if mean_iso_brier < mean_platt_brier * 0.95`.
+- While the intent (regularization via Occam's Razor, preferring the parametric method on small N) is scientifically sound, the arbitrary 5% threshold is not statistically robust.
+- What should be changed: Given N=229, literature strongly suggests Isotonic Regression will overfit (Niculescu-Mizil & Caruana, 2005 recommend N > 1000 for Isotonic). The script should simply select the method with the strictly lower CV Brier score, but ideally, Platt Scaling should just be the default for N=229 unless Isotonic vastly outperforms it. A strictly lower Brier score in CV is sufficient justification if the folds are stable.
+
+PROBLEM C (MINOR): Impact on ROC-AUC and PR-AUC
+- The script claims "Monotonic calibration generally preserves ranking, which explains why ROC-AUC remains largely unchanged."
+- While true for Platt Scaling (which perfectly preserves rank ordering because the logit transform and sigmoid are strictly monotonically increasing), Isotonic Regression is piecewise constant (non-decreasing).
+- Isotonic Regression groups points into flat bins, creating ties where there were previously distinct ranks. This can (and often does) slightly LOWER the ROC-AUC and PR-AUC. The report text should accurately reflect that ranking is either preserved or slightly degraded into ties.
+
+3. Evaluation of Specific Checkpoints
+----------------------------------------------------------------------
+1. Calibration fitting strictly limited to 229 validation samples?
+   YES. The `.fit()` methods are only exposed to `y_val` and `p_val`.
+   
+2. 457 test samples completely excluded from fitting and selection?
+   YES. Test metrics are not calculated until after `selected_method` is frozen.
+
+3. 5-fold CV inside the validation set implemented correctly?
+   YES. `KFold` is correctly applied to `p_val` to generate `mean_platt_brier` and `mean_iso_brier`.
+
+4. Isotonic 5% rule scientifically justified?
+   NO. It is a coarse heuristic. The justification for penalizing Isotonic Regression comes from the small sample size (N=229), but an arbitrary 5% cutoff is unprincipled.
+
+5. Are Platt and Isotonic compared fairly?
+   NO. Because Platt scaling is implemented mathematically incorrectly (operating on bounded probabilities instead of logits), it will perform artificially poorly, giving an unfair advantage to Isotonic Regression.
+
+6. Report claim about "stability" supported?
+   YES. The literature supports that Isotonic Regression is unstable and prone to overfitting on N < 1000.
+
+7. Calibration curve on test set for final reporting?
+   YES. Generating a reliability diagram on the test set is standard best-practice for final reporting, provided it is not used to tune the model.
+
+8. ROC-AUC / PR-AUC unchanged?
+   YES for Platt (exactly unchanged). NO for Isotonic (can decrease due to tie-grouping).
+
+4. Recommended Methodology & Next Steps
+----------------------------------------------------------------------
+The script is currently UNSAFE to execute due to the mathematical error in Platt Scaling.
+
+Exact Recommended Methodology to Fix:
+1. Modify the Platt Scaling implementation to convert probabilities to logits:
+   `p_clipped = np.clip(p, 1e-7, 1 - 1e-7)`
+   `logits = np.log(p_clipped / (1 - p_clipped))`
+   `lr.fit(logits.reshape(-1, 1), y_true)`
+2. Ensure test-set Platt predictions also pass through the logit transformation before prediction.
+3. Remove the arbitrary 5% heuristic. Instead, select the calibrator that strictly minimizes the 5-fold CV Brier Score on the validation set. If Platt and Isotonic are tied or within noise, default to Platt due to N=229.
+4. Execute the corrected script.

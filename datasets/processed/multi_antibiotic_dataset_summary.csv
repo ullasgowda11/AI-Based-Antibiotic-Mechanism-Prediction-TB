@@ -1,0 +1,5 @@
+antibiotic,name,dst_column,total_conditions,unique_patients,resistant,sensitive,train_conditions,train_patients,train_resistant,train_sensitive,val_conditions,val_patients,val_resistant,val_sensitive,test_conditions,test_patients,test_resistant,test_sensitive,cxr_present,cxr_missing,genomic_features_present,genomic_features_missing,patient_overlap_train_val,patient_overlap_train_test,patient_overlap_val_test,leakage_status,design_v2_expected_n,discrepancy
+INH,Isoniazid,dst_pheno_isoniazid,2251,2250,1256,995,1572,1571,901,671,227,227,118,109,452,452,237,215,2251,0,2251,0,0,0,0,CLEAN,2251,0
+EMB,Ethambutol,dst_pheno_ethambutol,2172,2171,769,1403,1505,1504,556,949,224,224,74,150,443,443,139,304,2172,0,2172,0,0,0,0,CLEAN,2172,0
+STR,Streptomycin,dst_pheno_streptomycin,970,969,604,366,680,679,430,250,110,110,68,42,180,180,106,74,970,0,970,0,0,0,0,CLEAN,970,0
+PZA,Pyrazinamide,dst_pheno_pyrazinamide,906,906,409,497,644,644,287,357,94,94,44,50,168,168,78,90,906,0,906,0,0,0,0,CLEAN,906,0

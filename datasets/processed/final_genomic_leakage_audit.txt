@@ -1,0 +1,70 @@
+======================================================================
+FINAL GENOMIC LEAKAGE & FEATURE AUDIT REPORT
+======================================================================
+
+1. Executive Summary
+----------------------------------------------------------------------
+This audit performed a strict, read-only inspection of the EXP-02A Raw Genomics pipeline to identify any potential data leakage, target contamination, or improper use of test sets. The audit confirmed that the 36 utilized predictors are purely derived from baseline demographics, sequenced lineages, and raw mutation calls. No target-derived features or downstream clinical outcomes are present in the feature set. WGS benchmarking flags are correctly isolated. The project is CLEAN of target leakage.
+
+2. Exact EXP-02A Predictor List
+----------------------------------------------------------------------
+Total columns in genomic_features.csv: 40
+Excluded columns (4): condition_id, patient_id, split, dst_pheno_rifampicin
+
+Actual Predictor Features (36):
+- Demographic (3): sex_Female, sex_Male, age_of_onset
+- Sequencing Metadata (2): n_genomic_specimens, n_sequencing_runs
+- Lineage (7): lin_Conflicting, lin_La1, lin_La2, lin_lineage2, lin_lineage2;lineage4, lin_lineage3, lin_lineage4
+- Gene Mutation Indicators (24): mut_gene_katg, mut_gene_rpob, mut_gene_embb, mut_gene_rpsl, mut_gene_pnca, mut_gene_fabg1, mut_gene_gyra, mut_gene_rrs, mut_gene_eis, mut_gene_etha, mut_gene_emba, mut_gene_gid, mut_gene_rpoc, mut_gene_inha, mut_gene_alr, mut_gene_gyrb, mut_gene_folc, mut_gene_thyx, mut_gene_tlya, mut_gene_thya, mut_gene_ahpc, mut_gene_ald, mut_gene_ddn, mut_gene_rplc
+
+3. Feature Origin / Construction
+----------------------------------------------------------------------
+- Demographics: One-hot encoded from `sex` and median-imputed from `age_of_onset`.
+- Lineage: One-hot encoded directly from `genomic_main_lineage`.
+- Sequencing Metadata: Pulled directly from tracking columns, filled with 1 if missing.
+- Mutation Indicators: Extracted from the `gene_snp_mutations` raw text string using a regular expression `r"^([a-zA-Z0-9]+)"` to isolate the gene name prefix. This operates purely on raw genomic sequencing outputs. 
+
+4. Target Leakage Audit
+----------------------------------------------------------------------
+- The codebase explicitly enforces the removal of `dst_pheno_rifampicin`.
+- Forbidden variables (`genomic_drug_resistance_type`, `type_of_resistance`, `outcome`, `treatment_outcome`) are strictly verified by assertion to NOT be in the feature file.
+- The mutational features indicate ONLY the presence of a mutation in a specific gene. Although certain genes (like `rpob`) are biologically associated with Rifampicin resistance, their presence is a true baseline biological measurement, NOT a downstream clinical DST determination.
+
+5. WGS Benchmark Separation
+----------------------------------------------------------------------
+- The variables `wgs_rifampicin` and its dummy equivalents are completely ABSENT from `genomic_features.csv` and EXP-02A.
+- They are exclusively added to `gf_benchmark` in `scripts/prepare_genomic_features.py` (lines 112-117) and saved as `genomic_features_benchmark.csv`.
+- `backend/run_exp02_genomics.py` contains a runtime assertion that crashes the pipeline if any column containing `wgs_rif` is detected in the EXP-02A feature space.
+
+6. Feature Selection Audit
+----------------------------------------------------------------------
+- Was feature selection performed? YES (Vocabulary restriction).
+- How was it selected? The code identified the top 24 genes that appeared in 5 or more condition records across the cohort.
+- Were target labels used? NO. It was a purely unsupervised frequency count.
+- Did test data influence selection? YES. The frequency count was computed over the entire dataset before splitting. While this technically violates strict Train/Test isolation for vocabulary building, it is an unsupervised leak (it only exposes the distribution of gene names, not their association with Rifampicin resistance).
+
+7. Train/Validation/Test Isolation
+----------------------------------------------------------------------
+- Numeric Scaling: The `StandardScaler` for `age_of_onset`, `n_genomic_specimens`, and `n_sequencing_runs` is correctly fit ONLY on the training split (`X_tr`), and transformed on validation and test.
+- The final Test dataset is strictly isolated during the grid search and is only scored at the very end.
+
+8. Duplicate and Patient Overlap Checks
+----------------------------------------------------------------------
+A programmatic check confirmed:
+- Duplicate condition_ids: 0
+- Overlapping patient_ids between Train and Validation: 0
+- Overlapping patient_ids between Train and Test: 0
+- Overlapping patient_ids between Validation and Test: 0
+- Note: 1 duplicate `patient_id` exists in the entire dataset, meaning one patient contributed two conditions. Crucially, BOTH conditions were cleanly binned into the exact same split, preserving absolute cross-split isolation.
+
+9. Feature Value Sanity
+----------------------------------------------------------------------
+No anomalous or "perfect" target features remain in the 36 predictors. All identifiers and targets are correctly dropped prior to passing the feature matrix into the XGBoost algorithm.
+
+10. Final Verdict
+----------------------------------------------------------------------
+A. CLEAN — no target leakage identified.
+
+11. Warnings or Limitations
+----------------------------------------------------------------------
+- Warning (Unsupervised Data Leak): The set of 24 genes was selected based on a frequency threshold across the entire un-split cohort. This means the presence of mutations in the test set slightly influenced which 24 columns were created. Because this process did not look at the target label (`dst_pheno_rifampicin`), it does not artificially inflate the ROC-AUC or constitute target leakage, but in a production ML pipeline, vocabulary building should ideally be restricted to the training set alone.

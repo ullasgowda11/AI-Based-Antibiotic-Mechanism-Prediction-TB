@@ -159,7 +159,7 @@ export default function ExternalValidationDashboard() {
             {metrics.accuracy ? `${(metrics.accuracy * 100).toFixed(2)}%` : "—"}
           </div>
           <div className="text-[11px] text-slate-400 mt-3 font-semibold">
-            {metrics.bootstrap_ci_95?.accuracy_ci_95 ? `95% CI: [${(metrics.bootstrap_ci_95.accuracy_ci_95[0]*100).toFixed(1)}%, ${(metrics.bootstrap_ci_95.accuracy_ci_95[1]*100).toFixed(1)}%]` : "Bootstrap verified"}
+            {metrics.bootstrap_ci_95?.accuracy_ci_95 ? `95% CI: [${(metrics.bootstrap_ci_95.accuracy_ci_95[0] * 100).toFixed(1)}%, ${(metrics.bootstrap_ci_95.accuracy_ci_95[1] * 100).toFixed(1)}%]` : "Bootstrap verified"}
           </div>
         </div>
 
@@ -208,11 +208,10 @@ export default function ExternalValidationDashboard() {
               setActiveTab(t.id);
               if (t.id === "reports") fetchReportMarkdown("evaluation_summary");
             }}
-            className={`flex-1 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
-              activeTab === t.id
+            className={`flex-1 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${activeTab === t.id
                 ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 shadow-[0_0_20px_rgba(34,211,238,0.15)]'
                 : 'text-slate-400 hover:text-slate-200'
-            }`}
+              }`}
           >
             <t.icon size={14} />
             {t.label}
@@ -230,11 +229,10 @@ export default function ExternalValidationDashboard() {
               <button
                 key={c.id}
                 onClick={() => setActiveChart(c.id)}
-                className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${
-                  activeChart === c.id
+                className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${activeChart === c.id
                     ? 'bg-cyan-500/10 border-cyan-500/50 text-white shadow-[0_0_20px_rgba(34,211,238,0.1)]'
                     : 'bg-black/40 border-white/5 text-slate-400 hover:bg-white/[0.03] hover:text-slate-200'
-                }`}
+                  }`}
               >
                 <div>
                   <div className="text-sm font-black italic">{c.label}</div>

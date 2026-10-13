@@ -1,0 +1,104 @@
+======================================================================
+FINAL CONSOLIDATED PROJECT REPORT
+TB DST Rifampicin Resistance Prediction (CXR + Genomics)
+======================================================================
+
+1. COHORT SUMMARY
+----------------------------------------------------------------------
+Source artifact: Final data preparation logs / Cohort Audit
+- Raw CXR+Genomics+DST overlap: 3,079
+- Usable CXR count: 2,423
+- Final eligible CXR+Genomics+Rifampicin DST cohort: 2,284
+- Unique patients: 2,283
+- Resistant/Sensitive distribution (Final Cohort): 1,184 Resistant / 1,100 Sensitive
+- Funnel Verification: 3,079 -> 2,423 -> 2,284
+
+2. DATA SPLIT SUMMARY
+----------------------------------------------------------------------
+Source artifact: datasets/processed/splits.csv
+- Train: 1,598 conditions | 1,597 patients | 849 Resistant | 749 Sensitive
+- Validation: 229 conditions | 229 patients | 117 Resistant | 112 Sensitive
+- Test: 457 conditions | 457 patients | 218 Resistant | 239 Sensitive
+- Total unique patients: 2,283
+- Patient Overlap: Confirmed zero cross-split patient overlap.
+
+3. FINAL MODEL COMPARISON (TEST SET)
+----------------------------------------------------------------------
+Source artifact: datasets/processed/final_model_evaluation_report.txt
+Modality                         ROC-AUC   PR-AUC    Acc       BalAcc    Prec      Sens      Spec      F1
+EXP-01: CXR Only (ResNet-18)     0.7589    0.7371    0.6608    0.6655    0.6162    0.7661    0.5649    0.6830
+EXP-02A: Raw Genomics (XGBoost)  0.9623    0.9470    0.9628    0.9622    0.9718    0.9495    0.9749    0.9606
+EXP-02B: WGS Benchmark (XGBoost) 0.9607    0.9456    0.9628    0.9622    0.9718    0.9495    0.9749    0.9606
+EXP-03A: Late Fusion (CXR+Gen)   0.9481    0.9394    0.8928    0.8931    0.8789    0.8991    0.8870    0.8889
+
+4. CONFUSION MATRICES
+----------------------------------------------------------------------
+Source artifact: datasets/processed/final_model_evaluation_report.txt
+- EXP-01 CXR Only:          TN=135  FP=104  FN=51   TP=167
+- EXP-02A Raw Genomics:     TN=233  FP=6    FN=11   TP=207
+- EXP-02B WGS Benchmark:    TN=233  FP=6    FN=11   TP=207
+- EXP-03A Late Fusion:      TN=212  FP=27   FN=22   TP=196
+
+5. CALIBRATION CONCLUSION
+----------------------------------------------------------------------
+Source artifact: datasets/processed/calibration/final_calibration_report.txt
+- Original EXP-02A Brier: 0.0343 | Original Log Loss: 0.1570
+- Calibrated Brier: 0.0351       | Calibrated Log Loss: 0.4323
+Conclusion: The original uncalibrated EXP-02A probabilities are retained. The isotonic calibrator is not recommended due to degradation of generalization metrics on the isolated test set.
+
+6. GENOMIC SHAP SUMMARY
+----------------------------------------------------------------------
+Source artifact: datasets/processed/xai/genomics/genomic_xai_report.txt
+- Top 5 Features: mut_gene_rpob, mut_gene_katg, mut_gene_embb, mut_gene_pnca, lin_lineage4
+- Interpretation: SHAP indicates model association, not biological causation. A high SHAP contribution means the feature mathematically pushed the model's predicted probability toward Rifampicin resistance, not that it causally determines resistance in vivo.
+
+7. CXR GRAD-CAM SUMMARY
+----------------------------------------------------------------------
+Source artifact: datasets/processed/xai/cxr/cxr_gradcam_report.txt
+- Model: EXP-01 ResNet-18
+- Target Layer: model.layer4
+- Test Set: 457 test cases
+- Explanations: Representative True Positive, True Negative, False Positive, and False Negative explanations generated.
+- Interpretation: Grad-CAM identifies model-associated image regions that contributed to the mathematical logit prediction. It does not establish resistance biomarkers, prove specific pathologies, or imply biological causation.
+
+8. LEAKAGE / VALIDITY STATUS
+----------------------------------------------------------------------
+Source artifacts: Cohort Audit, Leakage Audit, Integrity Audit
+- Target alignment: Verified
+- Patient-level split: Verified
+- Genomic target leakage: CLEAN
+- WGS benchmark: Isolated
+- Test set isolation: Verified
+- Calibration test isolation: Verified
+- XAI integrity: Performed strictly on frozen models
+
+Known Limitation:
+The 24-gene vocabulary was selected using unsupervised frequency across the entire cohort before splitting. This did not use target labels (preventing direct label leakage), but strict production pipelines should isolate vocabulary building to training data only.
+
+9. FUSION INTERPRETATION
+----------------------------------------------------------------------
+Source artifact: datasets/processed/final_model_evaluation_report.txt, Fusion Diagnostic Audit
+- CXR ROC-AUC: 0.7589
+- Genomics ROC-AUC: 0.9623
+- Fusion ROC-AUC: 0.9481
+The tested late-fusion approach did NOT improve over genomics alone. This is an experimental finding showing that CXR did not add useful predictive value under the evaluated fusion strategy, rather than a generalized failure of multimodal techniques.
+
+10. FINAL MODEL DECISION
+----------------------------------------------------------------------
+Source artifact: Executive Decision / Results
+- FINAL SELECTED MODEL: EXP-02A Raw Genomics XGBoost
+- FINAL TEST ROC-AUC: 0.9623
+- FINAL TEST Accuracy: 0.9628
+- FINAL TEST F1: 0.9606
+- FINAL PROBABILITY OUTPUT: Original uncalibrated EXP-02A probabilities.
+
+11. SCIENTIFIC LIMITATIONS
+----------------------------------------------------------------------
+Source artifacts: Various verified audit reports
+- Validation sample size is small (N=229).
+- CXR is exploratory for Rifampicin resistance prediction.
+- Fusion did not outperform genomics under the evaluated late-fusion strategy.
+- Unsupervised whole-cohort gene vocabulary selection was utilized.
+- SHAP and Grad-CAM explain mathematical model behavior, not biological causality.
+- The model is research/prototype level and not a clinical diagnostic replacement.
+======================================================================

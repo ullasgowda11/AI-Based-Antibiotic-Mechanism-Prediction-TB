@@ -55,3 +55,13 @@ AUG_CONTRAST_RANGE = 0.20     # ± factor
 AUG_HORIZONTAL_FLIP = True    # sputum smears have no orientation preference
 AUG_VERTICAL_FLIP = False     # keep conservative for medical images
 AUG_NOISE_STD = 5.0           # Gaussian noise std (pixel values 0–255)
+
+# ── Multi-Antibiotic Inference Configuration ──────────────────────────────────
+ANTIBIOTIC_PROVISIONAL_THRESHOLD = 0.50
+ANTIBIOTIC_THRESHOLD_TYPE = "Provisional Research Threshold (Not Clinically Validated)"
+ANTIBIOTIC_RESEARCH_DISCLAIMER = (
+    "PROVISIONAL RESEARCH PROTOTYPE: For investigational and educational use only. "
+    "Not clinically validated for medical diagnosis or treatment decisions. "
+    "All predictions reflect independent research model outputs."
+)
+

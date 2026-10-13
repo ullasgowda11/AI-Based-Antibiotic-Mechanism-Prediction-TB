@@ -1,0 +1,163 @@
+2026-09-29 21:40:29,438 - INFO - ============================================================
+2026-09-29 21:40:29,438 - INFO - STR MODEL C: CXR + GENOMICS LATE FUSION PIPELINE
+2026-09-29 21:40:29,438 - INFO - ============================================================
+2026-09-29 21:40:29,438 - INFO - STEP 1: RECORDING PRE-EXECUTION HASHES OF PROTECTED ARTIFACTS
+2026-09-29 21:40:29,583 - INFO - Verified 60 protected artifacts before training.
+2026-09-29 21:40:29,583 - INFO - ============================================================
+2026-09-29 21:40:29,583 - INFO - STEP 2: LOADING AND ALIGNING BASE MODEL PREDICTIONS
+2026-09-29 21:40:29,586 - INFO - ============================================================
+2026-09-29 21:40:29,598 - INFO - --- Verifying OOF (Train) Alignment ---
+2026-09-29 21:40:29,605 - INFO -   OOF (Train) Alignment & Integrity PASS. (N=680)
+2026-09-29 21:40:29,605 - INFO - --- Verifying Validation Alignment ---
+2026-09-29 21:40:29,608 - INFO -   Validation Alignment & Integrity PASS. (N=110)
+2026-09-29 21:40:29,608 - INFO - --- Verifying Test Alignment ---
+2026-09-29 21:40:29,611 - INFO -   Test Alignment & Integrity PASS. (N=180)
+2026-09-29 21:40:29,613 - INFO - Patient-level isolation checks PASSED.
+2026-09-29 21:40:29,613 - INFO - ============================================================
+2026-09-29 21:40:29,613 - INFO - STEP 3: LOGIT TRANSFORMATION & FEATURE CONSTRUCTION
+2026-09-29 21:40:29,613 - INFO - ============================================================
+2026-09-29 21:40:29,614 - INFO - Logit feature shapes: Train=(680, 2), Val=(110, 2), Test=(180, 2)
+2026-09-29 21:40:29,614 - INFO - ============================================================
+2026-09-29 21:40:29,614 - INFO - STEP 4: LOGISTIC REGRESSION FUSION & C SELECTION
+2026-09-29 21:40:29,614 - INFO - ============================================================
+2026-09-29 21:40:29,626 - INFO -   C=0.001    | Val ROC-AUC: 0.9345
+2026-09-29 21:40:29,633 - INFO -   C=0.01     | Val ROC-AUC: 0.9342
+2026-09-29 21:40:29,638 - INFO -   C=0.1      | Val ROC-AUC: 0.9321
+2026-09-29 21:40:29,642 - INFO -   C=1.0      | Val ROC-AUC: 0.9324
+2026-09-29 21:40:29,646 - INFO -   C=10.0     | Val ROC-AUC: 0.9324
+2026-09-29 21:40:29,650 - INFO -   C=100.0    | Val ROC-AUC: 0.9324
+2026-09-29 21:40:29,650 - INFO - 
+Selected C = 0.001 (Validation ROC-AUC = 0.9345)
+2026-09-29 21:40:29,653 - INFO - CXR Logit Coefficient:     0.011007
+2026-09-29 21:40:29,653 - INFO - Genomic Logit Coefficient: 0.328513
+2026-09-29 21:40:29,653 - INFO - Intercept:                 0.263049
+2026-09-29 21:40:29,656 - INFO - Saved fusion model artifacts to C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\models\str\str_fusion_logistic_regression.json and C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\models\str\str_fusion_logistic_regression.joblib
+2026-09-29 21:40:29,656 - INFO - ============================================================
+2026-09-29 21:40:29,656 - INFO - STEP 5: PREDICTIONS GENERATION & EVALUATION
+2026-09-29 21:40:29,656 - INFO - ============================================================
+2026-09-29 21:40:29,666 - INFO - Saved OOF predictions (680 rows) -> C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\str\str_fusion_oof_preds.csv
+2026-09-29 21:40:29,666 - INFO - Saved Val predictions (110 rows) -> C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\str\str_fusion_primary_val_preds.csv
+2026-09-29 21:40:29,666 - INFO - Saved Test predictions (180 rows) -> C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\str\str_fusion_test_preds.csv
+2026-09-29 21:40:29,673 - INFO - 
+STR FUSION OOF METRICS:
+ROC-AUC:           0.9371
+PR-AUC:            0.9563
+Accuracy:          0.8956
+Balanced Accuracy: 0.8764
+Precision:         0.8928
+Sensitivity:       0.9488
+Specificity:       0.8040
+F1:                0.9200
+Brier Score:       0.1308
+Log Loss:          0.4334
+Confusion Matrix:  TN=201 FP=49 FN=22 TP=408
+
+2026-09-29 21:40:29,673 - INFO - 
+STR FUSION VALIDATION METRICS:
+ROC-AUC:           0.9345
+PR-AUC:            0.9553
+Accuracy:          0.8727
+Balanced Accuracy: 0.8561
+Precision:         0.8750
+Sensitivity:       0.9265
+Specificity:       0.7857
+F1:                0.9000
+Brier Score:       0.1362
+Log Loss:          0.4458
+Confusion Matrix:  TN=33 FP=9 FN=5 TP=63
+
+2026-09-29 21:40:29,673 - INFO - 
+STR FUSION TEST METRICS (UNTOUCHED):
+ROC-AUC:           0.9360
+PR-AUC:            0.9631
+Accuracy:          0.8889
+Balanced Accuracy: 0.8771
+Precision:         0.8772
+Sensitivity:       0.9434
+Specificity:       0.8108
+F1:                0.9091
+Brier Score:       0.1342
+Log Loss:          0.4407
+Confusion Matrix:  TN=60 FP=14 FN=6 TP=100
+
+2026-09-29 21:40:29,673 - INFO - ============================================================
+2026-09-29 21:40:29,673 - INFO - STEP 6: THREE-MODEL TEST SET COMPARISON
+2026-09-29 21:40:29,673 - INFO - ============================================================
+2026-09-29 21:40:29,691 - INFO - 
+           Metric  CXR Model A  Genomic Model B  Fusion Model C
+          roc_auc     0.637557         0.934090        0.936002
+           pr_auc     0.727953         0.962427        0.963139
+         accuracy     0.600000         0.888889        0.888889
+balanced_accuracy     0.544110         0.885263        0.877104
+        precision     0.614865         0.905660        0.877193
+      sensitivity     0.858491         0.905660        0.943396
+      specificity     0.229730         0.864865        0.810811
+               f1     0.716535         0.905660        0.909091
+            brier     0.245893         0.084820        0.134176
+         log_loss     0.690561         0.291903        0.440678
+2026-09-29 21:40:29,691 - INFO - ============================================================
+2026-09-29 21:40:29,691 - INFO - STEP 7: POST-TRAINING PROTECTED ARTIFACT HASH VERIFICATION
+2026-09-29 21:40:29,691 - INFO - ============================================================
+2026-09-29 21:40:29,694 - INFO - UNCHANGED: splits.csv | MD5: 30f1b3ead376b55af0c79a7030af401e
+2026-09-29 21:40:29,695 - INFO - UNCHANGED: genomic_features.csv | MD5: fefcdb912a96178ac176b381a0a67fb1
+2026-09-29 21:40:29,697 - INFO - UNCHANGED: inh_cxr_oof_preds.csv | MD5: 5cae432b74c697beb027bfeb73a5dea0
+2026-09-29 21:40:29,697 - INFO - UNCHANGED: inh_cxr_oof_preds_SMOKE_TEST.csv | MD5: 1093aa127d2bc10ba39baf2cec8f1f14
+2026-09-29 21:40:29,698 - INFO - UNCHANGED: inh_cxr_primary_test_preds.csv | MD5: 42003fcb415953d790a0d19478e7a41b
+2026-09-29 21:40:29,699 - INFO - UNCHANGED: inh_cxr_primary_val_preds.csv | MD5: 92001ea9c0db339a92d38560c5001fe6
+2026-09-29 21:40:29,699 - INFO - UNCHANGED: inh_cxr_smoke_test.log | MD5: 9701b02cbd50538887a9dcc2549040bb
+2026-09-29 21:40:29,699 - INFO - UNCHANGED: INH_FINAL_COMPLETION_REPORT.md | MD5: 94ad5da5ec6f4fff89c3e65dff1f0c5d
+2026-09-29 21:40:29,700 - INFO - UNCHANGED: inh_fusion_oof_preds.csv | MD5: ba107c911f1df2e042afe10014a24e9d
+2026-09-29 21:40:29,700 - INFO - UNCHANGED: inh_fusion_test_preds.csv | MD5: 1de103b2ea4889238dfde3b3c52bc21c
+2026-09-29 21:40:29,701 - INFO - UNCHANGED: inh_fusion_training_report.md | MD5: 4e090c4d4d2aee839d1f1e4833128db0
+2026-09-29 21:40:29,701 - INFO - UNCHANGED: inh_fusion_val_preds.csv | MD5: f5c230d4129350ad20caba8a8aef6569
+2026-09-29 21:40:29,702 - INFO - UNCHANGED: inh_genomic_oof_preds.csv | MD5: 4c2aa9a5f2321662fcf8de3d5df3b37a
+2026-09-29 21:40:29,702 - INFO - UNCHANGED: inh_genomic_primary_test_preds.csv | MD5: 1817948358e7229159947bebd7c510ff
+2026-09-29 21:40:29,703 - INFO - UNCHANGED: inh_genomic_primary_val_preds.csv | MD5: 260af970655b2367cc1caf04fbd0dd59
+2026-09-29 21:40:29,703 - INFO - UNCHANGED: inh_genomic_training.log | MD5: bb5d72b3e854b64dc412e97952d55636
+2026-09-29 21:40:29,704 - INFO - UNCHANGED: inh_genomic_training_report.txt | MD5: 4539f19ba5d24a82bd7982146dcb3c9b
+2026-09-29 21:40:29,704 - INFO - UNCHANGED: inh_training.log | MD5: 6ed2498f977a3ac935a182431b69f28c
+2026-09-29 21:40:29,705 - INFO - UNCHANGED: splits_inh.csv | MD5: 51bc5a3983a9524a075ca6307ccff8d3
+2026-09-29 21:40:29,706 - INFO - UNCHANGED: genomic_features_inh.csv | MD5: 0d37a11141031ee4a1b1293c9482922b
+2026-09-29 21:40:29,707 - INFO - UNCHANGED: emb_cxr_oof_preds.csv | MD5: 57dd01318dc1272194c2f0c3930580c7
+2026-09-29 21:40:29,707 - INFO - UNCHANGED: emb_cxr_oof_preds_SMOKE_TEST.csv | MD5: 035c33f6f1d6fbd17e88e11c40eac9eb
+2026-09-29 21:40:29,707 - INFO - UNCHANGED: emb_cxr_primary_test_preds.csv | MD5: 81d419b81f9d145471c9df4e9503832d
+2026-09-29 21:40:29,708 - INFO - UNCHANGED: emb_cxr_primary_val_preds.csv | MD5: a57ed46a507a3723548f484866513d67
+2026-09-29 21:40:29,709 - INFO - UNCHANGED: emb_cxr_training.log | MD5: 7be6dae6289db6f87b7cfeb508e01374
+2026-09-29 21:40:29,709 - INFO - UNCHANGED: emb_cxr_training_report.md | MD5: be3b23ea79d999d32eb630c9190aa484
+2026-09-29 21:40:29,710 - INFO - UNCHANGED: emb_fusion_oof_preds.csv | MD5: 3e189a6754b8a93ee578783eaa94f1be
+2026-09-29 21:40:29,710 - INFO - UNCHANGED: emb_fusion_primary_val_preds.csv | MD5: 74be7557896d5934dc8889d6efd5535c
+2026-09-29 21:40:29,710 - INFO - UNCHANGED: emb_fusion_test_preds.csv | MD5: da7af26090d76a9c27bcc452cf949b6e
+2026-09-29 21:40:29,711 - INFO - UNCHANGED: emb_fusion_training.log | MD5: e13ce6d8614cfd2aa09aa2116146cb0b
+2026-09-29 21:40:29,711 - INFO - UNCHANGED: emb_fusion_training_report.md | MD5: c350871f1815bc551229bb64fbf1ac7e
+2026-09-29 21:40:29,711 - INFO - UNCHANGED: emb_genomic_oof_preds.csv | MD5: 46dbe90478438397d00f9ff9f2099d48
+2026-09-29 21:40:29,713 - INFO - UNCHANGED: emb_genomic_oof_preds_SMOKE_TEST.csv | MD5: fa48572ea9eb2463c5096fdc24bc4da4
+2026-09-29 21:40:29,713 - INFO - UNCHANGED: emb_genomic_primary_test_preds.csv | MD5: e8ce9ad45f77dfb9d7a1d0c55872067e
+2026-09-29 21:40:29,713 - INFO - UNCHANGED: emb_genomic_primary_test_preds_SMOKE_TEST.csv | MD5: f079f457add8b0532f61476b4f083828
+2026-09-29 21:40:29,714 - INFO - UNCHANGED: emb_genomic_primary_val_preds.csv | MD5: 86ada33dc369e8bce8a58ddf755bbe24
+2026-09-29 21:40:29,714 - INFO - UNCHANGED: emb_genomic_primary_val_preds_SMOKE_TEST.csv | MD5: 9f8ea6e0ab56afef7e95b9666c6d77ff
+2026-09-29 21:40:29,715 - INFO - UNCHANGED: emb_genomic_training.log | MD5: 33a26c2f42e93bcc25dbbff63ca409c9
+2026-09-29 21:40:29,715 - INFO - UNCHANGED: emb_genomic_training_report.md | MD5: cd7c542e244a085875884d82128190d0
+2026-09-29 21:40:29,715 - INFO - UNCHANGED: emb_fusion_logistic_regression.joblib | MD5: d23f42414f893494f2e31bbee4c1dae3
+2026-09-29 21:40:29,715 - INFO - UNCHANGED: emb_fusion_logistic_regression.json | MD5: 7d2d63a9e3df9c9a653e93139ee8f703
+2026-09-29 21:40:29,716 - INFO - UNCHANGED: emb_xgboost_best.json | MD5: 84742c34782758097697bcc52a7bb9ab
+2026-09-29 21:40:29,717 - INFO - UNCHANGED: emb_xgboost_best_SMOKE_TEST.json | MD5: be7407ac9906e7f839e53fe779774013
+2026-09-29 21:40:29,717 - INFO - UNCHANGED: emb_xgboost_scaler.joblib | MD5: 07bdd877d2d0b60c64ef7da5c9d93c15
+2026-09-29 21:40:29,718 - INFO - UNCHANGED: emb_xgboost_scaler_SMOKE_TEST.joblib | MD5: 07bdd877d2d0b60c64ef7da5c9d93c15
+2026-09-29 21:40:29,719 - INFO - UNCHANGED: splits_emb.csv | MD5: becec96d4a4319b963f9c35041caba67
+2026-09-29 21:40:29,720 - INFO - UNCHANGED: genomic_features_emb.csv | MD5: ea32b405bb5a1c694442accebedaee7a
+2026-09-29 21:40:29,720 - INFO - UNCHANGED: splits_str.csv | MD5: eefb9a1d39d18b9842dd825ba6309b1e
+2026-09-29 21:40:29,721 - INFO - UNCHANGED: genomic_features_str.csv | MD5: 57fb8f1947cb0dad376a60761a54d936
+2026-09-29 21:40:29,722 - INFO - UNCHANGED: str_cxr_oof_preds.csv | MD5: 3cc309824b1f085a149a6716ba91a206
+2026-09-29 21:40:29,722 - INFO - UNCHANGED: str_cxr_primary_val_preds.csv | MD5: eddfeeb744621dff5e41af114b165345
+2026-09-29 21:40:29,723 - INFO - UNCHANGED: str_cxr_primary_test_preds.csv | MD5: 800b21cc6e5220c4c45758b54538f5f5
+2026-09-29 21:40:29,723 - INFO - UNCHANGED: str_cxr_training_report.md | MD5: 1f1cbfafb4d8ffdd016d555b37c28bd6
+2026-09-29 21:40:29,819 - INFO - UNCHANGED: str_resnet18_best.pt | MD5: 6f222a6a8c7df6c2ab88b2a30e1a8baf
+2026-09-29 21:40:29,824 - INFO - UNCHANGED: str_genomic_oof_preds.csv | MD5: c0a0da019f1b78198bff12a5f87ab323
+2026-09-29 21:40:29,824 - INFO - UNCHANGED: str_genomic_primary_val_preds.csv | MD5: dc29e3543815619a503ca5c1a77a364e
+2026-09-29 21:40:29,824 - INFO - UNCHANGED: str_genomic_primary_test_preds.csv | MD5: 4f4e5e9bd7b12f838b5b97df0921df81
+2026-09-29 21:40:29,825 - INFO - UNCHANGED: str_genomic_training_report.md | MD5: 6f4da90248d2c95ec58a82f74f7a6691
+2026-09-29 21:40:29,826 - INFO - UNCHANGED: str_xgboost_best.json | MD5: ec3ea8a50dd0d7c301fe6bc76b0cc01b
+2026-09-29 21:40:29,826 - INFO - UNCHANGED: str_xgboost_scaler.joblib | MD5: 734c109d8dcf36c084106205d15da9e7
+2026-09-29 21:40:29,826 - INFO - All 60 protected artifacts verified 100% UNCHANGED.
+2026-09-29 21:40:29,837 - INFO - Fusion report written to C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\str\str_fusion_training_report.md
+2026-09-29 21:40:29,837 - INFO - STR MODEL C FUSION PIPELINE COMPLETE.

@@ -1,0 +1,5 @@
+experiment_id,experiment_name,test_n,roc_auc,pr_auc,accuracy,balanced_accuracy,precision,sensitivity,specificity,f1,tn,fp,fn,tp
+EXP-01,Model A — CXR Only (ResNet-18),457,0.7589,0.7371,0.6608,0.6655,0.6162,0.7661,0.5649,0.683,135,104,51,167
+EXP-02A,Model B1 — Raw Genomics (XGBoost),457,0.9623,0.947,0.9628,0.9622,0.9718,0.9495,0.9749,0.9606,233,6,11,207
+EXP-02B,Model B2 — WGS Benchmark (XGBoost),457,0.9607,0.9456,0.9628,0.9622,0.9718,0.9495,0.9749,0.9606,233,6,11,207
+EXP-03A,Model C1 — Late Fusion (CXR + Genomics),457,0.9481,0.9394,0.8928,0.8931,0.8789,0.8991,0.887,0.8889,212,27,22,196

@@ -1,0 +1,294 @@
+2026-09-30 15:10:55,931 - INFO - ============================================================
+2026-09-30 15:10:55,931 - INFO - PZA MODEL B: GENOMIC XGBOOST PRODUCTION TRAINING PIPELINE
+2026-09-30 15:10:55,935 - INFO - ============================================================
+2026-09-30 15:10:55,935 - INFO - STEP 1: RECORDING PRE-EXECUTION HASHES OF PROTECTED ARTIFACTS
+2026-09-30 15:11:11,450 - INFO - Verified 197 protected artifacts (RIF, INH, EMB, STR, PZA Model A) before training.
+2026-09-30 15:11:11,450 - INFO - 
+STEP 2: LOADING PZA DATASET AND VERIFYING DATA INTEGRITY
+2026-09-30 15:11:11,509 - INFO - PZA Train partition: 644 conditions (644 patients), Resistant=287, Sensitive=357
+2026-09-30 15:11:11,509 - INFO - Class balance ratio (Sensitive / Resistant) = 357 / 287 = 1.2439. Balanced distribution.
+2026-09-30 15:11:11,509 - INFO - Consistent with approved project methodology, using scale_pos_weight = None (no artificial weighting).
+2026-09-30 15:11:11,509 - INFO - 
+============================================================
+2026-09-30 15:11:11,509 - INFO - STEP 3: 5-FOLD OOF GENERATION & SCALING
+2026-09-30 15:11:11,509 - INFO - ============================================================
+2026-09-30 15:11:11,999 - INFO - 
+--- FOLD 1 / 5 ---
+2026-09-30 15:11:12,008 - INFO -   Fold 1 Train: 515 conditions (515 patients), Holdout: 129 conditions (129 patients). Patient Overlap: 0
+2026-09-30 15:11:16,581 - INFO -   Fold 1 Holdout ROC-AUC: 0.9277
+2026-09-30 15:11:16,585 - INFO - 
+--- FOLD 2 / 5 ---
+2026-09-30 15:11:16,590 - INFO -   Fold 2 Train: 515 conditions (515 patients), Holdout: 129 conditions (129 patients). Patient Overlap: 0
+2026-09-30 15:11:17,373 - INFO -   Fold 2 Holdout ROC-AUC: 0.8797
+2026-09-30 15:11:17,379 - INFO - 
+--- FOLD 3 / 5 ---
+2026-09-30 15:11:17,382 - INFO -   Fold 3 Train: 515 conditions (515 patients), Holdout: 129 conditions (129 patients). Patient Overlap: 0
+2026-09-30 15:11:18,669 - INFO -   Fold 3 Holdout ROC-AUC: 0.8941
+2026-09-30 15:11:18,672 - INFO - 
+--- FOLD 4 / 5 ---
+2026-09-30 15:11:18,679 - INFO -   Fold 4 Train: 515 conditions (515 patients), Holdout: 129 conditions (129 patients). Patient Overlap: 0
+2026-09-30 15:11:19,658 - INFO -   Fold 4 Holdout ROC-AUC: 0.9201
+2026-09-30 15:11:19,661 - INFO - 
+--- FOLD 5 / 5 ---
+2026-09-30 15:11:19,661 - INFO -   Fold 5 Train: 516 conditions (516 patients), Holdout: 128 conditions (128 patients). Patient Overlap: 0
+2026-09-30 15:11:20,419 - INFO -   Fold 5 Holdout ROC-AUC: 0.8951
+2026-09-30 15:11:20,425 - INFO - 
+============================================================
+2026-09-30 15:11:20,425 - INFO - OOF INTEGRITY VERIFICATION
+2026-09-30 15:11:20,425 - INFO - ============================================================
+2026-09-30 15:11:20,459 - INFO - OOF predictions successfully saved to C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\pza\pza_genomic_oof_preds.csv
+2026-09-30 15:11:20,479 - INFO - 
+OOF EVALUATION METRICS:
+ROC-AUC:           0.9034
+PR-AUC:            0.8261
+Accuracy:          0.8758
+Balanced Accuracy: 0.8750
+Precision:         0.8557
+Sensitivity:       0.8676
+Specificity:       0.8824
+F1:                0.8616
+Brier Score:       0.1058
+Log Loss:          0.3631
+Confusion Matrix:  TN=315 FP=42 FN=38 TP=249
+
+2026-09-30 15:11:20,479 - INFO - ============================================================
+2026-09-30 15:11:20,479 - INFO - STEP 4: PRIMARY GENOMIC MODEL TRAINING
+2026-09-30 15:11:20,479 - INFO - ============================================================
+2026-09-30 15:11:20,499 - INFO - Primary scaler saved to C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\models\pza\pza_xgboost_scaler.joblib
+2026-09-30 15:11:20,909 - INFO -   Params {'max_depth': 3, 'learning_rate': 0.03, 'n_estimators': 200, 'subsample': 0.8} -> Val ROC-AUC: 0.9532
+2026-09-30 15:11:21,269 - INFO -   Params {'max_depth': 4, 'learning_rate': 0.03, 'n_estimators': 200, 'subsample': 0.8} -> Val ROC-AUC: 0.9527
+2026-09-30 15:11:21,529 - INFO -   Params {'max_depth': 4, 'learning_rate': 0.05, 'n_estimators': 150, 'subsample': 0.7} -> Val ROC-AUC: 0.9500
+2026-09-30 15:11:21,529 - INFO - 
+Selected Best Primary Model Hyperparameters: {'max_depth': 3, 'learning_rate': 0.03, 'n_estimators': 200, 'subsample': 0.8} (Val ROC-AUC: 0.9532)
+2026-09-30 15:11:21,541 - INFO - Primary XGBoost model saved to C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\models\pza\pza_xgboost_best.json
+2026-09-30 15:11:21,581 - INFO - 
+PRIMARY VALIDATION METRICS:
+ROC-AUC:           0.9532
+PR-AUC:            0.9407
+Accuracy:          0.9149
+Balanced Accuracy: 0.9132
+Precision:         0.9286
+Sensitivity:       0.8864
+Specificity:       0.9400
+F1:                0.9070
+Brier Score:       0.0742
+Log Loss:          0.2655
+Confusion Matrix:  TN=47 FP=3 FN=5 TP=39
+
+2026-09-30 15:11:21,581 - INFO - 
+PRIMARY TEST METRICS (UNTOUCHED):
+ROC-AUC:           0.9390
+PR-AUC:            0.9263
+Accuracy:          0.9226
+Balanced Accuracy: 0.9209
+Precision:         0.9333
+Sensitivity:       0.8974
+Specificity:       0.9444
+F1:                0.9150
+Brier Score:       0.0722
+Log Loss:          0.2762
+Confusion Matrix:  TN=85 FP=5 FN=8 TP=70
+
+2026-09-30 15:11:21,581 - INFO - ============================================================
+2026-09-30 15:11:21,581 - INFO - STEP 5: POST-TRAINING PROTECTED ARTIFACT HASH VERIFICATION
+2026-09-30 15:11:21,581 - INFO - ============================================================
+2026-09-30 15:11:21,581 - INFO - UNCHANGED: splits.csv
+2026-09-30 15:11:21,584 - INFO - UNCHANGED: genomic_features.csv
+2026-09-30 15:11:21,589 - INFO - UNCHANGED: genomic_features_benchmark.csv
+2026-09-30 15:11:21,799 - INFO - UNCHANGED: exp01_resnet18_best.pt
+2026-09-30 15:11:21,799 - INFO - UNCHANGED: exp02a_scaler.joblib
+2026-09-30 15:11:21,802 - INFO - UNCHANGED: exp02a_xgboost_best.json
+2026-09-30 15:11:21,808 - INFO - UNCHANGED: exp02b_xgboost_benchmark.json
+2026-09-30 15:11:21,809 - INFO - UNCHANGED: exp03a_late_fusion_meta.joblib
+2026-09-30 15:11:21,814 - INFO - UNCHANGED: final_model_comparison.csv
+2026-09-30 15:11:21,814 - INFO - UNCHANGED: splits_inh.csv
+2026-09-30 15:11:21,824 - INFO - UNCHANGED: genomic_features_inh.csv
+2026-09-30 15:11:21,826 - INFO - UNCHANGED: inh_model_a_status_audit.md
+2026-09-30 15:11:21,826 - INFO - UNCHANGED: inh_model_b_audit
+2026-09-30 15:11:21,826 - INFO - UNCHANGED: inh_model_b_comparison.md
+2026-09-30 15:11:21,829 - INFO - UNCHANGED: inh_model_c_fusion_report.md
+2026-09-30 15:11:21,832 - INFO - UNCHANGED: inh_cxr_oof_preds.csv
+2026-09-30 15:11:21,832 - INFO - UNCHANGED: inh_cxr_oof_preds_SMOKE_TEST.csv
+2026-09-30 15:11:21,838 - INFO - UNCHANGED: inh_cxr_primary_test_preds.csv
+2026-09-30 15:11:21,839 - INFO - UNCHANGED: inh_cxr_primary_val_preds.csv
+2026-09-30 15:11:21,840 - INFO - UNCHANGED: inh_cxr_smoke_test.log
+2026-09-30 15:11:21,840 - INFO - UNCHANGED: INH_FINAL_COMPLETION_REPORT.md
+2026-09-30 15:11:21,847 - INFO - UNCHANGED: inh_fusion_oof_preds.csv
+2026-09-30 15:11:21,847 - INFO - UNCHANGED: inh_fusion_test_preds.csv
+2026-09-30 15:11:21,852 - INFO - UNCHANGED: inh_fusion_training_report.md
+2026-09-30 15:11:21,854 - INFO - UNCHANGED: inh_fusion_val_preds.csv
+2026-09-30 15:11:21,856 - INFO - UNCHANGED: inh_genomic_oof_preds.csv
+2026-09-30 15:11:21,861 - INFO - UNCHANGED: inh_genomic_primary_test_preds.csv
+2026-09-30 15:11:21,861 - INFO - UNCHANGED: inh_genomic_primary_val_preds.csv
+2026-09-30 15:11:21,861 - INFO - UNCHANGED: inh_genomic_training.log
+2026-09-30 15:11:21,869 - INFO - UNCHANGED: inh_genomic_training_report.txt
+2026-09-30 15:11:21,874 - INFO - UNCHANGED: inh_training.log
+2026-09-30 15:11:22,109 - INFO - UNCHANGED: fold_1_best.pt
+2026-09-30 15:11:22,483 - INFO - UNCHANGED: fold_1_latest.pt
+2026-09-30 15:11:22,622 - INFO - UNCHANGED: fold_2_best.pt
+2026-09-30 15:11:23,009 - INFO - UNCHANGED: fold_2_latest.pt
+2026-09-30 15:11:23,130 - INFO - UNCHANGED: fold_3_best.pt
+2026-09-30 15:11:23,423 - INFO - UNCHANGED: fold_3_latest.pt
+2026-09-30 15:11:23,539 - INFO - UNCHANGED: fold_4_best.pt
+2026-09-30 15:11:24,127 - INFO - UNCHANGED: fold_4_latest.pt
+2026-09-30 15:11:24,282 - INFO - UNCHANGED: fold_5_best.pt
+2026-09-30 15:11:24,759 - INFO - UNCHANGED: fold_5_latest.pt
+2026-09-30 15:11:24,759 - INFO - UNCHANGED: genomic_scaler_fold_1.joblib
+2026-09-30 15:11:24,761 - INFO - UNCHANGED: genomic_scaler_fold_2.joblib
+2026-09-30 15:11:24,761 - INFO - UNCHANGED: genomic_scaler_fold_3.joblib
+2026-09-30 15:11:24,761 - INFO - UNCHANGED: genomic_scaler_fold_4.joblib
+2026-09-30 15:11:24,764 - INFO - UNCHANGED: genomic_scaler_fold_5.joblib
+2026-09-30 15:11:24,766 - INFO - UNCHANGED: genomic_xgb_fold_1.json
+2026-09-30 15:11:24,767 - INFO - UNCHANGED: genomic_xgb_fold_2.json
+2026-09-30 15:11:24,770 - INFO - UNCHANGED: genomic_xgb_fold_3.json
+2026-09-30 15:11:24,771 - INFO - UNCHANGED: genomic_xgb_fold_4.json
+2026-09-30 15:11:24,773 - INFO - UNCHANGED: genomic_xgb_fold_5.json
+2026-09-30 15:11:24,929 - INFO - UNCHANGED: primary_best.pt
+2026-09-30 15:11:25,484 - INFO - UNCHANGED: primary_latest.pt
+2026-09-30 15:11:25,685 - INFO - UNCHANGED: smoke_fold_1_best.pt
+2026-09-30 15:11:26,369 - INFO - UNCHANGED: smoke_fold_1_latest.pt
+2026-09-30 15:11:26,587 - INFO - UNCHANGED: smoke_fold_2_best.pt
+2026-09-30 15:11:27,231 - INFO - UNCHANGED: smoke_fold_2_latest.pt
+2026-09-30 15:11:27,411 - INFO - UNCHANGED: smoke_fold_3_best.pt
+2026-09-30 15:11:28,009 - INFO - UNCHANGED: smoke_fold_3_latest.pt
+2026-09-30 15:11:28,185 - INFO - UNCHANGED: smoke_fold_4_best.pt
+2026-09-30 15:11:28,730 - INFO - UNCHANGED: smoke_fold_4_latest.pt
+2026-09-30 15:11:28,920 - INFO - UNCHANGED: smoke_fold_5_best.pt
+2026-09-30 15:11:29,405 - INFO - UNCHANGED: smoke_fold_5_latest.pt
+2026-09-30 15:11:29,409 - INFO - UNCHANGED: inh_genomic_oof_preds.csv
+2026-09-30 15:11:29,410 - INFO - UNCHANGED: inh_genomic_primary_test_preds.csv
+2026-09-30 15:11:29,410 - INFO - UNCHANGED: inh_genomic_primary_val_preds.csv
+2026-09-30 15:11:29,411 - INFO - UNCHANGED: inh_genomic_training_report.txt
+2026-09-30 15:11:29,412 - INFO - UNCHANGED: inh_xgboost_best.json
+2026-09-30 15:11:29,413 - INFO - UNCHANGED: inh_xgboost_scaler.joblib
+2026-09-30 15:11:29,414 - INFO - UNCHANGED: genomic_scaler_fold_1.joblib
+2026-09-30 15:11:29,415 - INFO - UNCHANGED: genomic_scaler_fold_2.joblib
+2026-09-30 15:11:29,415 - INFO - UNCHANGED: genomic_scaler_fold_3.joblib
+2026-09-30 15:11:29,417 - INFO - UNCHANGED: genomic_scaler_fold_4.joblib
+2026-09-30 15:11:29,417 - INFO - UNCHANGED: genomic_scaler_fold_5.joblib
+2026-09-30 15:11:29,418 - INFO - UNCHANGED: genomic_xgb_fold_1.json
+2026-09-30 15:11:29,420 - INFO - UNCHANGED: genomic_xgb_fold_2.json
+2026-09-30 15:11:29,421 - INFO - UNCHANGED: genomic_xgb_fold_3.json
+2026-09-30 15:11:29,422 - INFO - UNCHANGED: genomic_xgb_fold_4.json
+2026-09-30 15:11:29,423 - INFO - UNCHANGED: genomic_xgb_fold_5.json
+2026-09-30 15:11:29,424 - INFO - UNCHANGED: inh_fusion_logistic_regression.json
+2026-09-30 15:11:29,426 - INFO - UNCHANGED: inh_xgboost_best.json
+2026-09-30 15:11:29,426 - INFO - UNCHANGED: inh_xgboost_scaler.joblib
+2026-09-30 15:11:29,428 - INFO - UNCHANGED: splits_emb.csv
+2026-09-30 15:11:29,430 - INFO - UNCHANGED: genomic_features_emb.csv
+2026-09-30 15:11:29,430 - INFO - UNCHANGED: emb_model_b_smoke_test_report.md
+2026-09-30 15:11:29,430 - INFO - UNCHANGED: emb_model_b_final_report.md
+2026-09-30 15:11:29,432 - INFO - UNCHANGED: emb_model_c_fusion_report.md
+2026-09-30 15:11:29,432 - INFO - UNCHANGED: emb_fusion_forensic_audit_report.md
+2026-09-30 15:11:29,433 - INFO - UNCHANGED: emb_cxr_oof_preds.csv
+2026-09-30 15:11:29,433 - INFO - UNCHANGED: emb_cxr_oof_preds_SMOKE_TEST.csv
+2026-09-30 15:11:29,435 - INFO - UNCHANGED: emb_cxr_primary_test_preds.csv
+2026-09-30 15:11:29,436 - INFO - UNCHANGED: emb_cxr_primary_val_preds.csv
+2026-09-30 15:11:29,437 - INFO - UNCHANGED: emb_cxr_training.log
+2026-09-30 15:11:29,437 - INFO - UNCHANGED: emb_cxr_training_report.md
+2026-09-30 15:11:29,438 - INFO - UNCHANGED: emb_fusion_oof_preds.csv
+2026-09-30 15:11:29,439 - INFO - UNCHANGED: emb_fusion_primary_val_preds.csv
+2026-09-30 15:11:29,440 - INFO - UNCHANGED: emb_fusion_test_preds.csv
+2026-09-30 15:11:29,441 - INFO - UNCHANGED: emb_fusion_training.log
+2026-09-30 15:11:29,442 - INFO - UNCHANGED: emb_fusion_training_report.md
+2026-09-30 15:11:29,443 - INFO - UNCHANGED: emb_genomic_oof_preds.csv
+2026-09-30 15:11:29,444 - INFO - UNCHANGED: emb_genomic_oof_preds_SMOKE_TEST.csv
+2026-09-30 15:11:29,444 - INFO - UNCHANGED: emb_genomic_primary_test_preds.csv
+2026-09-30 15:11:29,445 - INFO - UNCHANGED: emb_genomic_primary_test_preds_SMOKE_TEST.csv
+2026-09-30 15:11:29,446 - INFO - UNCHANGED: emb_genomic_primary_val_preds.csv
+2026-09-30 15:11:29,446 - INFO - UNCHANGED: emb_genomic_primary_val_preds_SMOKE_TEST.csv
+2026-09-30 15:11:29,446 - INFO - UNCHANGED: emb_genomic_training.log
+2026-09-30 15:11:29,446 - INFO - UNCHANGED: emb_genomic_training_report.md
+2026-09-30 15:11:29,448 - INFO - UNCHANGED: emb_genomic_scaler_fold_1.joblib
+2026-09-30 15:11:29,448 - INFO - UNCHANGED: emb_genomic_scaler_fold_2.joblib
+2026-09-30 15:11:29,450 - INFO - UNCHANGED: emb_genomic_scaler_fold_3.joblib
+2026-09-30 15:11:29,451 - INFO - UNCHANGED: emb_genomic_scaler_fold_4.joblib
+2026-09-30 15:11:29,451 - INFO - UNCHANGED: emb_genomic_scaler_fold_5.joblib
+2026-09-30 15:11:29,452 - INFO - UNCHANGED: emb_genomic_xgb_fold_1.json
+2026-09-30 15:11:29,454 - INFO - UNCHANGED: emb_genomic_xgb_fold_2.json
+2026-09-30 15:11:29,456 - INFO - UNCHANGED: emb_genomic_xgb_fold_3.json
+2026-09-30 15:11:29,457 - INFO - UNCHANGED: emb_genomic_xgb_fold_4.json
+2026-09-30 15:11:29,459 - INFO - UNCHANGED: emb_genomic_xgb_fold_5.json
+2026-09-30 15:11:29,605 - INFO - UNCHANGED: fold_1_best.pt
+2026-09-30 15:11:29,753 - INFO - UNCHANGED: fold_2_best.pt
+2026-09-30 15:11:29,903 - INFO - UNCHANGED: fold_3_best.pt
+2026-09-30 15:11:30,051 - INFO - UNCHANGED: fold_4_best.pt
+2026-09-30 15:11:30,214 - INFO - UNCHANGED: fold_5_best.pt
+2026-09-30 15:11:30,216 - INFO - UNCHANGED: genomic_scaler_fold_1_SMOKE_TEST.joblib
+2026-09-30 15:11:30,216 - INFO - UNCHANGED: genomic_scaler_fold_2_SMOKE_TEST.joblib
+2026-09-30 15:11:30,217 - INFO - UNCHANGED: genomic_scaler_fold_3_SMOKE_TEST.joblib
+2026-09-30 15:11:30,217 - INFO - UNCHANGED: genomic_scaler_fold_4_SMOKE_TEST.joblib
+2026-09-30 15:11:30,217 - INFO - UNCHANGED: genomic_scaler_fold_5_SMOKE_TEST.joblib
+2026-09-30 15:11:30,217 - INFO - UNCHANGED: genomic_xgb_fold_1_SMOKE_TEST.json
+2026-09-30 15:11:30,219 - INFO - UNCHANGED: genomic_xgb_fold_2_SMOKE_TEST.json
+2026-09-30 15:11:30,221 - INFO - UNCHANGED: genomic_xgb_fold_3_SMOKE_TEST.json
+2026-09-30 15:11:30,221 - INFO - UNCHANGED: genomic_xgb_fold_4_SMOKE_TEST.json
+2026-09-30 15:11:30,221 - INFO - UNCHANGED: genomic_xgb_fold_5_SMOKE_TEST.json
+2026-09-30 15:11:30,370 - INFO - UNCHANGED: primary_best.pt
+2026-09-30 15:11:30,515 - INFO - UNCHANGED: smoke_fold_1_best.pt
+2026-09-30 15:11:30,515 - INFO - UNCHANGED: emb_fusion_logistic_regression.joblib
+2026-09-30 15:11:30,516 - INFO - UNCHANGED: emb_fusion_logistic_regression.json
+2026-09-30 15:11:30,516 - INFO - UNCHANGED: emb_xgboost_best.json
+2026-09-30 15:11:30,517 - INFO - UNCHANGED: emb_xgboost_best_SMOKE_TEST.json
+2026-09-30 15:11:30,518 - INFO - UNCHANGED: emb_xgboost_scaler.joblib
+2026-09-30 15:11:30,518 - INFO - UNCHANGED: emb_xgboost_scaler_SMOKE_TEST.joblib
+2026-09-30 15:11:30,520 - INFO - UNCHANGED: splits_str.csv
+2026-09-30 15:11:30,521 - INFO - UNCHANGED: genomic_features_str.csv
+2026-09-30 15:11:30,522 - INFO - UNCHANGED: str_smoke_test_report.md
+2026-09-30 15:11:30,522 - INFO - UNCHANGED: str_model_a_final_report.md
+2026-09-30 15:11:30,523 - INFO - UNCHANGED: str_model_b_final_report.md
+2026-09-30 15:11:30,524 - INFO - UNCHANGED: str_model_c_fusion_report.md
+2026-09-30 15:11:30,525 - INFO - UNCHANGED: str_cxr_oof_preds.csv
+2026-09-30 15:11:30,526 - INFO - UNCHANGED: str_cxr_oof_preds_SMOKE_TEST.csv
+2026-09-30 15:11:30,527 - INFO - UNCHANGED: str_cxr_primary_test_preds.csv
+2026-09-30 15:11:30,527 - INFO - UNCHANGED: str_cxr_primary_val_preds.csv
+2026-09-30 15:11:30,529 - INFO - UNCHANGED: str_cxr_training.log
+2026-09-30 15:11:30,530 - INFO - UNCHANGED: str_cxr_training_report.md
+2026-09-30 15:11:30,531 - INFO - UNCHANGED: str_fusion_oof_preds.csv
+2026-09-30 15:11:30,532 - INFO - UNCHANGED: str_fusion_primary_val_preds.csv
+2026-09-30 15:11:30,533 - INFO - UNCHANGED: str_fusion_test_preds.csv
+2026-09-30 15:11:30,534 - INFO - UNCHANGED: str_fusion_training.log
+2026-09-30 15:11:30,534 - INFO - UNCHANGED: str_fusion_training_report.md
+2026-09-30 15:11:30,535 - INFO - UNCHANGED: str_genomic_oof_preds.csv
+2026-09-30 15:11:30,536 - INFO - UNCHANGED: str_genomic_primary_test_preds.csv
+2026-09-30 15:11:30,536 - INFO - UNCHANGED: str_genomic_primary_val_preds.csv
+2026-09-30 15:11:30,537 - INFO - UNCHANGED: str_genomic_training.log
+2026-09-30 15:11:30,537 - INFO - UNCHANGED: str_genomic_training_report.md
+2026-09-30 15:11:30,679 - INFO - UNCHANGED: fold_1_best.pt
+2026-09-30 15:11:30,838 - INFO - UNCHANGED: fold_2_best.pt
+2026-09-30 15:11:30,980 - INFO - UNCHANGED: fold_3_best.pt
+2026-09-30 15:11:31,130 - INFO - UNCHANGED: fold_4_best.pt
+2026-09-30 15:11:31,280 - INFO - UNCHANGED: fold_5_best.pt
+2026-09-30 15:11:31,479 - INFO - UNCHANGED: primary_best.pt
+2026-09-30 15:11:31,680 - INFO - UNCHANGED: smoke_test_model_fold_1.pt
+2026-09-30 15:11:31,680 - INFO - UNCHANGED: str_genomic_scaler_fold_1.joblib
+2026-09-30 15:11:31,680 - INFO - UNCHANGED: str_genomic_scaler_fold_2.joblib
+2026-09-30 15:11:31,688 - INFO - UNCHANGED: str_genomic_scaler_fold_3.joblib
+2026-09-30 15:11:31,688 - INFO - UNCHANGED: str_genomic_scaler_fold_4.joblib
+2026-09-30 15:11:31,688 - INFO - UNCHANGED: str_genomic_scaler_fold_5.joblib
+2026-09-30 15:11:31,690 - INFO - UNCHANGED: str_genomic_xgb_fold_1.json
+2026-09-30 15:11:31,693 - INFO - UNCHANGED: str_genomic_xgb_fold_2.json
+2026-09-30 15:11:31,694 - INFO - UNCHANGED: str_genomic_xgb_fold_3.json
+2026-09-30 15:11:31,696 - INFO - UNCHANGED: str_genomic_xgb_fold_4.json
+2026-09-30 15:11:31,698 - INFO - UNCHANGED: str_genomic_xgb_fold_5.json
+2026-09-30 15:11:31,699 - INFO - UNCHANGED: str_fusion_logistic_regression.joblib
+2026-09-30 15:11:31,699 - INFO - UNCHANGED: str_fusion_logistic_regression.json
+2026-09-30 15:11:31,895 - INFO - UNCHANGED: str_resnet18_best.pt
+2026-09-30 15:11:31,897 - INFO - UNCHANGED: str_xgboost_best.json
+2026-09-30 15:11:31,897 - INFO - UNCHANGED: str_xgboost_scaler.joblib
+2026-09-30 15:11:31,898 - INFO - UNCHANGED: pza_cxr_oof_preds.csv
+2026-09-30 15:11:31,898 - INFO - UNCHANGED: pza_cxr_primary_val_preds.csv
+2026-09-30 15:11:31,899 - INFO - UNCHANGED: pza_cxr_primary_test_preds.csv
+2026-09-30 15:11:31,899 - INFO - UNCHANGED: pza_cxr_training.log
+2026-09-30 15:11:31,902 - INFO - UNCHANGED: pza_cxr_training_report.md
+2026-09-30 15:11:31,902 - INFO - UNCHANGED: pza_model_a_final_report.md
+2026-09-30 15:11:32,072 - INFO - UNCHANGED: fold_1_best.pt
+2026-09-30 15:11:32,229 - INFO - UNCHANGED: fold_2_best.pt
+2026-09-30 15:11:32,381 - INFO - UNCHANGED: fold_3_best.pt
+2026-09-30 15:11:32,689 - INFO - UNCHANGED: fold_4_best.pt
+2026-09-30 15:11:32,840 - INFO - UNCHANGED: fold_5_best.pt
+2026-09-30 15:11:32,980 - INFO - UNCHANGED: primary_best.pt
+2026-09-30 15:11:33,140 - INFO - UNCHANGED: pza_resnet18_best.pt
+2026-09-30 15:11:33,140 - INFO - All 197 protected artifacts verified 100% UNCHANGED.
+2026-09-30 15:11:33,151 - INFO - Training report successfully written to C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\pza\pza_genomic_training_report.md and C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\pza_model_b_final_report.md
+2026-09-30 15:11:33,151 - INFO - PZA MODEL B TRAINING COMPLETE.

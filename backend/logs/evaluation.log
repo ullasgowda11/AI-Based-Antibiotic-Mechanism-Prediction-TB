@@ -1,0 +1,60 @@
+2026-09-10 20:25:49,129 - INFO - ======================================================================
+2026-09-10 20:25:49,129 - INFO - FINAL MODEL EVALUATION ACROSS ALL EXPERIMENTS
+2026-09-10 20:25:49,130 - INFO - Generated: 2026-09-10T20:25:49
+2026-09-10 20:25:49,130 - INFO - ======================================================================
+2026-09-10 20:25:49,141 - INFO - 
+--------------------------------------------------------
+2026-09-10 20:25:49,141 - INFO - EXP-01: Model A — CXR Only (ResNet-18)
+2026-09-10 20:25:49,141 - INFO -   Test N            : 457
+2026-09-10 20:25:49,142 - INFO -   ROC-AUC           : 0.7589
+2026-09-10 20:25:49,144 - INFO -   PR-AUC            : 0.7371
+2026-09-10 20:25:49,144 - INFO -   Accuracy          : 0.6608
+2026-09-10 20:25:49,144 - INFO -   Balanced Accuracy : 0.6655
+2026-09-10 20:25:49,144 - INFO -   Precision         : 0.6162
+2026-09-10 20:25:49,144 - INFO -   Sensitivity       : 0.7661
+2026-09-10 20:25:49,144 - INFO -   Specificity       : 0.5649
+2026-09-10 20:25:49,144 - INFO -   F1-Score          : 0.6830
+2026-09-10 20:25:49,144 - INFO -   Confusion Matrix  : TN=135 FP=104 FN=51 TP=167
+2026-09-10 20:25:49,153 - INFO - 
+--------------------------------------------------------
+2026-09-10 20:25:49,153 - INFO - EXP-02A: Model B1 — Raw Genomics (XGBoost)
+2026-09-10 20:25:49,153 - INFO -   Test N            : 457
+2026-09-10 20:25:49,153 - INFO -   ROC-AUC           : 0.9623
+2026-09-10 20:25:49,153 - INFO -   PR-AUC            : 0.9470
+2026-09-10 20:25:49,153 - INFO -   Accuracy          : 0.9628
+2026-09-10 20:25:49,153 - INFO -   Balanced Accuracy : 0.9622
+2026-09-10 20:25:49,153 - INFO -   Precision         : 0.9718
+2026-09-10 20:25:49,153 - INFO -   Sensitivity       : 0.9495
+2026-09-10 20:25:49,153 - INFO -   Specificity       : 0.9749
+2026-09-10 20:25:49,153 - INFO -   F1-Score          : 0.9606
+2026-09-10 20:25:49,153 - INFO -   Confusion Matrix  : TN=233 FP=6 FN=11 TP=207
+2026-09-10 20:25:49,162 - INFO - 
+--------------------------------------------------------
+2026-09-10 20:25:49,163 - INFO - EXP-02B: Model B2 — WGS Benchmark (XGBoost)
+2026-09-10 20:25:49,163 - INFO -   Test N            : 457
+2026-09-10 20:25:49,163 - INFO -   ROC-AUC           : 0.9607
+2026-09-10 20:25:49,163 - INFO -   PR-AUC            : 0.9456
+2026-09-10 20:25:49,163 - INFO -   Accuracy          : 0.9628
+2026-09-10 20:25:49,163 - INFO -   Balanced Accuracy : 0.9622
+2026-09-10 20:25:49,163 - INFO -   Precision         : 0.9718
+2026-09-10 20:25:49,163 - INFO -   Sensitivity       : 0.9495
+2026-09-10 20:25:49,163 - INFO -   Specificity       : 0.9749
+2026-09-10 20:25:49,163 - INFO -   F1-Score          : 0.9606
+2026-09-10 20:25:49,163 - INFO -   Confusion Matrix  : TN=233 FP=6 FN=11 TP=207
+2026-09-10 20:25:49,171 - INFO - 
+--------------------------------------------------------
+2026-09-10 20:25:49,172 - INFO - EXP-03A: Model C1 — Late Fusion (CXR + Genomics)
+2026-09-10 20:25:49,172 - INFO -   Test N            : 457
+2026-09-10 20:25:49,172 - INFO -   ROC-AUC           : 0.9481
+2026-09-10 20:25:49,172 - INFO -   PR-AUC            : 0.9394
+2026-09-10 20:25:49,172 - INFO -   Accuracy          : 0.8928
+2026-09-10 20:25:49,172 - INFO -   Balanced Accuracy : 0.8931
+2026-09-10 20:25:49,172 - INFO -   Precision         : 0.8789
+2026-09-10 20:25:49,172 - INFO -   Sensitivity       : 0.8991
+2026-09-10 20:25:49,172 - INFO -   Specificity       : 0.8870
+2026-09-10 20:25:49,172 - INFO -   F1-Score          : 0.8889
+2026-09-10 20:25:49,172 - INFO -   Confusion Matrix  : TN=212 FP=27 FN=22 TP=196
+2026-09-10 20:25:49,177 - INFO - 
+Comparison CSV saved: C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\results\final_model_comparison.csv
+2026-09-10 20:25:49,178 - INFO - Text report saved: C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\final_model_evaluation_report.txt
+2026-09-10 20:25:49,178 - INFO - EVALUATION COMPLETE

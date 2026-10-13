@@ -1,0 +1,260 @@
+2026-09-17 20:04:55,672 - INFO - Using device: cpu
+2026-09-17 20:04:55,672 - INFO - Mode: SMOKE TEST
+2026-09-17 20:04:55,672 - INFO - ============================================================
+2026-09-17 20:04:55,672 - INFO - STEP 0: FROZEN ARTIFACT SNAPSHOT
+2026-09-17 20:04:55,672 - INFO - ============================================================
+2026-09-17 20:04:55,759 - INFO -   Recorded hashes for 6 frozen files
+2026-09-17 20:04:55,760 - INFO - ============================================================
+2026-09-17 20:04:55,760 - INFO - STEP 1: DATA LOADING & VERIFICATION
+2026-09-17 20:04:55,760 - INFO - ============================================================
+2026-09-17 20:04:55,777 - INFO -   Total INH conditions: 2251
+2026-09-17 20:04:55,786 - INFO -   Unique patients: 2250
+2026-09-17 20:04:55,794 - INFO -   Train: 1572 conditions, 1571 patients
+2026-09-17 20:04:55,794 - INFO -   Val:   227 conditions, 227 patients
+2026-09-17 20:04:55,795 - INFO -   Test:  452 conditions, 452 patients
+2026-09-17 20:04:55,796 - INFO -   Data verification passed. Zero patient overlap across partitions.
+2026-09-17 20:04:55,796 - INFO -   Train target distribution: R=901, S=671
+2026-09-17 20:04:55,796 - INFO - ============================================================
+2026-09-17 20:04:55,796 - INFO - STEP 2: OUT-OF-FOLD (OOF) PREDICTION GENERATION
+2026-09-17 20:04:55,796 - INFO - ============================================================
+2026-09-17 20:04:56,252 - INFO - 
+2026-09-17 20:04:56,252 - INFO - --- FOLD 1/5 ---
+2026-09-17 20:04:56,260 - INFO -   Fold 1 integrity: PASS (train_patients=1256, holdout_patients=315, overlap=0)
+2026-09-17 20:04:56,261 - INFO -   Training Fold 1 CXR Model (N_train=1257, N_holdout=315)...
+2026-09-17 20:05:03,548 - INFO -     Epoch 01/1 | Train Loss: 0.7054 | Val Loss: 0.6436 | Val AUC: 0.7024
+2026-09-17 20:05:03,592 - INFO -     --> Saved best model with Val AUC: 0.7024
+2026-09-17 20:05:03,744 - INFO -   Checkpoint saved: fold=1, epoch=1, best_val_auc=0.7024
+2026-09-17 20:05:03,787 - INFO -   Loaded best model for fold 1 OOF prediction
+2026-09-17 20:05:05,558 - INFO -   Fold 1 OOF predictions: 64 conditions
+2026-09-17 20:05:05,558 - INFO - 
+2026-09-17 20:05:05,559 - INFO - --- FOLD 2/5 ---
+2026-09-17 20:05:05,560 - INFO -   Fold 2 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:05:05,560 - INFO -   Training Fold 2 CXR Model (N_train=1258, N_holdout=314)...
+2026-09-17 20:05:12,570 - INFO -     Epoch 01/1 | Train Loss: 0.8462 | Val Loss: 0.7712 | Val AUC: 0.5631
+2026-09-17 20:05:12,646 - INFO -     --> Saved best model with Val AUC: 0.5631
+2026-09-17 20:05:12,825 - INFO -   Checkpoint saved: fold=2, epoch=1, best_val_auc=0.5631
+2026-09-17 20:05:12,857 - INFO -   Loaded best model for fold 2 OOF prediction
+2026-09-17 20:05:14,750 - INFO -   Fold 2 OOF predictions: 64 conditions
+2026-09-17 20:05:14,750 - INFO - 
+2026-09-17 20:05:14,750 - INFO - --- FOLD 3/5 ---
+2026-09-17 20:05:14,754 - INFO -   Fold 3 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:05:14,755 - INFO -   Training Fold 3 CXR Model (N_train=1257, N_holdout=315)...
+2026-09-17 20:05:21,447 - INFO -     Epoch 01/1 | Train Loss: 0.6758 | Val Loss: 0.7498 | Val AUC: 0.4897
+2026-09-17 20:05:21,508 - INFO -     --> Saved best model with Val AUC: 0.4897
+2026-09-17 20:05:21,671 - INFO -   Checkpoint saved: fold=3, epoch=1, best_val_auc=0.4897
+2026-09-17 20:05:21,695 - INFO -   Loaded best model for fold 3 OOF prediction
+2026-09-17 20:05:23,532 - INFO -   Fold 3 OOF predictions: 64 conditions
+2026-09-17 20:05:23,532 - INFO - 
+2026-09-17 20:05:23,534 - INFO - --- FOLD 4/5 ---
+2026-09-17 20:05:23,535 - INFO -   Fold 4 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:05:23,535 - INFO -   Training Fold 4 CXR Model (N_train=1258, N_holdout=314)...
+2026-09-17 20:05:29,918 - INFO -     Epoch 01/1 | Train Loss: 0.6897 | Val Loss: 0.7432 | Val AUC: 0.4594
+2026-09-17 20:05:30,015 - INFO -     --> Saved best model with Val AUC: 0.4594
+2026-09-17 20:05:30,177 - INFO -   Checkpoint saved: fold=4, epoch=1, best_val_auc=0.4594
+2026-09-17 20:05:30,207 - INFO -   Loaded best model for fold 4 OOF prediction
+2026-09-17 20:05:31,936 - INFO -   Fold 4 OOF predictions: 64 conditions
+2026-09-17 20:05:31,936 - INFO - 
+2026-09-17 20:05:31,938 - INFO - --- FOLD 5/5 ---
+2026-09-17 20:05:31,939 - INFO -   Fold 5 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:05:31,939 - INFO -   Training Fold 5 CXR Model (N_train=1258, N_holdout=314)...
+2026-09-17 20:05:38,636 - INFO -     Epoch 01/1 | Train Loss: 0.6581 | Val Loss: 0.7330 | Val AUC: 0.5337
+2026-09-17 20:05:38,687 - INFO -     --> Saved best model with Val AUC: 0.5337
+2026-09-17 20:05:38,862 - INFO -   Checkpoint saved: fold=5, epoch=1, best_val_auc=0.5337
+2026-09-17 20:05:38,895 - INFO -   Loaded best model for fold 5 OOF prediction
+2026-09-17 20:05:40,516 - INFO -   Fold 5 OOF predictions: 64 conditions
+2026-09-17 20:05:40,516 - INFO - 
+2026-09-17 20:05:40,518 - INFO - ============================================================
+2026-09-17 20:05:40,518 - INFO - STEP 3: OOF AGGREGATION & VERIFICATION
+2026-09-17 20:05:40,518 - INFO - ============================================================
+2026-09-17 20:05:40,520 - INFO -   [SMOKE TEST] OOF predictions collected: 320 (partial — smoke test truncated batches)
+2026-09-17 20:05:40,526 - INFO -   [SMOKE TEST] Saved to: C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\..\datasets\processed\model_results\inh\inh_cxr_oof_preds_SMOKE_TEST.csv
+2026-09-17 20:05:40,527 - INFO -   [SMOKE TEST] NOTE: These predictions are from a truncated run and must NOT be used for production.
+2026-09-17 20:05:40,527 - INFO - 
+2026-09-17 20:05:40,527 - INFO - ============================================================
+2026-09-17 20:05:40,527 - INFO - STEP 4: FROZEN ARTIFACT INTEGRITY CHECK
+2026-09-17 20:05:40,527 - INFO - ============================================================
+2026-09-17 20:05:40,601 - INFO -   Frozen artifact integrity: PASS (6 files unchanged)
+2026-09-17 20:05:40,601 - INFO - 
+2026-09-17 20:05:40,602 - INFO - ============================================================
+2026-09-17 20:05:40,602 - INFO - INH CXR MODEL A — SMOKE TEST COMPLETE
+2026-09-17 20:05:40,602 - INFO -   Checkpoint save/load, OOF aggregation, and integrity checks all passed.
+2026-09-17 20:05:40,602 - INFO -   Ready for full training upon user approval.
+2026-09-17 20:05:40,602 - INFO - ============================================================
+2026-09-17 20:44:56,132 - INFO - Using device: cpu
+2026-09-17 20:44:56,132 - INFO - Mode: SMOKE TEST
+2026-09-17 20:44:56,134 - INFO - ============================================================
+2026-09-17 20:44:56,134 - INFO - STEP 0: FROZEN ARTIFACT SNAPSHOT
+2026-09-17 20:44:56,135 - INFO - ============================================================
+2026-09-17 20:44:56,191 - INFO -   Recorded hashes for 6 frozen files
+2026-09-17 20:44:56,191 - INFO - ============================================================
+2026-09-17 20:44:56,199 - INFO - STEP 1: DATA LOADING & VERIFICATION
+2026-09-17 20:44:56,199 - INFO - ============================================================
+2026-09-17 20:44:56,206 - INFO -   Total INH conditions: 2251
+2026-09-17 20:44:56,207 - INFO -   Unique patients: 2250
+2026-09-17 20:44:56,209 - INFO -   Train: 1572 conditions, 1571 patients
+2026-09-17 20:44:56,209 - INFO -   Val:   227 conditions, 227 patients
+2026-09-17 20:44:56,210 - INFO -   Test:  452 conditions, 452 patients
+2026-09-17 20:44:56,212 - INFO -   Data verification passed. Zero patient overlap across partitions.
+2026-09-17 20:44:56,212 - INFO -   Train target distribution: R=901, S=671
+2026-09-17 20:44:56,213 - INFO - ============================================================
+2026-09-17 20:44:56,213 - INFO - STEP 2: OUT-OF-FOLD (OOF) PREDICTION GENERATION
+2026-09-17 20:44:56,213 - INFO - ============================================================
+2026-09-17 20:44:56,481 - INFO - 
+2026-09-17 20:44:56,481 - INFO - --- FOLD 1/5 ---
+2026-09-17 20:44:56,490 - INFO -   Fold 1 integrity: PASS (train_patients=1256, holdout_patients=315, overlap=0)
+2026-09-17 20:44:56,502 - INFO -   Fold 1 structure (leakage-safe):
+2026-09-17 20:44:56,502 - INFO -     inner-train: 1068 conditions, 1067 patients
+2026-09-17 20:44:56,502 - INFO -     inner-val:   189 conditions, 189 patients (for model selection ONLY)
+2026-09-17 20:44:56,502 - INFO -     OOF holdout: 315 conditions, 315 patients (labels NOT used for selection)
+2026-09-17 20:44:56,502 - INFO -     Patient overlap inner-train \u2229 inner-val: 0
+2026-09-17 20:44:56,510 - INFO -     Patient overlap inner-train \u2229 holdout:   0
+2026-09-17 20:44:56,511 - INFO -     Patient overlap inner-val   \u2229 holdout:   0
+2026-09-17 20:45:02,450 - INFO -     Epoch 01/1 | Train Loss: 0.7182 | InnerVal Loss: 0.6648 | InnerVal AUC: 0.5625
+2026-09-17 20:45:02,506 - INFO -     --> Saved best model (InnerVal AUC: 0.5625)
+2026-09-17 20:45:02,647 - INFO -   Checkpoint saved: fold=1, epoch=1, best_val_auc=0.5625
+2026-09-17 20:45:02,684 - INFO -   Loaded best model for fold 1 OOF prediction
+2026-09-17 20:45:02,684 - INFO -   LEAKAGE CHECK: Best model selected via InnerVal AUC (0.5625), NOT holdout labels
+2026-09-17 20:45:04,283 - INFO -   Fold 1 OOF predictions: 64 conditions
+2026-09-17 20:45:04,283 - INFO - 
+2026-09-17 20:45:04,283 - INFO - --- FOLD 2/5 ---
+2026-09-17 20:45:04,299 - INFO -   Fold 2 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:45:04,301 - INFO -   Fold 2 structure (leakage-safe):
+2026-09-17 20:45:04,302 - INFO -     inner-train: 1069 conditions, 1068 patients
+2026-09-17 20:45:04,302 - INFO -     inner-val:   189 conditions, 189 patients (for model selection ONLY)
+2026-09-17 20:45:04,302 - INFO -     OOF holdout: 314 conditions, 314 patients (labels NOT used for selection)
+2026-09-17 20:45:04,302 - INFO -     Patient overlap inner-train \u2229 inner-val: 0
+2026-09-17 20:45:04,303 - INFO -     Patient overlap inner-train \u2229 holdout:   0
+2026-09-17 20:45:04,304 - INFO -     Patient overlap inner-val   \u2229 holdout:   0
+2026-09-17 20:45:10,127 - INFO -     Epoch 01/1 | Train Loss: 0.7816 | InnerVal Loss: 0.8206 | InnerVal AUC: 0.4418
+2026-09-17 20:45:10,174 - INFO -     --> Saved best model (InnerVal AUC: 0.4418)
+2026-09-17 20:45:10,331 - INFO -   Checkpoint saved: fold=2, epoch=1, best_val_auc=0.4418
+2026-09-17 20:45:10,378 - INFO -   Loaded best model for fold 2 OOF prediction
+2026-09-17 20:45:10,378 - INFO -   LEAKAGE CHECK: Best model selected via InnerVal AUC (0.4418), NOT holdout labels
+2026-09-17 20:45:12,013 - INFO -   Fold 2 OOF predictions: 64 conditions
+2026-09-17 20:45:12,013 - INFO - 
+2026-09-17 20:45:12,013 - INFO - --- FOLD 3/5 ---
+2026-09-17 20:45:12,024 - INFO -   Fold 3 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:45:12,026 - INFO -   Fold 3 structure (leakage-safe):
+2026-09-17 20:45:12,026 - INFO -     inner-train: 1068 conditions, 1068 patients
+2026-09-17 20:45:12,026 - INFO -     inner-val:   189 conditions, 189 patients (for model selection ONLY)
+2026-09-17 20:45:12,027 - INFO -     OOF holdout: 315 conditions, 314 patients (labels NOT used for selection)
+2026-09-17 20:45:12,027 - INFO -     Patient overlap inner-train \u2229 inner-val: 0
+2026-09-17 20:45:12,028 - INFO -     Patient overlap inner-train \u2229 holdout:   0
+2026-09-17 20:45:12,029 - INFO -     Patient overlap inner-val   \u2229 holdout:   0
+2026-09-17 20:45:32,532 - INFO - Using device: cpu
+2026-09-17 20:45:32,532 - INFO - Mode: SMOKE TEST
+2026-09-17 20:45:32,532 - INFO - ============================================================
+2026-09-17 20:45:32,533 - INFO - STEP 0: FROZEN ARTIFACT SNAPSHOT
+2026-09-17 20:45:32,533 - INFO - ============================================================
+2026-09-17 20:45:32,601 - INFO -   Recorded hashes for 6 frozen files
+2026-09-17 20:45:32,601 - INFO - ============================================================
+2026-09-17 20:45:32,601 - INFO - STEP 1: DATA LOADING & VERIFICATION
+2026-09-17 20:45:32,601 - INFO - ============================================================
+2026-09-17 20:45:32,610 - INFO -   Total INH conditions: 2251
+2026-09-17 20:45:32,612 - INFO -   Unique patients: 2250
+2026-09-17 20:45:32,613 - INFO -   Train: 1572 conditions, 1571 patients
+2026-09-17 20:45:32,614 - INFO -   Val:   227 conditions, 227 patients
+2026-09-17 20:45:32,614 - INFO -   Test:  452 conditions, 452 patients
+2026-09-17 20:45:32,615 - INFO -   Data verification passed. Zero patient overlap across partitions.
+2026-09-17 20:45:32,615 - INFO -   Train target distribution: R=901, S=671
+2026-09-17 20:45:32,615 - INFO - ============================================================
+2026-09-17 20:45:32,616 - INFO - STEP 2: OUT-OF-FOLD (OOF) PREDICTION GENERATION
+2026-09-17 20:45:32,616 - INFO - ============================================================
+2026-09-17 20:45:32,872 - INFO - 
+2026-09-17 20:45:32,872 - INFO - --- FOLD 1/5 ---
+2026-09-17 20:45:32,875 - INFO -   Fold 1 integrity: PASS (train_patients=1256, holdout_patients=315, overlap=0)
+2026-09-17 20:45:32,878 - INFO -   Fold 1 structure (leakage-safe):
+2026-09-17 20:45:32,878 - INFO -     inner-train: 1068 conditions, 1067 patients
+2026-09-17 20:45:32,878 - INFO -     inner-val:   189 conditions, 189 patients (for model selection ONLY)
+2026-09-17 20:45:32,878 - INFO -     OOF holdout: 315 conditions, 315 patients (labels NOT used for selection)
+2026-09-17 20:45:32,878 - INFO -     Patient overlap inner-train & inner-val: 0
+2026-09-17 20:45:32,878 - INFO -     Patient overlap inner-train & holdout:   0
+2026-09-17 20:45:32,878 - INFO -     Patient overlap inner-val   & holdout:   0
+2026-09-17 20:45:38,447 - INFO -     Epoch 01/1 | Train Loss: 0.7182 | InnerVal Loss: 0.6648 | InnerVal AUC: 0.5625
+2026-09-17 20:45:38,493 - INFO -     --> Saved best model (InnerVal AUC: 0.5625)
+2026-09-17 20:45:38,637 - INFO -   Checkpoint saved: fold=1, epoch=1, best_val_auc=0.5625
+2026-09-17 20:45:38,678 - INFO -   Loaded best model for fold 1 OOF prediction
+2026-09-17 20:45:38,678 - INFO -   LEAKAGE CHECK: Best model selected via InnerVal AUC (0.5625), NOT holdout labels
+2026-09-17 20:45:40,430 - INFO -   Fold 1 OOF predictions: 64 conditions
+2026-09-17 20:45:40,430 - INFO - 
+2026-09-17 20:45:40,430 - INFO - --- FOLD 2/5 ---
+2026-09-17 20:45:40,433 - INFO -   Fold 2 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:45:40,436 - INFO -   Fold 2 structure (leakage-safe):
+2026-09-17 20:45:40,437 - INFO -     inner-train: 1069 conditions, 1068 patients
+2026-09-17 20:45:40,437 - INFO -     inner-val:   189 conditions, 189 patients (for model selection ONLY)
+2026-09-17 20:45:40,437 - INFO -     OOF holdout: 314 conditions, 314 patients (labels NOT used for selection)
+2026-09-17 20:45:40,437 - INFO -     Patient overlap inner-train & inner-val: 0
+2026-09-17 20:45:40,437 - INFO -     Patient overlap inner-train & holdout:   0
+2026-09-17 20:45:40,437 - INFO -     Patient overlap inner-val   & holdout:   0
+2026-09-17 20:45:46,149 - INFO -     Epoch 01/1 | Train Loss: 0.7816 | InnerVal Loss: 0.8206 | InnerVal AUC: 0.4418
+2026-09-17 20:45:46,194 - INFO -     --> Saved best model (InnerVal AUC: 0.4418)
+2026-09-17 20:45:46,338 - INFO -   Checkpoint saved: fold=2, epoch=1, best_val_auc=0.4418
+2026-09-17 20:45:46,386 - INFO -   Loaded best model for fold 2 OOF prediction
+2026-09-17 20:45:46,386 - INFO -   LEAKAGE CHECK: Best model selected via InnerVal AUC (0.4418), NOT holdout labels
+2026-09-17 20:45:48,004 - INFO -   Fold 2 OOF predictions: 64 conditions
+2026-09-17 20:45:48,004 - INFO - 
+2026-09-17 20:45:48,004 - INFO - --- FOLD 3/5 ---
+2026-09-17 20:45:48,004 - INFO -   Fold 3 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:45:48,007 - INFO -   Fold 3 structure (leakage-safe):
+2026-09-17 20:45:48,008 - INFO -     inner-train: 1068 conditions, 1068 patients
+2026-09-17 20:45:48,008 - INFO -     inner-val:   189 conditions, 189 patients (for model selection ONLY)
+2026-09-17 20:45:48,008 - INFO -     OOF holdout: 315 conditions, 314 patients (labels NOT used for selection)
+2026-09-17 20:45:48,008 - INFO -     Patient overlap inner-train & inner-val: 0
+2026-09-17 20:45:48,008 - INFO -     Patient overlap inner-train & holdout:   0
+2026-09-17 20:45:48,008 - INFO -     Patient overlap inner-val   & holdout:   0
+2026-09-17 20:45:53,793 - INFO -     Epoch 01/1 | Train Loss: 0.6736 | InnerVal Loss: 0.7131 | InnerVal AUC: 0.5706
+2026-09-17 20:45:53,858 - INFO -     --> Saved best model (InnerVal AUC: 0.5706)
+2026-09-17 20:45:53,997 - INFO -   Checkpoint saved: fold=3, epoch=1, best_val_auc=0.5706
+2026-09-17 20:45:54,046 - INFO -   Loaded best model for fold 3 OOF prediction
+2026-09-17 20:45:54,046 - INFO -   LEAKAGE CHECK: Best model selected via InnerVal AUC (0.5706), NOT holdout labels
+2026-09-17 20:45:55,651 - INFO -   Fold 3 OOF predictions: 64 conditions
+2026-09-17 20:45:55,651 - INFO - 
+2026-09-17 20:45:55,651 - INFO - --- FOLD 4/5 ---
+2026-09-17 20:45:55,653 - INFO -   Fold 4 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:45:55,656 - INFO -   Fold 4 structure (leakage-safe):
+2026-09-17 20:45:55,656 - INFO -     inner-train: 1069 conditions, 1068 patients
+2026-09-17 20:45:55,657 - INFO -     inner-val:   189 conditions, 189 patients (for model selection ONLY)
+2026-09-17 20:45:55,657 - INFO -     OOF holdout: 314 conditions, 314 patients (labels NOT used for selection)
+2026-09-17 20:45:55,657 - INFO -     Patient overlap inner-train & inner-val: 0
+2026-09-17 20:45:55,657 - INFO -     Patient overlap inner-train & holdout:   0
+2026-09-17 20:45:55,657 - INFO -     Patient overlap inner-val   & holdout:   0
+2026-09-17 20:46:01,337 - INFO -     Epoch 01/1 | Train Loss: 0.7174 | InnerVal Loss: 0.6256 | InnerVal AUC: 0.6168
+2026-09-17 20:46:01,389 - INFO -     --> Saved best model (InnerVal AUC: 0.6168)
+2026-09-17 20:46:01,531 - INFO -   Checkpoint saved: fold=4, epoch=1, best_val_auc=0.6168
+2026-09-17 20:46:01,571 - INFO -   Loaded best model for fold 4 OOF prediction
+2026-09-17 20:46:01,571 - INFO -   LEAKAGE CHECK: Best model selected via InnerVal AUC (0.6168), NOT holdout labels
+2026-09-17 20:46:03,145 - INFO -   Fold 4 OOF predictions: 64 conditions
+2026-09-17 20:46:03,145 - INFO - 
+2026-09-17 20:46:03,145 - INFO - --- FOLD 5/5 ---
+2026-09-17 20:46:03,147 - INFO -   Fold 5 integrity: PASS (train_patients=1257, holdout_patients=314, overlap=0)
+2026-09-17 20:46:03,150 - INFO -   Fold 5 structure (leakage-safe):
+2026-09-17 20:46:03,150 - INFO -     inner-train: 1069 conditions, 1068 patients
+2026-09-17 20:46:03,150 - INFO -     inner-val:   189 conditions, 189 patients (for model selection ONLY)
+2026-09-17 20:46:03,150 - INFO -     OOF holdout: 314 conditions, 314 patients (labels NOT used for selection)
+2026-09-17 20:46:03,150 - INFO -     Patient overlap inner-train & inner-val: 0
+2026-09-17 20:46:03,150 - INFO -     Patient overlap inner-train & holdout:   0
+2026-09-17 20:46:03,150 - INFO -     Patient overlap inner-val   & holdout:   0
+2026-09-17 20:46:08,853 - INFO -     Epoch 01/1 | Train Loss: 0.7554 | InnerVal Loss: 0.8575 | InnerVal AUC: 0.5896
+2026-09-17 20:46:08,900 - INFO -     --> Saved best model (InnerVal AUC: 0.5896)
+2026-09-17 20:46:09,064 - INFO -   Checkpoint saved: fold=5, epoch=1, best_val_auc=0.5896
+2026-09-17 20:46:09,102 - INFO -   Loaded best model for fold 5 OOF prediction
+2026-09-17 20:46:09,102 - INFO -   LEAKAGE CHECK: Best model selected via InnerVal AUC (0.5896), NOT holdout labels
+2026-09-17 20:46:10,702 - INFO -   Fold 5 OOF predictions: 64 conditions
+2026-09-17 20:46:10,707 - INFO - 
+2026-09-17 20:46:10,707 - INFO - ============================================================
+2026-09-17 20:46:10,707 - INFO - STEP 3: OOF AGGREGATION & VERIFICATION
+2026-09-17 20:46:10,707 - INFO - ============================================================
+2026-09-17 20:46:10,707 - INFO -   [SMOKE TEST] OOF predictions collected: 320 (partial — smoke test truncated batches)
+2026-09-17 20:46:10,711 - INFO -   [SMOKE TEST] Saved to: C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\..\datasets\processed\model_results\inh\inh_cxr_oof_preds_SMOKE_TEST.csv
+2026-09-17 20:46:10,711 - INFO -   [SMOKE TEST] NOTE: These predictions are from a truncated run and must NOT be used for production.
+2026-09-17 20:46:10,711 - INFO - 
+2026-09-17 20:46:10,711 - INFO - ============================================================
+2026-09-17 20:46:10,711 - INFO - STEP 4: FROZEN ARTIFACT INTEGRITY CHECK
+2026-09-17 20:46:10,711 - INFO - ============================================================
+2026-09-17 20:46:10,790 - INFO -   Frozen artifact integrity: PASS (6 files unchanged)
+2026-09-17 20:46:10,790 - INFO - 
+2026-09-17 20:46:10,790 - INFO - ============================================================
+2026-09-17 20:46:10,790 - INFO - INH CXR MODEL A — SMOKE TEST COMPLETE
+2026-09-17 20:46:10,795 - INFO -   Checkpoint save/load, OOF aggregation, and integrity checks all passed.
+2026-09-17 20:46:10,795 - INFO -   Ready for full training upon user approval.
+2026-09-17 20:46:10,795 - INFO - ============================================================

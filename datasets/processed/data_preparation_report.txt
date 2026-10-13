@@ -1,0 +1,72 @@
+======================================================================
+TB PORTALS MARCH 2025 -- DATA PREPARATION & VALIDATION REPORT
+Generated : 2026-09-09T21:12:59
+======================================================================
+
+== SECTION 1: COHORT FUNNEL & ELIGIBILITY ============================
+  1. Original Linked Multimodal Conditions (CXR+Genomics+DST) : 3,079
+  2. Conditions with Usable CXR (cxr_outlier == 'normal')     : 2,423  (78.7%)
+  3. Final Eligible Multimodal Cohort (CXR+Genomics+Rif DST): 2,284  (74.2%)
+  4. Total Unique Patients in Eligible Cohort                : 2,283
+
+== SECTION 2: CXR EXTRACTION & DICOM VALIDATION ======================
+  CXR Images Requested                                       : 2,284
+  CXR Images Successfully Located in Zip Archives             : 2,284  (100.0%)
+  CXR Images Successfully Read & Validated                    : 2,284  (100.0%)
+  Missing / Unreadable DICOM Images                           : 0
+  Final Usable CXR Image Count (224x224 RGB PNGs)             : 2,284
+  Image Preprocessing Applied:
+    - Inverted MONOCHROME1 to MONOCHROME2 where applicable
+    - Rescale Slope and Intercept applied
+    - Dynamic Range Min-Max Normalized to [0, 255] uint8
+    - Converted to 3-Channel RGB 224x224 PNG format
+
+== SECTION 3: GENOMIC FEATURE ENGINEERING ============================
+  Genomic Records Available                                  : 2,284  (100.0%)
+  Genomic Feature Matrix Shape                               : 2,284 rows x 40 columns
+  Predictor Input Features (excluding IDs & Targets)         : 36
+  Feature Categories Included:
+    - One-hot Strain Lineages (Lineage 2, Lineage 4, Lineage 2;4, Lineage 3, etc.)
+    - Binary Mutation Indicators for 24 Top Genes (rpoB, katG, pncA, embB, gyrA, etc.)
+    - Specimen & Sequencing Run Counts (n_genomic_specimens, n_sequencing_runs)
+    - Patient Baseline Demographics (age_of_onset, sex)
+  Missing Genomic Data                                       : 0 (Imputed/Handled)
+
+== SECTION 4: TARGET ALIGNMENT & PATIENT-LEVEL SPLIT =================
+  Final Aligned Multimodal Conditions                        : 2,284
+  Target (dst_pheno_rifampicin) Distribution:
+    - Resistant (R)                                          : 1,184  (51.8%)
+    - Sensitive (S)                                          : 1,100  (48.2%)
+
+  Split Set Distribution (70% Train / 10% Val / 20% Test):
+    - TRAIN SET : 1,598 conditions (1,597 patients) | R: 849, S: 749  (53.1% R)
+    - VAL SET   : 229 conditions (229 patients)   | R: 117, S: 112  (51.1% R)
+    - TEST SET  : 457 conditions (457 patients)  | R: 218, S: 239  (47.7% R)
+
+  Patient Overlap Verification Across Splits:
+    - Train <-> Val Overlap  : 0 patients
+    - Train <-> Test Overlap : 0 patients
+    - Val   <-> Test Overlap : 0 patients
+    - CONFIRMATION           : ZERO patient overlap (100% Leakage-Free Split)
+
+== SECTION 5: DATA LEAKAGE & SAFETY CHECKS ===========================
+  Explicitly Excluded Columns for Target Leakage Protection:
+    - wgs_rifampicin (Excluded from primary models B1/C1/C2; reserved for EXP-02B)
+    - genomic_drug_resistance_type (Excluded - bioinformatic summary)
+    - type_of_resistance (Excluded - clinical metadata label)
+    - outcome / treatment_outcome (Excluded - post-treatment clinical outcome)
+    - dst_pheno_* (All other 26 phenotypic DST columns excluded)
+
+== SECTION 6: RAW FILES & SYSTEM INTEGRITY ===========================
+  Exact Raw TB Portals Source Files Utilized:
+    - TB_Portals_CXRs_March_2025_01_of_18.zip through 18_of_18.zip
+    - TB_Portals_CXRs_March_2025.csv
+    - TB_Portals_Genomics_March_2025.csv
+    - TB_Portals_Sequenced_DST_March_2025.csv
+  RAW DATA INTEGRITY CONFIRMATION:
+    - All original TB Portals ZIP archives and CSV files remain 100% UNTOUCHED.
+    - No original raw files were moved, modified, renamed, or deleted.
+
+======================================================================
+END OF DATA PREPARATION REPORT
+======================================================================

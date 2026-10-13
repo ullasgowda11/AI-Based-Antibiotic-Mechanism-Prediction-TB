@@ -1,0 +1,37 @@
+feature,mean_absolute_shap,mean_shap,rank,interpretation
+mut_gene_rpob,2.5040512,-0.11868908,1,Higher value associated with higher prediction
+mut_gene_katg,0.43376222,-0.034851246,2,Higher value associated with higher prediction
+mut_gene_embb,0.18296298,0.015249452,3,Higher value associated with higher prediction
+mut_gene_pnca,0.17966802,0.060833715,4,Higher value associated with higher prediction
+lin_lineage4,0.096260235,-0.009216176,5,Higher value associated with lower prediction
+sex_Female,0.08726976,-0.005465987,6,Higher value associated with lower prediction
+age_of_onset,0.058972485,-0.03734877,7,Mixed / Complex
+lin_lineage2;lineage4,0.03453515,-0.0147987,8,Higher value associated with higher prediction
+mut_gene_alr,0.03234937,0.0027380192,9,Higher value associated with lower prediction
+mut_gene_rrs,0.028780205,0.013443103,10,Higher value associated with higher prediction
+mut_gene_gyra,0.027585234,0.0028130652,11,Higher value associated with lower prediction
+lin_lineage2,0.02314997,0.0013662032,12,Higher value associated with higher prediction
+mut_gene_eis,0.020866204,0.008903062,13,Higher value associated with higher prediction
+mut_gene_gid,0.016384302,0.0007375007,14,Higher value associated with lower prediction
+mut_gene_rpsl,0.013525467,0.0018514056,15,Higher value associated with higher prediction
+sex_Male,0.010582467,-0.00010689896,16,Higher value associated with higher prediction
+mut_gene_fabg1,0.008440236,0.00014919683,17,Higher value associated with higher prediction
+n_genomic_specimens,0.0059157196,-0.0055214446,18,Higher value associated with higher prediction
+mut_gene_inha,0.0031914404,0.0021993918,19,Higher value associated with higher prediction
+n_sequencing_runs,0.0030513706,-0.0028103178,20,Higher value associated with higher prediction
+mut_gene_etha,0.00260423,0.0025753952,21,Higher value associated with higher prediction
+mut_gene_emba,0.0019504458,0.00014435082,22,Mixed / Complex
+mut_gene_tlya,0.0010626054,-0.00027214095,23,Higher value associated with lower prediction
+lin_Conflicting,0.0,0.0,24,Mixed / Complex
+lin_La2,0.0,0.0,25,Mixed / Complex
+lin_La1,0.0,0.0,26,Mixed / Complex
+lin_lineage3,0.0,0.0,27,Mixed / Complex
+mut_gene_rpoc,0.0,0.0,28,Mixed / Complex
+mut_gene_gyrb,0.0,0.0,29,Mixed / Complex
+mut_gene_folc,0.0,0.0,30,Mixed / Complex
+mut_gene_thyx,0.0,0.0,31,Mixed / Complex
+mut_gene_thya,0.0,0.0,32,Mixed / Complex
+mut_gene_ahpc,0.0,0.0,33,Mixed / Complex
+mut_gene_ald,0.0,0.0,34,Mixed / Complex
+mut_gene_ddn,0.0,0.0,35,Mixed / Complex
+mut_gene_rplc,0.0,0.0,36,Mixed / Complex

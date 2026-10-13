@@ -1,0 +1,106 @@
+======================================================================
+EXTERNAL DATASET DEPENDENCY AUDIT REPORT
+======================================================================
+
+1. Executive Summary
+----------------------------------------------------------------------
+This audit assessed the project's dependency on the external 56 GB TB Portals raw dataset located outside the project folder. The project exhibits a split dependency architecture: data-preparation scripts are strictly dependent on the external raw data using hard-coded absolute paths, whereas the downstream modeling, evaluation, and fusion scripts are entirely self-contained within the `datasets/processed/` and `backend/` directories. 
+
+2. External Raw Dataset Location/Reference
+----------------------------------------------------------------------
+The external raw dataset is expected to be located at:
+`C:\Users\Ullas gowda\Downloads`
+
+Specific referenced structures:
+- `C:\Users\Ullas gowda\Downloads\March2025\TB_Portals_Published_CXR_Data_March_2025\TB_Portals_Published_Imaging_Data_March_2025\TB_Portals_CXRs_March_2025.csv`
+- `C:\Users\Ullas gowda\Downloads\March2025\TB_Portals_CXRs_March_2025\` (ZIP files)
+- `C:\Users\Ullas gowda\Downloads\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Genomics_March_2025.csv`
+- `C:\Users\Ullas gowda\Downloads\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Sequenced_DST_March_2025.csv`
+
+The paths are absolute and hard-coded into the Python scripts.
+
+3. Scripts Reading Raw Data
+----------------------------------------------------------------------
+The following scripts directly access the external 56 GB folder:
+- `scripts/create_master_cohort.py`
+- `scripts/audit_master_cohort.py`
+- `scripts/prepare_cxr_dataset.py`
+- `scripts/prepare_genomic_features.py`
+- `scripts/create_data_splits.py` 
+- `scripts/validate_modeling_specification.py`
+- `scripts/create_data_preparation_report.py`
+
+4. Scripts Using Processed Data
+----------------------------------------------------------------------
+The following scripts use ONLY the generated files inside `datasets/processed/` and models in `backend/models/`:
+- `backend/run_exp01_test_eval.py`
+- `backend/run_exp02_genomics.py`
+- `backend/run_exp03a_fusion.py`
+- `backend/run_diagnostic_audit.py`
+- `backend/evaluate_models.py`
+- `backend/app.py`
+
+5. Dependency Map
+----------------------------------------------------------------------
+[External 56 GB Raw Data] 
+       | (Read by)
+       v
+`scripts/*` (Preprocessing \u0026 Splitting)
+       | (Writes to)
+       v
+[datasets/processed/*] (master_cohort.csv, genomic_features.csv, splits.csv, cxr/, cxr_manifest.csv)
+       | (Read by)
+       v
+`backend/*` (Training, Evaluation, \u0026 Fusion)
+       | (Writes to)
+       v
+[backend/models/] \u0026 [datasets/processed/model_predictions/]
+
+6. Absolute/Hard-Coded Path Findings
+----------------------------------------------------------------------
+- `scripts/prepare_genomic_features.py` (Line 9): `BASE_DL = r"C:\Users\Ullas gowda\Downloads"`
+- `scripts/prepare_cxr_dataset.py` (Line 13): `BASE_DL = r"C:\Users\Ullas gowda\Downloads"`
+- `scripts/create_data_preparation_report.py` (Line 8): `BASE_DL = r"C:\Users\Ullas gowda\Downloads"`
+- `scripts/audit_master_cohort.py` (Line 7): `BASE_DL = r"C:\Users\Ullas gowda\Downloads"`
+- `scripts/create_data_splits.py` (Line 10): `IMG_SRC = r"C:\Users\Ullas gowda\Downloads\March2025\TB_Portals_Published_CXR_Data_March_2025\TB_Portals_Published_Imaging_Data_March_2025\TB_Portals_CXRs_March_2025.csv"`
+- `scripts/validate_modeling_specification.py` (Line 10): `IMG_SRC = r"C:\Users\Ullas gowda\Downloads\March2025\TB_Portals_Published_CXR_Data_March_2025\TB_Portals_Published_Imaging_Data_March_2025\TB_Portals_CXRs_March_2025.csv"`
+
+7. Current Processed Artifacts
+----------------------------------------------------------------------
+All critical processed datasets currently exist inside the project:
+- `datasets/processed/master_cohort.csv`
+- `datasets/processed/splits.csv`
+- `datasets/processed/cxr/` 
+- `datasets/processed/cxr_manifest.csv`
+- `datasets/processed/genomic_features.csv`
+- `datasets/processed/genomic_features_benchmark.csv`
+
+8. Reproducibility Classification
+----------------------------------------------------------------------
+PARTIALLY DEPENDENT
+The modeling and evaluation phases are fully self-contained. Any user can reproduce the model training, testing, fusion, and app deployment using the current project folder without the 56 GB raw dataset. However, recreating the processed datasets from scratch is fully dependent on the external raw data being located at the hard-coded absolute paths.
+
+9. What Would Break If the 56 GB Folder Were Moved
+----------------------------------------------------------------------
+If the external dataset were moved/deleted, the following scripts would immediately crash with `FileNotFoundError`:
+- `scripts/create_master_cohort.py`
+- `scripts/audit_master_cohort.py`
+- `scripts/prepare_cxr_dataset.py`
+- `scripts/prepare_genomic_features.py`
+- `scripts/create_data_splits.py`
+- `scripts/validate_modeling_specification.py`
+- `scripts/create_data_preparation_report.py`
+
+10. What Would Still Work Without the 56 GB Folder
+----------------------------------------------------------------------
+YES, the already-generated processed datasets and trained models can still be used for final evaluation and demos. 
+The entire modeling pipeline (`backend/run_*.py` and `backend/evaluate_models.py`) and application (`backend/app.py`) will function perfectly because they rely solely on relative paths pointing to the `datasets/processed/` and `backend/models/` directories.
+
+11. Reproducibility Risks
+----------------------------------------------------------------------
+- Hard-coded absolute paths: The `C:\Users\Ullas gowda\...` paths make it impossible for another person (or machine) to run the data preparation scripts without manually modifying the Python code.
+- Undocumented extraction process: The structure requires the 56 GB dataset to be extracted in a very specific, nested way that isn't clearly parameterized.
+
+12. Final Recommendation
+----------------------------------------------------------------------
+The project is safe to demo, evaluate, and use for inference in its current state even if the 56 GB raw data folder is disconnected. However, to make the project cleanly reproducible for others, the hard-coded absolute paths should be migrated into a central configuration file (e.g., `config.json` or `.env` variable for `RAW_DATA_DIR`), and the preprocessing scripts should read that variable instead of hardcoding user-specific paths.

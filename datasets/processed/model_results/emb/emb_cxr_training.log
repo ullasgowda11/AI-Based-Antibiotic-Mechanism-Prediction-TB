@@ -1,0 +1,73 @@
+2026-09-29 15:37:59,938 [INFO] Starting EMB CXR Model A Training
+2026-09-29 15:37:59,955 [INFO] Train rows: 1505, Val rows: 224, Test rows: 443
+2026-09-29 15:37:59,970 [INFO] Starting 5-Fold OOF generation
+2026-09-29 15:38:00,180 [INFO] --- FOLD 1 ---
+2026-09-29 15:38:00,348 [INFO] Inner Train: 962, Inner Val: 241, Outer Holdout: 302
+2026-09-29 15:40:51,481 [INFO] Epoch 1: Tr Loss=0.6381, Val Loss=0.6128, Val AUC=0.6878
+2026-09-29 15:46:45,292 [INFO] Epoch 2: Tr Loss=0.5590, Val Loss=0.6840, Val AUC=0.6509
+2026-09-29 15:49:07,855 [INFO] Epoch 3: Tr Loss=0.5156, Val Loss=0.6822, Val AUC=0.6578
+2026-09-29 15:53:35,329 [INFO] Epoch 4: Tr Loss=0.4527, Val Loss=0.6791, Val AUC=0.6818
+2026-09-29 15:53:35,329 [INFO] Early stopping triggered.
+2026-09-29 15:53:54,703 [INFO] --- FOLD 2 ---
+2026-09-29 15:53:54,906 [INFO] Inner Train: 963, Inner Val: 241, Outer Holdout: 301
+2026-09-29 15:56:46,017 [INFO] Epoch 1: Tr Loss=0.6465, Val Loss=0.6456, Val AUC=0.6552
+2026-09-29 15:59:14,676 [INFO] Epoch 2: Tr Loss=0.5612, Val Loss=0.6778, Val AUC=0.6243
+2026-09-29 16:01:31,761 [INFO] Epoch 3: Tr Loss=0.5186, Val Loss=0.6342, Val AUC=0.6999
+2026-09-29 16:04:08,939 [INFO] Epoch 4: Tr Loss=0.4584, Val Loss=0.6419, Val AUC=0.6921
+2026-09-29 16:06:26,787 [INFO] Epoch 5: Tr Loss=0.4244, Val Loss=0.7988, Val AUC=0.6364
+2026-09-29 16:08:39,632 [INFO] Epoch 6: Tr Loss=0.3619, Val Loss=0.7545, Val AUC=0.6576
+2026-09-29 16:08:39,632 [INFO] Early stopping triggered.
+2026-09-29 16:08:53,774 [INFO] --- FOLD 3 ---
+2026-09-29 16:08:53,927 [INFO] Inner Train: 963, Inner Val: 241, Outer Holdout: 301
+2026-09-29 16:11:02,879 [INFO] Epoch 1: Tr Loss=0.6565, Val Loss=0.6334, Val AUC=0.6544
+2026-09-29 16:13:21,213 [INFO] Epoch 2: Tr Loss=0.5865, Val Loss=0.5957, Val AUC=0.7086
+2026-09-29 16:15:37,277 [INFO] Epoch 3: Tr Loss=0.5250, Val Loss=0.6011, Val AUC=0.7103
+2026-09-29 16:17:52,133 [INFO] Epoch 4: Tr Loss=0.4849, Val Loss=0.6878, Val AUC=0.6978
+2026-09-29 16:20:00,946 [INFO] Epoch 5: Tr Loss=0.4497, Val Loss=0.7326, Val AUC=0.6680
+2026-09-29 16:22:10,115 [INFO] Epoch 6: Tr Loss=0.3529, Val Loss=0.7374, Val AUC=0.6646
+2026-09-29 16:22:10,115 [INFO] Early stopping triggered.
+2026-09-29 16:22:23,765 [INFO] --- FOLD 4 ---
+2026-09-29 16:22:23,919 [INFO] Inner Train: 964, Inner Val: 241, Outer Holdout: 300
+2026-09-29 16:24:33,247 [INFO] Epoch 1: Tr Loss=0.6313, Val Loss=0.6388, Val AUC=0.6723
+2026-09-29 16:26:49,053 [INFO] Epoch 2: Tr Loss=0.5605, Val Loss=0.6044, Val AUC=0.7262
+2026-09-29 16:29:03,818 [INFO] Epoch 3: Tr Loss=0.4975, Val Loss=0.6551, Val AUC=0.7091
+2026-09-29 16:31:12,274 [INFO] Epoch 4: Tr Loss=0.4588, Val Loss=0.6869, Val AUC=0.7056
+2026-09-29 16:33:20,441 [INFO] Epoch 5: Tr Loss=0.4093, Val Loss=0.6959, Val AUC=0.7082
+2026-09-29 16:33:20,441 [INFO] Early stopping triggered.
+2026-09-29 16:33:34,061 [INFO] --- FOLD 5 ---
+2026-09-29 16:33:34,194 [INFO] Inner Train: 964, Inner Val: 240, Outer Holdout: 301
+2026-09-29 16:35:42,150 [INFO] Epoch 1: Tr Loss=0.6383, Val Loss=0.5846, Val AUC=0.7224
+2026-09-29 16:37:55,664 [INFO] Epoch 2: Tr Loss=0.5596, Val Loss=0.5873, Val AUC=0.7295
+2026-09-29 16:40:12,180 [INFO] Epoch 3: Tr Loss=0.5109, Val Loss=0.6937, Val AUC=0.6899
+2026-09-29 16:42:23,765 [INFO] Epoch 4: Tr Loss=0.4912, Val Loss=0.6936, Val AUC=0.6808
+2026-09-29 16:45:16,890 [INFO] Epoch 5: Tr Loss=0.4030, Val Loss=0.6522, Val AUC=0.6926
+2026-09-29 16:45:16,890 [INFO] Early stopping triggered.
+2026-09-29 16:45:31,016 [INFO] OOF completeness and integrity verified.
+2026-09-29 16:45:31,052 [INFO] 
+--- PRIMARY MODEL TRAINING ---
+2026-09-29 16:51:27,095 [INFO] Epoch 1: Tr Loss=0.6330, Val Loss=0.6445, Val AUC=0.6472
+2026-09-29 16:58:39,296 [INFO] Epoch 2: Tr Loss=0.5795, Val Loss=0.6121, Val AUC=0.6709
+2026-09-29 17:02:36,005 [INFO] Epoch 3: Tr Loss=0.5305, Val Loss=0.7405, Val AUC=0.6648
+2026-09-29 17:05:56,982 [INFO] Epoch 4: Tr Loss=0.4908, Val Loss=0.6039, Val AUC=0.7073
+2026-09-29 17:09:28,035 [INFO] Epoch 5: Tr Loss=0.4601, Val Loss=0.6539, Val AUC=0.6746
+2026-09-29 17:12:47,568 [INFO] Epoch 6: Tr Loss=0.4089, Val Loss=0.7645, Val AUC=0.6465
+2026-09-29 17:16:58,539 [INFO] Epoch 7: Tr Loss=0.3320, Val Loss=0.7583, Val AUC=0.6628
+2026-09-29 17:16:58,539 [INFO] Early stopping triggered for primary model.
+2026-09-29 17:17:30,644 [INFO] 
+--- TEST EVALUATION ---
+2026-09-29 17:17:30,666 [INFO] roc_auc: 0.7396
+2026-09-29 17:17:30,666 [INFO] pr_auc: 0.5564
+2026-09-29 17:17:30,666 [INFO] sensitivity: 0.4604
+2026-09-29 17:17:30,666 [INFO] specificity: 0.8454
+2026-09-29 17:17:30,666 [INFO] precision: 0.5766
+2026-09-29 17:17:30,666 [INFO] f1: 0.5120
+2026-09-29 17:17:30,666 [INFO] balanced_accuracy: 0.6529
+2026-09-29 17:17:30,671 [INFO] accuracy: 0.7246
+2026-09-29 17:17:30,671 [INFO] brier: 0.1863
+2026-09-29 17:17:30,671 [INFO] log_loss: 0.5551
+2026-09-29 17:17:30,671 [INFO] tp: 64
+2026-09-29 17:17:30,671 [INFO] fp: 47
+2026-09-29 17:17:30,671 [INFO] tn: 257
+2026-09-29 17:17:30,671 [INFO] fn: 75
+2026-09-29 17:17:30,683 [INFO] All protected artifacts verified unchanged.
+2026-09-29 17:17:30,687 [INFO] Training complete and report generated.

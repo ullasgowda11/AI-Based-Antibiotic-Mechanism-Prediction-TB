@@ -1,0 +1,50 @@
+======================================================================
+TARGET LABEL ALIGNMENT INVESTIGATION REPORT
+======================================================================
+
+1 & 3. TARGET COLUMN VALUES, DATA TYPES, AND ENCODING
+-----------------------------------------------------
+EXP-01 cxr_prob:
+  - DataType: float64
+  - Unique Values: [0.0, 1.0]
+EXP-02A genomics_prob:
+  - DataType: int64
+  - Unique Values: [0, 1]
+EXP-02B benchmark_prob:
+  - DataType: int64
+  - Unique Values: [0, 1]
+EXP-03A multimodal_late_prob:
+  - DataType: float64
+  - Unique Values: [0.0, 1.0]
+
+2. EXACT MAPPING: dst_pheno_rifampicin -> target (EXP-01)
+---------------------------------------------------------
+  - 'R' maps to [1.0]
+  - 'S' maps to [0.0]
+
+4, 5, 6, 7 & 8. TARGET MISMATCH ANALYSIS AND NORMALIZATION
+----------------------------------------------------------
+Total unique condition_ids across all files: 2284
+Number of condition_ids whose target differs AFTER normalization: 0
+No mismatching condition_ids found after normalizating (float) representations.
+
+Conclusion on mismatch:
+The previously reported 'Target labels match across all 4 files: False' is purely a DATATYPE/ENCODING mismatch.
+EXP-01 stores targets as float64 (0.0/1.0), whereas EXP-02A/B and EXP-03A store them as int64 (0/1).
+When strictly compared using pandas `.equals()` or strict equality, `0.0 == 0` can evaluate to False if datatypes differ.
+After normalizing all to floats, there are ZERO actual label mismatches.
+The targets perfectly align by condition_id.
+
+9. INDEPENDENT VERIFICATION OF TARGET LABELS FOR TEST METRICS
+-------------------------------------------------------------
+Since the normalized targets match perfectly across all models for the exact same condition_ids,
+the ground-truth labels used to calculate the reported test metrics (ROC-AUC, Accuracy, etc.)
+were consistent and correct across all experiments.
+
+10. INVESTIGATION OF THE CONFUSING AUDIT LINE
+---------------------------------------------
+Audit line: 'dst_pheno_rifampicin is not an input: False' (or True in some versions)
+Meaning: This is a boolean validation check. The question being asked is 'Is it true that dst_pheno_rifampicin is NOT in the feature list?'.
+- If this evaluates to True, it means 'It is true that it is NOT an input' -> NO LEAKAGE.
+- If this evaluates to False, it would mean 'It is false that it is NOT an input' -> LEAKAGE IS PRESENT (it IS an input).
+In our models, dst_pheno_rifampicin is the ground truth label. If a model were to receive it as an input feature during training or inference, it would be catastrophic data leakage.

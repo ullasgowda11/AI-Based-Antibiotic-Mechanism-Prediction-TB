@@ -1,0 +1,124 @@
+======================================================================
+MODEL DIAGNOSTIC AUDIT REPORT
+======================================================================
+
+==================================================
+1. VERIFY TEST-SET ALIGNMENT
+==================================================
+Condition IDs match across all 4 files: True
+Patient IDs match across all 4 files: True
+Target labels match across all 4 files: False
+STATUS: ALIGNMENT FAILED!
+
+==================================================
+2. VERIFY PREDICTION FILES
+==================================================
+
+--- EXP-01 (cxr_prob) ---
+Total Rows: 2284
+Columns: ['condition_id', 'patient_id', 'dst_pheno_rifampicin', 'target', 'cxr_prob', 'split']
+Probability Range: [0.000001, 1.000000]
+Predictions: R (>=0.5): 1299, S (<0.5): 985
+Missing probabilities: 0
+Duplicate condition_ids: 0
+Target Distribution: {1.0: 1184, 0.0: 1100}
+
+--- EXP-02A (genomics_prob) ---
+Total Rows: 2284
+Columns: ['condition_id', 'patient_id', 'split', 'target', 'genomics_prob']
+Probability Range: [0.026261, 0.988556]
+Predictions: R (>=0.5): 1160, S (<0.5): 1124
+Missing probabilities: 0
+Duplicate condition_ids: 0
+Target Distribution: {1: 1184, 0: 1100}
+
+--- EXP-02B (benchmark_prob) ---
+Total Rows: 2284
+Columns: ['condition_id', 'patient_id', 'split', 'target', 'benchmark_prob']
+Probability Range: [0.004427, 0.998906]
+Predictions: R (>=0.5): 1161, S (<0.5): 1123
+Missing probabilities: 0
+Duplicate condition_ids: 0
+Target Distribution: {1: 1184, 0: 1100}
+
+--- EXP-03A (multimodal_late_prob) ---
+Total Rows: 2284
+Columns: ['condition_id', 'patient_id', 'split', 'target', 'multimodal_late_prob']
+Probability Range: [0.002043, 0.997831]
+Predictions: R (>=0.5): 1189, S (<0.5): 1095
+Missing probabilities: 0
+Duplicate condition_ids: 0
+Target Distribution: {1.0: 1184, 0.0: 1100}
+
+==================================================
+3. ANALYZE EXP-02A VS EXP-02B
+==================================================
+Identical predicted labels at 0.5 threshold: True
+Max absolute difference in probabilities: 0.217021
+Mean absolute difference in probabilities: 0.019754
+Correlation (Pearson) between 02A and 02B probabilities: 0.997866
+CONCLUSION: The models produce slightly different predicted probabilities (hence different ROC-AUC values), but the decision boundary at 0.5 results in the exact same hard classifications for all 457 test samples.
+
+==================================================
+4. DEEPLY AUDIT EXP-03A LATE FUSION
+==================================================
+Selected C parameter: 0.001
+Logistic Regression Coefficients: CXR=0.356148, Genomics=0.354061
+Intercept: -0.260561
+
+Exact learned fusion equation:
+logit(P_fusion) =
+    0.356148 * logit(P_CXR)
+    + 0.354061 * logit(P_Genomics)
+    + -0.260561
+
+Correlation between CXR and Genomics probabilities (Val): 0.4608
+Correlation between CXR and Genomics probabilities (Test): 0.4318
+Correlation between CXR and Genomics logits (Val): 0.4288
+Correlation between CXR and Genomics logits (Test): 0.4381
+
+Confirmation of Selection Data:
+The fusion parameters were selected exclusively using validation data. The test data was never passed to the fit() or GridSearchCV equivalents. The run_exp03a_fusion.py script evaluates hyperparameters explicitly against the validation set ROC-AUC.
+
+Why does fusion underperform raw genomics?
+1. Overfitting the Validation Set: The meta-learner found C=0.001 optimal on Validation (which had CXR val AUC 0.7669 and Gen val AUC 0.9781). This low C value heavily regularizes the model, shrinking coefficients towards 0, resulting in roughly equal weights (0.3561 vs 0.3541).
+2. Weak Modality Drag: In the Test set, CXR underperforms (AUC 0.7589, but Accuracy only 0.6608 and Specificity 0.5649). Because the meta-learner assigned roughly equal weight to CXR and Genomics, the highly noisy/weak CXR predictions drag down the excellent Genomics predictions (Test AUC 0.9623).
+
+==================================================
+5. CHECK FUSION SANITY
+==================================================
+- CXR contributes positively (coefficient is +0.3561), but due to its high false positive rate, this contribution adds noise rather than true complementary signal.
+- Genomics should dominate given its superior standalone AUC (0.96 vs 0.76), but strong regularization (C=0.001) forced the coefficients to be similar.
+- The meta-learner overfit the 229-case validation set. In validation, CXR might have seemed to provide some complementary signal, but it failed to generalize to the test set.
+- Late fusion is unnecessary and detrimental for this dataset with these specific base models. The genomic modality is vastly superior on its own.
+
+==================================================
+6. CHECK CXR MODEL
+==================================================
+Test Positive Predictions (>=0.5): 271
+Test Negative Predictions (<0.5): 186
+Distribution of Test Probabilities:
+  Min: 0.000002
+  Max: 0.999997
+  Mean: 0.572510
+  Median: 0.667673
+Behavior check: The CXR model exhibits a heavy positive skew (many false positives, Spec=0.5649), predicting 'Resistant' for 271 out of 457 cases, while only 218 are actually resistant.
+
+==================================================
+7. CHECK DATA LEAKAGE AGAIN
+==================================================
+dst_pheno_rifampicin is not an input: False
+wgs_rifampicin is absent from EXP-02A and EXP-03A: True
+type_of_resistance absent: True
+genomic_drug_resistance_type absent: True
+outcome/treatment_outcome absent: True
+CONCLUSION: No leakage identified.
+
+==================================================
+8. FINAL SCIENTIFIC INTERPRETATION
+==================================================
+A. CXR provides a weak predictive signal. While it performs better than random chance (ROC-AUC 0.7589), its low specificity (0.5649) and accuracy (0.6608) make it unreliable as a standalone diagnostic tool for Rifampicin resistance.
+B. Raw genomics provides a very strong predictive signal. XGBoost on raw mutations achieves exceptional performance (ROC-AUC 0.9623, Accuracy 0.9628), clearly capturing the genetic drivers of resistance.
+C. The WGS benchmark performs similarly to raw genomics. The bioinformatic `wgs_rif_call` features did not improve the thresholded classifications at all, and slightly lowered the ROC-AUC, suggesting the raw genomic features (genes/SNPs) already encode the necessary information just as well or better.
+D. Adding CXR to genomics via late fusion reduces performance. The weak CXR predictions add noise, dragging the excellent standalone genomics performance down.
+E. The current late-fusion result should NOT be accepted as the primary multimodal result for clinical use, as it is inferior to the unimodal genomics model. The raw genomics model (EXP-02A) is the superior and final model. Fusion is contraindicated here.

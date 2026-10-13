@@ -69,12 +69,16 @@ Thumbs.db
 Desktop.ini
 
 # ==========================================
-# Large ML Model Files (Recommended to ignore or use Git LFS)
+# Large ML Model Files & Intermediate Checkpoints
 # ==========================================
-# Uncomment the line below if you don't want to push trained models (*.pkl) to Git.
-# Your current models are small (~8MB), but if they get larger than 50-100MB, GitHub will reject them.
-# *.pkl
-# *.h5
-# *.onnx
-# *.pt
-# *.pth
+# Ignore 128MB latest checkpoints that exceed GitHub's 100MB hard limit
+datasets/processed/model_results/**/checkpoints/*_latest.pt
+
+# Ignore intermediate CV training folds and smoke test weights
+datasets/processed/model_results/**/checkpoints/fold_*.pt
+datasets/processed/model_results/**/checkpoints/smoke_*.pt
+
+# Whitelist protected production CXR models in datasets/processed
+!datasets/processed/model_results/inh/checkpoints/primary_best.pt
+!datasets/processed/model_results/emb/checkpoints/primary_best.pt
+

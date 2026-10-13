@@ -1,0 +1,134 @@
+========================================================================
+TB PORTALS MARCH 2025 -- MASTER COHORT DATA QUALITY REPORT
+Generated : 2026-09-09T19:51:18
+Script    : C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\scripts\create_master_cohort.py
+========================================================================
+
+-- SOURCE FILES -------------------------------------------------------
+  [imaging]
+    Path : C:\Users\Ullas gowda\Downloads\March2025\TB_Portals_Published_CXR_Data_March_2025\TB_Portals_Published_Imaging_Data_March_2025\TB_Portals_CXRs_March_2025.csv
+    Size : 7,306,151 bytes
+    MD5  : adf1c02ac645fd0a1fe305972802648c
+  [genomics]
+    Path : C:\Users\Ullas gowda\Downloads\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Genomics_March_2025.csv
+    Size : 2,027,317 bytes
+    MD5  : 507ecbbdd505a0d8da8ee4c8d8ae749b
+  [dst]
+    Path : C:\Users\Ullas gowda\Downloads\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Sequenced_DST_March_2025.csv
+    Size : 19,957,223 bytes
+    MD5  : 8b2dc3fc4c1d64c0ec4479db97d1f092
+
+-- RAW DATASET STATISTICS --------------------------------------------
+
+  IMAGING  (TB_Portals_CXRs_March_2025.csv)
+    Total rows                  : 16,723
+    Unique condition_ids        : 13,777
+    Missing condition_ids       : 0
+    Duplicate rows (cond_id)    : 2,946
+    Reason: Multiple CXR studies/series per condition (expected TB Portals design)
+
+  GENOMICS (TB_Portals_Genomics_March_2025.csv)
+    Total rows                  : 4,467
+    Unique condition_ids        : 4,155
+    Missing condition_ids       : 0
+    Duplicate rows (cond_id)    : 312
+    Reason: Multiple specimens + multiple SRA runs per condition
+
+  SEQUENCED DST (TB_Portals_Sequenced_DST_March_2025.csv)
+    Total rows                  : 19,735
+    Unique condition_ids        : 4,153
+    Missing condition_ids       : 0
+    Duplicate rows (cond_id)    : 15,582
+    Reason: Multiple specimens x test methods x observations per condition
+
+-- INTERSECTION ANALYSIS ---------------------------------------------
+
+  A. Unique Imaging     condition_ids : 13,777
+  B. Unique Genomics    condition_ids :  4,155
+  C. Unique DST         condition_ids :  4,153
+
+  D. Imaging ^ Genomics              :  3,081
+  E. Imaging ^ DST                   :  3,079
+  F. Genomics ^ DST                  :  4,153
+  G. Imaging ^ Genomics ^ DST (ALL3) :  3,079
+
+-- VENN PARTITION -----------------------------------------------------
+
+  Imaging only                       : 10,696
+  Genomics only                      :      0
+  DST only                           :      0
+  Imaging + Genomics (no DST)        :      2
+  Imaging + DST (no Genomics)        :      0
+  Genomics + DST (no Imaging)        :  1,074
+  ALL THREE (CXR + Genomics + DST)   :  3,079
+
+  Total unique conditions (union)    : 14,851
+
+-- MASTER COHORT SUMMARY ---------------------------------------------
+
+  master_cohort.csv rows             : 14,851
+  master_cohort.csv columns          : 81
+  Output                             : C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\master_cohort.csv
+
+  Cases with CXR + Genomics + DST    : 3,079
+  Cases with CXR + Genomics (no DST) : 2
+  Cases with CXR only                : 10,696
+
+-- DUPLICATE HANDLING STRATEGY ---------------------------------------
+
+  Imaging: Each condition can have multiple CXR studies (serial
+  imaging) and multiple DICOM series per study. Preserved as:
+  n_imaging_studies (unique imagingstudy_id count), n_dicom_series
+  (total rows), has_non_outlier_cxr, imagingstudy_ids (pipe-joined),
+  imaging_date_earliest/latest, imaging_modalities.
+
+  Genomics: Each condition can have multiple sequenced specimens
+  (different time points) each with potentially multiple SRA runs.
+  Preserved as: n_genomic_specimens, n_sequencing_runs, sra_ids (pipe-
+  joined), genomic_main_lineage (mode or 'Conflicting'),
+  genomic_sub_lineage (mode or 'Conflicting'),
+  genomic_drug_resistance_type (most severe across specimens), and
+  per-drug WGS call (most severe: R > S > -).
+
+  DST: Each condition can have many observations across multiple
+  specimens and test methods (BACTEC, culture, HAIN, GeneXpert, LPA,
+  Truenat). Preserved as: n_dst_observations, n_dst_specimens,
+  dst_methods_used (pipe-joined), and per-drug phenotypic resistance
+  flags (R/S/I/not_tested) across all methods and observations (most
+  severe: R > S > I > not_tested).
+
+-- DATA QUALITY NOTES ------------------------------------------------
+
+  1. imaging_date is an integer offset (native TB Portals encoding).
+     Reference epoch requires the TB Portals data dictionary.
+  2. Some genomic specimens have conflicting lineage calls across SRA
+     runs -> flagged as 'Conflicting' in genomic_main/sub_lineage.
+  3. DST data is extremely wide (~200 drug x method columns). Only
+     per-drug phenotypic flags are extracted here.
+  4. CXR DICOM zip archives NOT extracted at this stage.
+  5. Incomplete download at Downloads\TB_Portals_CXRs_March_2025\
+     (files 07-18 are .partial) was IGNORED entirely.
+
+-- FILES USED --------------------------------------------------------
+
+  USED:
+    C:\Users\Ullas gowda\Downloads\March2025\TB_Portals_Published_CXR_Data_March_2025\TB_Portals_Published_Imaging_Data_March_2025\TB_Portals_CXRs_March_2025.csv
+    C:\Users\Ullas gowda\Downloads\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Genomics_March_2025.csv
+    C:\Users\Ullas gowda\Downloads\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Published_Genomics_Data_March_2025\TB_Portals_Sequenced_DST_March_2025.csv
+
+  NOT USED (reason):
+    TB_Portals_CXR_Manual_Annotations_March_2025.csv - reserved for modeling stage
+    TB_Portals_CXR_Qure_Annotations_March_2025.csv  - reserved for modeling stage
+    TB_Portals_CXR_Sift_Annotations_March_2025.csv  - reserved for modeling stage
+    TB_Portals_CXRs_March_2025_manifest.csv         - zip-file map, not needed for cohort index
+    DICOM zip archives (01-18)                       - not extracted at this stage
+    Downloads\TB_Portals_CXRs_March_2025\ (top)     - incomplete download, ignored
+
+-- RAW FILE INTEGRITY ------------------------------------------------
+
+  [PASS] All source files verified UNCHANGED after processing.
+         (MD5, size, and mtime match pre-processing snapshot)
+
+========================================================================
+END OF REPORT
+========================================================================

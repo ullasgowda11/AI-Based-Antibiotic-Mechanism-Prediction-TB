@@ -1,0 +1,82 @@
+column_name,data_domain,leakage_status,inclusion_decision,scientific_rationale
+condition_id,linkage_metadata,LINKAGE_INDEX,GROUPING_ONLY,Patient and condition identifiers. Used for patient-grouped splitting and data linkage. Not input features.
+patient_id,linkage_metadata,LINKAGE_INDEX,GROUPING_ONLY,Patient and condition identifiers. Used for patient-grouped splitting and data linkage. Not input features.
+age_of_onset,demographic,LEGITIMATE_FEATURE,INCLUDED,Baseline patient demographic and physiological measurements.
+sex,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+education,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+employment,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+number_of_children,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+number_of_daily_contacts,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+case_definition,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+diagnosis_code,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+type_of_resistance,imaging_metadata,LEAKAGE_EXCLUDED,EXCLUDED,Clinical diagnosis resistance category. Summarizes phenotypic culture DST results; leaks target.
+comorbidity,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+country,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+bmi,demographic,LEGITIMATE_FEATURE,INCLUDED,Baseline patient demographic and physiological measurements.
+outcome,clinical_outcome,LEAKAGE_EXCLUDED,EXCLUDED,"Post-treatment outcome (Cured, Died, Failure). Available only after treatment completion; temporally downstream of diagnosis."
+n_imaging_studies,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+n_dicom_series,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+has_non_outlier_cxr,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+imagingstudy_ids,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+imaging_date_earliest,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+imaging_date_latest,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+imaging_modalities,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+imaging_available,linkage_metadata,LINKAGE_INDEX,COHORT_FILTER,Availability flags for 3-way multimodal linkage.
+n_genomic_specimens,genomics_raw,LEGITIMATE_FEATURE,INCLUDED,Biological strain lineage and raw SNP/mutation profile derived from whole genome sequencing.
+n_sequencing_runs,genomics_raw,LEGITIMATE_FEATURE,INCLUDED,Biological strain lineage and raw SNP/mutation profile derived from whole genome sequencing.
+sra_ids,genomics_raw,LEGITIMATE_FEATURE,INCLUDED,Biological strain lineage and raw SNP/mutation profile derived from whole genome sequencing.
+genomic_main_lineage,genomics_raw,LEGITIMATE_FEATURE,INCLUDED,Biological strain lineage and raw SNP/mutation profile derived from whole genome sequencing.
+genomic_sub_lineage,genomics_raw,LEGITIMATE_FEATURE,INCLUDED,Biological strain lineage and raw SNP/mutation profile derived from whole genome sequencing.
+genomic_drug_resistance_type,genomics,LEAKAGE_EXCLUDED,EXCLUDED,High-level summary of WGS resistance (MDR/Pre-XDR/Sensitive). Directly derived from WGS pipeline; leaks MDR status (Rifampicin resistance).
+wgs_ethambutol,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_isoniazid,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_rifampicin,genomics_wgs_call,BENCHMARK_GENOTYPE_FEATURE,BENCHMARK_ONLY,Automated WGS bioinformatic call for Rifampicin. Independent sequence assay from culture DST. Used in Benchmark Model B2 (Genotype-to-Phenotype comparison).
+wgs_streptomycin,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_pyrazinamide,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_amikacin,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_capreomycin,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_cycloserine,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_fluoroquinolones,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_kanamycin,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_bedaquiline,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_clofazimine,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_delamanid,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_ethionamide,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_levofloxacin,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_linezolid,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_moxifloxacin,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_ofloxacin,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_para_aminosalicylic_acid,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+wgs_aminoglycosides,genomics_wgs_call,LEGITIMATE_FEATURE,INCLUDED,"Independent WGS bioinformatic call for other drugs (sequence-derived, non-phenotypic)."
+genomic_available,linkage_metadata,LINKAGE_INDEX,COHORT_FILTER,Availability flags for 3-way multimodal linkage.
+n_dst_observations,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+n_dst_specimens,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+dst_methods_used,general_metadata,METADATA,EVALUATE,General dataset column. Evaluated for inclusion or administrative tracking.
+dst_pheno_isoniazid,dst_phenotypic,SECONDARY_TARGET,EXCLUDED_AS_FEATURE,Phenotypic DST ground truth for secondary evaluation. Excluded from feature set to avoid target leakage.
+dst_pheno_rifampicin,dst_phenotypic,PRIMARY_TARGET,TARGET,Primary ground truth label (Culture-based DST for Rifampicin: R vs S).
+dst_pheno_streptomycin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_ethambutol,dst_phenotypic,SECONDARY_TARGET,EXCLUDED_AS_FEATURE,Phenotypic DST ground truth for secondary evaluation. Excluded from feature set to avoid target leakage.
+dst_pheno_ofloxacin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_capreomycin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_amikacin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_kanamycin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_pyrazinamide,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_levofloxacin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_moxifloxacin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_moxifloxacin_0_25,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_moxifloxacin_1_0,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_p_aminosalicylic_acid,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_prothionamide,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_cycloserine,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_amoxicillin_clavulanate,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_mycobutin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_delamanid,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_bedaquiline,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_imipenem_cilastatin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_linezolid,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_clofazimine,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_clarithromycin,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_fluoroquinolones,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_aminoglycosides_injectible_agents,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_pheno_ethionamide,dst_phenotypic,LEAKAGE_EXCLUDED,EXCLUDED,Phenotypic DST label for other drugs. Excluded to prevent cross-drug clinical metadata leakage.
+dst_available,linkage_metadata,LINKAGE_INDEX,COHORT_FILTER,Availability flags for 3-way multimodal linkage.

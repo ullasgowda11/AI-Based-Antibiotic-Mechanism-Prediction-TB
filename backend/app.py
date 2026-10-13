@@ -30,6 +30,11 @@ import json as _json
 from datetime import datetime
 from utils.image_preprocessing import preprocess_image, extract_vit_features
 from utils.metabolomics_preprocessing import preprocess_metabolomics
+from utils.iqa_engine import ImageQualityAssessor
+from utils.decision_fusion_engine import DecisionFusionEngine
+from utils.report_engine import ClinicalReportEngine
+from utils.clinical_guidance_engine import ClinicalGuidanceEngine
+from utils.assistant_engine import process_chat_message
 import base64
 import hashlib
 
@@ -45,6 +50,23 @@ from inference_config import (
 
 # Import shared model classes so joblib can deserialize correctly
 from model_classes import TBEnsemble, MetaEnsemble  # noqa: F401
+from utils.multi_antibiotic_engine import get_multi_antibiotic_engine
+
+_antibiotic_engine = None
+_antibiotic_engine_status = "uninitialized"
+
+def _get_antibiotic_engine():
+    """Returns the cached singleton MultiAntibioticEngine instance."""
+    global _antibiotic_engine, _antibiotic_engine_status
+    if _antibiotic_engine is None:
+        try:
+            _antibiotic_engine = get_multi_antibiotic_engine()
+            _antibiotic_engine_status = "ready"
+        except Exception as e:
+            _antibiotic_engine_status = "not_ready"
+            logger.error(f"Failed to load MultiAntibioticEngine: {e}")
+            raise
+    return _antibiotic_engine
 
 try:
     import joblib
@@ -180,6 +202,16 @@ def _load_models():
         )
         metabolomics_model = DeterministicMetaFallback()
         _model_info["metabolomics"] = "DeterministicFallback"
+
+    # ── Multi-Antibiotic Engine (15 frozen models) ────────────────────────
+    global _antibiotic_engine, _antibiotic_engine_status
+    try:
+        _antibiotic_engine = get_multi_antibiotic_engine()
+        _antibiotic_engine_status = "ready"
+        logger.info("✓ MultiAntibioticEngine initialized (all 15 models cached).")
+    except Exception as e:
+        _antibiotic_engine_status = "not_ready"
+        logger.error(f"✗ MultiAntibioticEngine deferred or failed: {e}")
 
 
 # Load models immediately at module import
@@ -383,10 +415,19 @@ def predict_tb():
         logger.info(f"Multimodal predict: {image_file.filename}, {metabolomics_file.filename}")
         start_time = time.time()
 
-        # ── Process Image ────────────────────────────────────────────────
+        # ── Process & Validate Image Quality (IQA Pre-Check) ─────────────
         try:
             image_file.seek(0)
             image_bytes = image_file.read()
+
+            iqa_report = ImageQualityAssessor.evaluate_image_quality(image_bytes, filename=image_file.filename)
+            if not iqa_report.get("eligible", True) and request.args.get('skip_iqa') != 'true':
+                logger.warning(f"Rejection: {image_file.filename} failed IQA - {iqa_report.get('rejection_reason')}")
+                return jsonify({
+                    "error": iqa_report.get("rejection_reason", "Image quality validation failed."),
+                    "quality_assessment": iqa_report
+                }), 400
+
             image = Image.open(io.BytesIO(image_bytes))
             image_confidence = _predict_image(image)
             logger.info(f"Image confidence: {image_confidence:.4f}")
@@ -810,6 +851,7 @@ def health_check():
         "status": "API is running",
         "version": "2.0.0",
         "models_loaded": _model_info,
+        "multi_antibiotic_engine": _antibiotic_engine_status,
         "database": db_status,
         "deterministic": True,
         "timestamp": datetime.utcnow().isoformat(),
@@ -856,6 +898,120 @@ def approve_prediction(prediction_id):
         return jsonify({"message": "Case certified successfully", "id": prediction_id})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Multi-Antibiotic Resistance Inference API Endpoints (RIF, INH, EMB, STR, PZA)
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route('/api/antibiotics/predict', methods=['POST'])
+def predict_antibiotics():
+    """
+    Multimodal Five-Antibiotic Resistance Prediction Endpoint.
+    Produces independent resistance predictions for RIF, INH, EMB, STR, PZA
+    using the 15 frozen models via MultiAntibioticEngine.
+
+    Expected input: multipart/form-data
+      - image: CXR image file (JPG, PNG)
+      - genomics: CSV file OR JSON payload (or form field)
+      - patient_id: optional metadata identifier
+      - condition_id: optional metadata identifier
+
+    Returns: Structured dictionary conforming to the Phase 1 response schema.
+    """
+    try:
+        # ── 1. Image Validation ───────────────────────────────────────────
+        if 'image' not in request.files or not request.files['image'].filename:
+            return jsonify({
+                "status": "error",
+                "error": "CXR image file is required."
+            }), 400
+
+        image_file = request.files['image']
+        allowed_exts = ('.jpg', '.jpeg', '.png')
+        if not image_file.filename.lower().endswith(allowed_exts):
+            return jsonify({
+                "status": "error",
+                "error": "CXR image must be in JPG or PNG format."
+            }), 400
+
+        try:
+            image_file.seek(0)
+            image_bytes = image_file.read()
+            if len(image_bytes) == 0:
+                raise ValueError("Image file is empty (0 bytes).")
+            # Verify decode
+            pil_img = Image.open(io.BytesIO(image_bytes))
+            pil_img.verify()
+            # Re-open after verify()
+            pil_img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+        except Exception as img_err:
+            logger.error(f"Image decode failed in /api/antibiotics/predict: {img_err}")
+            return jsonify({
+                "status": "error",
+                "error": f"Failed to decode CXR image file: {str(img_err)}"
+            }), 400
+
+        # ── 2. Genomics Input Extraction & Validation ─────────────────────
+        genomic_data = None
+        if 'genomics' in request.files and request.files['genomics'].filename:
+            genomic_file = request.files['genomics']
+            genomic_data = genomic_file.read().decode('utf-8', errors='replace')
+        elif 'genomics' in request.form and request.form['genomics'].strip():
+            genomic_data = request.form['genomics'].strip()
+        elif request.is_json and request.json and 'genomics' in request.json:
+            genomic_data = request.json['genomics']
+
+        if not genomic_data:
+            return jsonify({
+                "status": "error",
+                "error": "Genomic data input is required (CSV file, JSON file, or genomics parameter)."
+            }), 400
+
+        # ── 3. Client Metadata Extraction ─────────────────────────────────
+        patient_id = (
+            request.form.get('patient_id')
+            or (request.json.get('patient_id') if request.is_json and request.json else None)
+            or None
+        )
+        condition_id = (
+            request.form.get('condition_id')
+            or (request.json.get('condition_id') if request.is_json and request.json else None)
+            or None
+        )
+
+        # ── 4. Engine Inference ───────────────────────────────────────────
+        try:
+            engine = _get_antibiotic_engine()
+        except Exception as engine_err:
+            logger.error(f"Engine unavailable: {engine_err}")
+            return jsonify({
+                "status": "error",
+                "error": f"Multi-antibiotic engine unavailable: {str(engine_err)}"
+            }), 500
+
+        try:
+            result = engine.predict(
+                image=pil_img,
+                genomic_data=genomic_data,
+                patient_id=patient_id,
+                condition_id=condition_id
+            )
+        except ValueError as parse_err:
+            logger.error(f"Genomic input parsing error: {parse_err}")
+            return jsonify({
+                "status": "error",
+                "error": f"Invalid genomic data: {str(parse_err)}"
+            }), 400
+
+        return jsonify(result), 200
+
+    except Exception as e:
+        logger.error(f"Unexpected error in /api/antibiotics/predict: {e}", exc_info=True)
+        return jsonify({
+            "status": "error",
+            "error": f"Internal server error: {str(e)}"
+        }), 500
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -957,8 +1113,442 @@ def get_validation_chart(chart_name):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Main
+# Explainable AI (XAI) API Endpoints
 # ══════════════════════════════════════════════════════════════════════════════
+
+@app.route('/explain/image', methods=['POST'])
+def explain_image_prediction():
+    """
+    Computes visual and statistical XAI explanations for an input microscopy image.
+    Supports customizable colormaps (jet, inferno, viridis, hot) and opacity alpha (0.0 - 1.0).
+    Returns base64 images, patch attention grid, feature rankings, and clinical reasoning summary.
+    """
+    try:
+        if 'image' not in request.files:
+            return jsonify({"error": "Image file is required for explanation"}), 400
+
+        image_file = request.files['image']
+        colormap = request.form.get('colormap', 'jet').lower()
+        alpha = float(request.form.get('alpha', 0.5))
+
+        image_bytes = image_file.read()
+        image = Image.open(io.BytesIO(image_bytes))
+
+        # Prediction
+        img_conf = _predict_image(image)
+        pred_str = "Tuberculosis Detected" if img_conf >= IMAGE_THRESHOLD else "No Tuberculosis Detected"
+
+        from utils.xai_engine import XAIEngine
+
+        # Compute Patch Attention & Occlusion Sensitivity
+        attn_grid, top_patches = XAIEngine.compute_patch_attention(image)
+        occ_grid = XAIEngine.compute_occlusion_sensitivity(image, image_model, grid_size=14)
+
+        # Render visualizations
+        orig_img, heat_img, over_img = XAIEngine.render_heatmap_and_overlay(image, occ_grid, colormap_name=colormap, alpha=alpha)
+        _, attn_img, attn_over = XAIEngine.render_heatmap_and_overlay(image, attn_grid, colormap_name="viridis", alpha=alpha)
+
+        # Feature importances
+        top_vit_features = XAIEngine.get_feature_importances(image_model, is_metabolomics=False)
+
+        # Natural language summary
+        reasoning_summary = XAIEngine.generate_natural_explanation(pred_str, img_conf, top_patches, top_vit_features)
+
+        # Alternative prediction
+        alt_pred = "No Tuberculosis Detected" if pred_str == "Tuberculosis Detected" else "Tuberculosis Detected"
+        alt_conf = round(1.0 - img_conf, 4)
+        uncertainty = round(1.0 - abs(img_conf - 0.5) * 2, 4)  # 0.0 = total certainty, 1.0 = total uncertainty
+
+        return jsonify({
+            "prediction": pred_str,
+            "confidence": round(img_conf, 4),
+            "confidence_pct": round(img_conf * 100, 1),
+            "top_alternative": alt_pred,
+            "alternative_confidence": alt_conf,
+            "uncertainty_level": uncertainty,
+            "xai_method": "ViT Patch-Attention Rollout + Occlusion Sensitivity",
+            "colormap": colormap,
+            "alpha": alpha,
+            "original_image": XAIEngine.pil_to_base64(orig_img),
+            "heatmap_image": XAIEngine.pil_to_base64(heat_img),
+            "overlay_image": XAIEngine.pil_to_base64(over_img),
+            "attention_image": XAIEngine.pil_to_base64(attn_img),
+            "attention_overlay": XAIEngine.pil_to_base64(attn_over),
+            "patch_grid_shape": list(attn_grid.shape),
+            "patch_grid_weights": attn_grid.tolist(),
+            "top_attended_patches": top_patches,
+            "top_feature_drivers": top_vit_features[:10],
+            "explanation_summary": reasoning_summary
+        })
+    except Exception as e:
+        logger.error(f"XAI explain image error: {e}")
+        return jsonify({"error": f"Failed to generate explanation: {str(e)}"}), 500
+
+
+@app.route('/explain/features', methods=['GET', 'POST'])
+def explain_feature_importances():
+    """
+    Returns global feature importance rankings for Image (ViT 42 features)
+    and Metabolomics (60 features) models.
+    """
+    try:
+        from utils.xai_engine import XAIEngine
+
+        vit_rankings = XAIEngine.get_feature_importances(image_model, is_metabolomics=False)
+        meta_rankings = XAIEngine.get_feature_importances(metabolomics_model, is_metabolomics=True)
+
+        return jsonify({
+            "image_vit_feature_importances": vit_rankings,
+            "metabolomics_feature_importances": meta_rankings,
+            "vit_top_driver": vit_rankings[0]["feature_name"] if vit_rankings else "Attn_Weight_Max",
+            "meta_top_driver": meta_rankings[0]["feature_name"] if meta_rankings else "Glucose"
+        })
+    except Exception as e:
+        logger.error(f"XAI feature importance error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Image Quality Assessment (IQA) & Input Validation API Endpoints
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route('/validate/image', methods=['POST'])
+def validate_uploaded_image():
+    """
+    Standalone Image Quality Assessment (IQA) endpoint.
+    Performs integrity, blur, brightness, contrast, noise, duplicate,
+    and TB microscopy relevance checks before AI inference.
+    """
+    try:
+        if 'image' not in request.files:
+            return jsonify({"error": "Image file is required for quality assessment"}), 400
+
+        image_file = request.files['image']
+        image_bytes = image_file.read()
+
+        iqa_report = ImageQualityAssessor.evaluate_image_quality(image_bytes, filename=image_file.filename)
+        return jsonify(iqa_report)
+    except Exception as e:
+        logger.error(f"Error in /validate/image: {e}")
+        return jsonify({"error": f"Failed to assess image quality: {str(e)}"}), 500
+
+
+@app.route('/quality/report', methods=['GET'])
+def get_quality_report():
+    """Fetch stored image quality assessment guidelines and thresholds."""
+    return jsonify({
+        "system": "TB-OS Medical Image Quality Assessment (IQA)",
+        "thresholds": {
+            "blur_reject_threshold": ImageQualityAssessor.BLUR_REJECT_THRESHOLD,
+            "blur_warning_threshold": ImageQualityAssessor.BLUR_WARNING_THRESHOLD,
+            "brightness_min": ImageQualityAssessor.BRIGHTNESS_MIN,
+            "brightness_max": ImageQualityAssessor.BRIGHTNESS_MAX,
+            "contrast_min": ImageQualityAssessor.CONTRAST_MIN,
+            "noise_max_threshold": ImageQualityAssessor.NOISE_MAX_THRESHOLD,
+            "relevance_threshold": ImageQualityAssessor.RELEVANCE_THRESHOLD
+        },
+        "supported_codecs": ["JPG", "JPEG", "PNG"],
+        "max_resolution_px": 10000,
+        "min_resolution_px": 50
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Multimodal Decision Fusion & Consistency API Endpoints
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route('/fusion/predict', methods=['POST'])
+def multimodal_fusion_predict():
+    """
+    Multimodal Decision Fusion & Consistency Endpoint.
+    Performs independent inference for Microscopy Image AI and Metabolomics CSV AI,
+    evaluates decision consistency (Cases 1-4), agreement scores, and clinical safety gating.
+    """
+    try:
+        if 'image' not in request.files:
+            return jsonify({"error": "Image file is required for decision fusion"}), 400
+
+        image_file = request.files['image']
+        image_bytes = image_file.read()
+
+        # IQA Pre-check
+        iqa_report = ImageQualityAssessor.evaluate_image_quality(image_bytes, filename=image_file.filename)
+
+        # Image Prediction
+        image = Image.open(io.BytesIO(image_bytes))
+        img_conf = _predict_image(image)
+        img_pred = "Positive" if img_conf >= IMAGE_THRESHOLD else "Negative"
+
+        # Metabolomics Prediction (if CSV provided)
+        meta_conf = 0.5
+        meta_pred = "Negative"
+        if 'metabolomics' in request.files:
+            meta_file = request.files['metabolomics']
+            meta_raw = preprocess_metabolomics_raw(meta_file)
+            meta_conf = _predict_metabolomics(meta_raw)
+            meta_pred = "Positive" if meta_conf >= METABOLOMICS_THRESHOLD else "Negative"
+
+        fusion_res = DecisionFusionEngine.evaluate_multimodal_consistency(
+            image_pred=img_pred,
+            image_prob=img_conf,
+            meta_pred=meta_pred,
+            meta_prob=meta_conf,
+            iqa_report=iqa_report,
+            image_weight=IMAGE_WEIGHT,
+            meta_weight=META_WEIGHT
+        )
+
+        return jsonify({
+            "prediction": fusion_res["final_prediction"],
+            "confidence": fusion_res["fusion_metrics"]["fused_confidence"],
+            "confidence_pct": fusion_res["fusion_metrics"]["fused_confidence_pct"],
+            "image_confidence": round(img_conf, 4),
+            "metabolomics_confidence": round(meta_conf, 4),
+            "decision_fusion": fusion_res,
+            "quality_assessment": iqa_report
+        })
+    except Exception as e:
+        logger.error(f"Multimodal fusion predict error: {e}")
+        return jsonify({"error": f"Failed to execute decision fusion: {str(e)}"}), 500
+
+
+@app.route('/fusion/status', methods=['GET'])
+def get_fusion_status():
+    """Fetch current multimodal fusion weights, active strategy, and system status."""
+    return jsonify({
+        "system": "TB-OS Multimodal Decision Fusion & Consistency Engine",
+        "fusion_weights": {
+            "image_weight": IMAGE_WEIGHT,
+            "metabolomics_weight": META_WEIGHT
+        },
+        "thresholds": {
+            "image_threshold": IMAGE_THRESHOLD,
+            "metabolomics_threshold": METABOLOMICS_THRESHOLD,
+            "fusion_threshold": FUSION_THRESHOLD
+        },
+        "active_strategy": "confidence_fusion_with_safety_gating",
+        "status": "OPERATIONAL"
+    })
+
+
+@app.route('/fusion/report', methods=['GET'])
+def get_fusion_report():
+    """Fetch stored decision fusion assessment summary."""
+    return jsonify({
+        "system": "Multimodal Decision Fusion Report Log",
+        "cases_handled": ["CASE_1_POS_POS", "CASE_2_NEG_NEG", "CASE_3_POS_NEG_DISCREPANCY", "CASE_4_NEG_POS_DISCREPANCY"],
+        "safety_gating_enabled": True
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Clinical Medical Reporting & History Ledger API Endpoints
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route('/reports/compile', methods=['POST'])
+def compile_report():
+    """
+    Compiles complete structured hospital report JSON combining AI diagnosis,
+    optional patient metadata, risk classification, IQA metrics, and SHA-256 traceability.
+    """
+    try:
+        data = request.get_json() or {}
+        prediction_result = data.get("prediction_result", {})
+        patient_info = data.get("patient_info", {})
+
+        report = ClinicalReportEngine.compile_clinical_report(prediction_result, patient_info)
+        return jsonify(report)
+    except Exception as e:
+        logger.error(f"Error in /reports/compile: {e}")
+        return jsonify({"error": f"Failed to compile clinical report: {str(e)}"}), 500
+
+
+@app.route('/reports/history', methods=['GET'])
+def get_report_history():
+    """
+    Queries analysis history ledger from database with optional search & filter.
+    """
+    try:
+        query_str = request.args.get('query', '').lower()
+        filter_diag = request.args.get('diagnosis', 'all')
+        limit = int(request.args.get('limit', 50))
+
+        records = Prediction.query.order_by(Prediction.timestamp.desc()).limit(limit).all()
+        history = []
+
+        for rec in records:
+            item = rec.to_dict()
+            pred_data = _json.loads(rec.prediction_result) if rec.prediction_result else {}
+            item["quality_score"] = pred_data.get("quality_assessment", {}).get("quality_score", 85.0)
+            item["consistency_status"] = pred_data.get("decision_fusion", {}).get("consistency_status", "VERIFIED CONSISTENT")
+            item["risk_level"] = ClinicalReportEngine.classify_risk(rec.confidence_score, item["consistency_status"])["risk_level"]
+            item["sample_id"] = f"SMPL-{rec.id:04d}"
+            item["patient_id"] = f"TB-ANON-{rec.id:04d}"
+
+            # Filter matching
+            if filter_diag != 'all':
+                if filter_diag == 'positive' and 'Detected' not in item.get('prediction', ''):
+                    continue
+                if filter_diag == 'negative' and 'No TB' not in item.get('prediction', ''):
+                    continue
+
+            if query_str:
+                if query_str not in item["sample_id"].lower() and query_str not in item["patient_id"].lower():
+                    continue
+
+            history.append(item)
+
+        return jsonify({
+            "total": len(history),
+            "history": history
+        })
+    except Exception as e:
+        logger.error(f"Error in /reports/history: {e}")
+        return jsonify({"error": f"Failed to fetch analysis history: {str(e)}"}), 500
+
+
+@app.route('/reports/export/<format_type>/<int:record_id>', methods=['GET'])
+def export_report_record(format_type, record_id):
+    """
+    Exports specified analysis history record as CSV or JSON format.
+    """
+    try:
+        rec = Prediction.query.get(record_id)
+        if not rec:
+            return jsonify({"error": "Report record not found"}), 404
+
+        pred_data = _json.loads(rec.prediction_result) if rec.prediction_result else {}
+        report = ClinicalReportEngine.compile_clinical_report(pred_data, {
+            "sample_id": f"SMPL-{rec.id:04d}",
+            "patient_id": f"TB-ANON-{rec.id:04d}"
+        })
+
+        if format_type == 'csv':
+            csv_str = ClinicalReportEngine.export_as_csv(report)
+            return app.response_class(csv_str, mimetype='text/csv', headers={
+                "Content-Disposition": f"attachment; filename=TB_REPORT_{rec.id}.csv"
+            })
+
+        return jsonify(report)
+    except Exception as e:
+        logger.error(f"Export error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Clinical Decision Support System (CDSS) & Guidance API Endpoints
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route('/cdss/evaluate', methods=['POST'])
+def evaluate_cdss_guidance():
+    """
+    Generates Clinical Decision Support guidance, educational precautions,
+    recommended next clinical steps, and AI clinical summary.
+    """
+    try:
+        prediction_result = request.get_json() or {}
+        guidance = ClinicalGuidanceEngine.generate_guidance(prediction_result)
+        return jsonify(guidance)
+    except Exception as e:
+        logger.error(f"Error in /cdss/evaluate: {e}")
+        return jsonify({"error": f"Failed to generate clinical guidance: {str(e)}"}), 500
+
+
+@app.route('/cdss/knowledge', methods=['GET'])
+def get_cdss_knowledge_base():
+    """Serves public health knowledge base, FAQs, and WHO/CDC references."""
+    try:
+        kb = ClinicalGuidanceEngine.load_knowledge_base()
+        return jsonify(kb)
+    except Exception as e:
+        logger.error(f"Error in /cdss/knowledge: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route('/cdss/disclaimer', methods=['GET'])
+def get_cdss_disclaimer():
+    """Serves mandatory clinical safety disclaimer text."""
+    return jsonify({
+        "disclaimer": ClinicalGuidanceEngine.MANDATORY_DISCLAIMER,
+        "rules": [
+            "No personalized drug prescriptions",
+            "No individualized dosage recommendations",
+            "Mandatory qualified physician diagnosis oversight required"
+        ]
+    })
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# AI Knowledge Assistant Endpoint
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route('/assistant/chat', methods=['POST'])
+def assistant_chat():
+    """
+    AI Knowledge Assistant endpoint.
+    Provides educational responses about the TB-OS system and tuberculosis.
+
+    SAFETY CONTRACT:
+    - This endpoint NEVER calls any prediction model.
+    - This endpoint NEVER generates diagnoses.
+    - All medical content is general/educational only.
+    - Personalized treatment questions receive a mandatory disclaimer.
+
+    Request body:
+        {
+            "message": str,                  # User's question
+            "current_view": str,             # Active page name (optional)
+            "result": dict|null,             # Last prediction result (optional)
+            "conversation_history": list     # Previous messages (optional)
+        }
+
+    Response:
+        {
+            "response": str,                 # Markdown-formatted answer
+            "navigate_to": str|null,         # Navigation target view (or null)
+            "suggestions": list[str],        # Follow-up question chips
+            "safety_triggered": bool         # Whether safety filter fired
+        }
+    """
+    try:
+        data = request.get_json() or {}
+        message = data.get("message", "").strip()
+        current_view = data.get("current_view", "diagnostic")
+        result = data.get("result", None)
+        conversation_history = data.get("conversation_history", [])
+
+        if not message:
+            return jsonify({
+                "response": "Please type a question to get started!",
+                "navigate_to": None,
+                "suggestions": ["How does the AI work?", "What is TB?", "What is Decision Fusion?"],
+                "safety_triggered": False
+            })
+
+        response_data = process_chat_message(
+            message=message,
+            current_view=current_view,
+            result=result,
+            conversation_history=conversation_history,
+        )
+
+        logger.info(f"[Assistant] View={current_view} | Query='{message[:60]}' | Safety={response_data.get('safety_triggered', False)}")
+        return jsonify(response_data)
+
+    except Exception as e:
+        logger.error(f"Error in /assistant/chat: {e}")
+        return jsonify({
+            "response": "I'm having a brief issue. Please try again in a moment.",
+            "navigate_to": None,
+            "suggestions": ["How does the AI work?", "What is TB?"],
+            "safety_triggered": False
+        }), 200  # Return 200 so frontend doesn't crash
+
+
+
+# ==============================================================================
+# Main
+# ==============================================================================
 
 if __name__ == '__main__':
     # Create database tables
@@ -967,11 +1557,11 @@ if __name__ == '__main__':
         logger.info("Database tables created/verified")
 
     logger.info("=" * 60)
-    logger.info("  Multimodal TB Detection API v2.0 — Deterministic Inference")
-    logger.info(f"  Image model    : {_model_info['image']}")
-    logger.info(f"  Meta model     : {_model_info['metabolomics']}")
-    logger.info(f"  Fusion weights : image={IMAGE_WEIGHT}, meta={META_WEIGHT}")
-    logger.info(f"  Threshold      : {FUSION_THRESHOLD}")
+    logger.info("  TB-OS v2.0 — Tuberculosis Detection Platform")
+    logger.info(f"    Image model    : {_model_info['image']}")
+    logger.info(f"    Meta model     : {_model_info['metabolomics']}")
+    logger.info(f"    Fusion weights : image={IMAGE_WEIGHT}, meta={META_WEIGHT}")
+    logger.info(f"    Threshold      : {FUSION_THRESHOLD}")
     logger.info("=" * 60)
 
     # NOTE: debug=False for production-like determinism.

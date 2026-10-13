@@ -1,0 +1,5 @@
+case_type,condition_id,ground_truth,original_prob,predicted_class,top_positive_contributors,top_negative_contributors
+True Positive,01b78c92-c8f6-4564-b43f-a3a774f3d9eb,1,0.97651666,1,"mut_gene_rpob (2.414), mut_gene_katg (0.443), mut_gene_pnca (0.400)","mut_gene_gid (-0.233), sex_Female (-0.177), age_of_onset (-0.103)"
+True Negative,00659068-bc90-463a-8911-7e827ba59361,0,0.075892955,0,"mut_gene_rrs (0.257), sex_Female (0.046), mut_gene_gyra (0.010)","mut_gene_rpob (-2.472), mut_gene_katg (-0.410), mut_gene_embb (-0.122)"
+False Positive,1f624830-2666-4e0d-b180-501df6d15748,0,0.9866399,1,"mut_gene_rpob (2.469), mut_gene_katg (0.398), mut_gene_pnca (0.386)","age_of_onset (-0.065), mut_gene_gyra (-0.062), mut_gene_eis (-0.006)"
+False Negative,0226b6b3-5917-4b2a-bf40-d7d9a7329510,1,0.06319427,0,"lin_lineage4 (0.183), age_of_onset (0.087), lin_lineage2 (0.053)","mut_gene_rpob (-2.412), mut_gene_katg (-0.428), mut_gene_embb (-0.132)"

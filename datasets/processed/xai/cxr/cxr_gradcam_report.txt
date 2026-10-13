@@ -1,0 +1,88 @@
+======================================================================
+CXR GRAD-CAM XAI REPORT
+======================================================================
+
+1. XAI Objective
+----------------------------------------------------------------------
+To provide spatial explainability for the final EXP-01 CXR ResNet-18 model
+using Grad-CAM, identifying image regions that most contributed to the
+Rifampicin DST predictions for representative test cases.
+
+2. EXP-01 Model Information
+----------------------------------------------------------------------
+Model: ResNet-18 (binary classification)
+Checkpoint: backend/models/checkpoints/exp01_resnet18_best.pt
+
+3. CXR Preprocessing
+----------------------------------------------------------------------
+Images were loaded, converted to RGB, and normalized using ImageNet means
+and standard deviations: Mean=[0.485, 0.456, 0.406], Std=[0.229, 0.224, 0.225].
+
+4. Grad-CAM Method
+----------------------------------------------------------------------
+Gradients were pooled from the target convolutional layer during backpropagation
+from the positive class logit. These pooled gradients were used as channel
+weights for the forward activations, followed by a ReLU to isolate features
+that positively contribute to the target class.
+
+5. Target Convolutional Layer
+----------------------------------------------------------------------
+Target layer: `model.layer4` (The final residual block in ResNet-18).
+
+6. Test-set Information
+----------------------------------------------------------------------
+Predictions were drawn strictly from the isolated 457-sample test set.
+No modifications were made to the dataset or predictions.
+
+7. Representative Cases
+----------------------------------------------------------------------
+Case Type: True Positive
+Condition ID: 01b78c92-c8f6-4564-b43f-a3a774f3d9eb
+Ground Truth: 1, Predicted Class: 1
+CXR Probability: 0.9970
+Saved to: cxr_true_positive_gradcam.png
+
+Case Type: True Negative
+Condition ID: 00659068-bc90-463a-8911-7e827ba59361
+Ground Truth: 0, Predicted Class: 0
+CXR Probability: 0.0068
+Saved to: cxr_true_negative_gradcam.png
+
+Case Type: False Positive
+Condition ID: 084f8a96-a92f-4f0a-bdca-999f9bf4cc06
+Ground Truth: 0, Predicted Class: 1
+CXR Probability: 0.5490
+Saved to: cxr_false_positive_gradcam.png
+
+Case Type: False Negative
+Condition ID: 04f9c82f-1cd8-453c-a2f1-2b32fbe5e43e
+Ground Truth: 1, Predicted Class: 0
+CXR Probability: 0.4429
+Saved to: cxr_false_negative_gradcam.png
+
+8. Heatmap Interpretation
+----------------------------------------------------------------------
+The Grad-CAM heatmap identifies image regions that mathematically contributed
+to the CXR model's positive logit prediction. Red regions indicate higher
+activation/importance; blue regions indicate lower activation/importance.
+
+9. Scientific Limitations
+----------------------------------------------------------------------
+IMPORTANT: The Grad-CAM heatmap does NOT prove that a highlighted anatomical
+feature or lesion is a biological resistance biomarker. CXR is utilized here
+strictly as an exploratory predictive modality. These visual explanations indicate
+model association only, not biological causation.
+
+10. Leakage/Safety Confirmation
+----------------------------------------------------------------------
+CONFIRMED. The frozen model was used exclusively. Heatmaps were not used to
+retrain the model, filter features, adjust thresholds, or modify predictions.
+The original EXP-01 ROC-AUC of 0.7589 remains entirely intact and untouched.
+
+11. Exact Artifact Paths
+----------------------------------------------------------------------
+Report: datasets/processed/xai/cxr/cxr_gradcam_report.txt
+True Positive Visualization: datasets/processed/xai/cxr/cxr_true_positive_gradcam.png
+True Negative Visualization: datasets/processed/xai/cxr/cxr_true_negative_gradcam.png
+False Positive Visualization: datasets/processed/xai/cxr/cxr_false_positive_gradcam.png
+False Negative Visualization: datasets/processed/xai/cxr/cxr_false_negative_gradcam.png

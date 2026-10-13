@@ -1,0 +1,34 @@
+============================================================
+INH MODEL B — GENOMIC XGBOOST TRAINING REPORT
+============================================================
+
+1. Dataset verification: PASS (2251 conditions, 2250 patients)
+2. Feature verification: PASS (36 predictors, no leakage, no missing/inf)
+3. Patient-level OOF verification: PASS (5 folds, 0 overlap)
+4. Fold counts: 5 Folds, total OOF size = 1572
+5. Scaling/leakage verification: PASS (fold-specific scaling used)
+6. Primary model configuration:
+   Parameters: {'max_depth': 3, 'learning_rate': 0.03, 'n_estimators': 200, 'subsample': 0.8}
+7. Validation results:
+   ROC-AUC: 0.9883
+8. Test results:
+ROC-AUC:           0.9739
+PR-AUC:            0.9780
+Accuracy:          0.9602
+Balanced Accuracy: 0.9612
+Precision:         0.9824
+Sensitivity:       0.9409
+Specificity:       0.9814
+F1:                0.9612
+Brier Score:       0.0361
+Log Loss:          0.1516
+Confusion Matrix:  TN=211 FP=4 FN=14 TP=223
+
+9. OOF completeness: 1572 rows, 0 duplicates, 0 missing.
+10. Generated artifacts:
+    C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\models\inh\inh_xgboost_scaler.joblib
+    C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\models\inh\inh_xgboost_best.json
+    C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\inh\inh_genomic_oof_preds.csv
+    C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\inh\inh_genomic_primary_test_preds.csv
+    C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\inh\inh_genomic_primary_val_preds.csv
+11. Frozen artifact integrity: UNCHANGED

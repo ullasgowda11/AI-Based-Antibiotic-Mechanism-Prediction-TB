@@ -1,0 +1,36 @@
+2026-09-28 15:26:56,361 - INFO - ============================================================
+2026-09-28 15:26:56,361 - INFO - INH MODEL B: GENOMIC XGBOOST TRAINING
+2026-09-28 15:26:56,361 - INFO - ============================================================
+2026-09-28 15:26:56,362 - INFO - STEP 1: PRE-FLIGHT INSPECTION
+2026-09-28 15:26:56,384 - INFO - Pre-flight inspection passed. Data loaded and verified.
+2026-09-28 15:26:56,384 - INFO - ============================================================
+2026-09-28 15:26:56,384 - INFO - STEP 2-4: OOF GENERATION & XGBOOST TRAINING (5 FOLDS)
+2026-09-28 15:26:56,384 - INFO - ============================================================
+2026-09-28 15:26:56,633 - INFO - --- FOLD 1 ---
+2026-09-28 15:26:56,636 - INFO -   Fold 1 Train: 1257 conditions, Holdout: 315 conditions. Leakage safe: YES
+2026-09-28 15:26:58,947 - INFO -   Fold 1 Holdout AUC: 0.9705
+2026-09-28 15:26:58,949 - INFO - --- FOLD 2 ---
+2026-09-28 15:26:58,951 - INFO -   Fold 2 Train: 1258 conditions, Holdout: 314 conditions. Leakage safe: YES
+2026-09-28 15:26:59,393 - INFO -   Fold 2 Holdout AUC: 0.9764
+2026-09-28 15:26:59,395 - INFO - --- FOLD 3 ---
+2026-09-28 15:26:59,396 - INFO -   Fold 3 Train: 1257 conditions, Holdout: 315 conditions. Leakage safe: YES
+2026-09-28 15:26:59,798 - INFO -   Fold 3 Holdout AUC: 0.9799
+2026-09-28 15:26:59,800 - INFO - --- FOLD 4 ---
+2026-09-28 15:26:59,802 - INFO -   Fold 4 Train: 1258 conditions, Holdout: 314 conditions. Leakage safe: YES
+2026-09-28 15:27:00,221 - INFO -   Fold 4 Holdout AUC: 0.9711
+2026-09-28 15:27:00,223 - INFO - --- FOLD 5 ---
+2026-09-28 15:27:00,224 - INFO -   Fold 5 Train: 1258 conditions, Holdout: 314 conditions. Leakage safe: YES
+2026-09-28 15:27:00,651 - INFO -   Fold 5 Holdout AUC: 0.9699
+2026-09-28 15:27:00,653 - INFO - ============================================================
+2026-09-28 15:27:00,653 - INFO - STEP 7: OOF OUTPUT & VERIFICATION
+2026-09-28 15:27:00,653 - INFO - ============================================================
+2026-09-28 15:27:00,665 - INFO - OOF predictions saved to C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\inh\inh_genomic_oof_preds.csv
+2026-09-28 15:27:00,665 - INFO - ============================================================
+2026-09-28 15:27:00,665 - INFO - STEP 5 & 6: PRIMARY GENOMIC MODEL
+2026-09-28 15:27:00,665 - INFO - ============================================================
+2026-09-28 15:27:00,819 - INFO -   Params {'max_depth': 3, 'learning_rate': 0.03, 'n_estimators': 200, 'subsample': 0.8} -> Val AUC: 0.9883
+2026-09-28 15:27:00,974 - INFO -   Params {'max_depth': 4, 'learning_rate': 0.03, 'n_estimators': 200, 'subsample': 0.8} -> Val AUC: 0.9871
+2026-09-28 15:27:01,081 - INFO -   Params {'max_depth': 4, 'learning_rate': 0.05, 'n_estimators': 150, 'subsample': 0.7} -> Val AUC: 0.9880
+2026-09-28 15:27:01,090 - INFO - Primary model selected with Val AUC: 0.9883
+2026-09-28 15:27:01,113 - INFO - Artifact protection checks passed. Frozen OK: True
+2026-09-28 15:27:01,115 - INFO - Training script completed successfully.

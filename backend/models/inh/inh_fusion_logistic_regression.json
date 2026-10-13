@@ -1,0 +1,14 @@
+{
+  "weights": [
+    0.0781514348625429,
+    0.44921833349460644
+  ],
+  "intercept": -0.007864619284265162,
+  "C": 1.0,
+  "feature_names": [
+    "cxr_logit",
+    "genomic_logit"
+  ],
+  "epsilon": 1e-06,
+  "seed": 42
+}

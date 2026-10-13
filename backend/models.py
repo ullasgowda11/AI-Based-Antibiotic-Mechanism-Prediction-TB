@@ -74,4 +74,4 @@ class SystemMetrics(db.Model):
             self.extra_data = json.dumps(metadata)
 
     def __repr__(self):
-        return f'<SystemMetrics {self.metric_type}: {self.value}>'
+        return f'<SystemMetrics {self.metric_type}: {self.value}>'

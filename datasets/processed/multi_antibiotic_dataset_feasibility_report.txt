@@ -1,0 +1,452 @@
+CURRENT STATUS:
+The existing trained models are Rifampicin-specific.
+This audit determines whether the available TB Portals data can support the
+intended multi-antibiotic resistance prediction system.
+
+Audit Date: 2026-09-16
+Source files inspected: datasets/processed/master_cohort.csv
+READ-ONLY AUDIT — NO DATA, CODE, OR MODELS WERE MODIFIED.
+
+====================================================
+PART 1 — ALL AVAILABLE PHENOTYPIC DST ANTIBIOTICS
+====================================================
+
+The following 27 phenotypic DST columns exist in master_cohort.csv (columns starting with dst_pheno_):
+
+Values Legend (verified from actual data):
+  R           = Resistant
+  S           = Sensitive
+  I           = Intermediate (treated as unusable for binary classification)
+  not_tested  = Sample not tested (treated as missing for modeling)
+  NaN         = No entry at all (missing)
+
+ANTIBIOTIC                       | DST COLUMN                                  | R    | S    | I  | not_tested | NaN
+---------------------------------|---------------------------------------------|------|------|----|-----------|---------
+Isoniazid                        | dst_pheno_isoniazid                         | 2378 | 1525 | 1  | 249        | 10698
+Rifampicin                       | dst_pheno_rifampicin                        | 2269 | 1677 | 0  | 207        | 10698
+Ethambutol                       | dst_pheno_ethambutol                        | 1512 | 2268 | 5  | 368        | 10698
+Streptomycin                     | dst_pheno_streptomycin                      | 1502 | 692  | 4  | 1955       | 10698
+Ofloxacin                        | dst_pheno_ofloxacin                         | 690  | 980  | 11 | 2472       | 10698
+Capreomycin                      | dst_pheno_capreomycin                       | 513  | 1740 | 11 | 1889       | 10698
+Kanamycin                        | dst_pheno_kanamycin                         | 746  | 1161 | 4  | 2242       | 10698
+Amikacin                         | dst_pheno_amikacin                          | 359  | 1339 | 6  | 2449       | 10698
+Pyrazinamide                     | dst_pheno_pyrazinamide                      | 640  | 727  | 2  | 2784       | 10698
+Levofloxacin                     | dst_pheno_levofloxacin                      | 420  | 908  | 4  | 2821       | 10698
+Moxifloxacin                     | dst_pheno_moxifloxacin                      | 223  | 686  | 9  | 3235       | 10698
+Moxifloxacin (0.25 breakpoint)   | dst_pheno_moxifloxacin_0_25                | 159  | 395  | 0  | 3599       | 10698
+Moxifloxacin (1.0 breakpoint)    | dst_pheno_moxifloxacin_1_0                 | 131  | 518  | 0  | 3504       | 10698
+Para-aminosalicylic acid (PAS)   | dst_pheno_p_aminosalicylic_acid            | 139  | 1066 | 3  | 2945       | 10698
+Prothionamide                    | dst_pheno_prothionamide                     | 413  | 955  | 20 | 2765       | 10698
+Cycloserine                      | dst_pheno_cycloserine                       | 72   | 505  | 1  | 3575       | 10698
+Amoxicillin-Clavulanate          | dst_pheno_amoxicillin_clavulanate          | 0    | 5    | 0  | 4148       | 10698
+Mycobutin (Rifabutin)            | dst_pheno_mycobutin                        | 0    | 0    | 0  | 4153       | 10698
+Delamanid                        | dst_pheno_delamanid                        | 2    | 89   | 0  | 4062       | 10698
+Bedaquiline                      | dst_pheno_bedaquiline                      | 10   | 398  | 0  | 3745       | 10698
+Imipenem-Cilastatin              | dst_pheno_imipenem_cilastatin              | 0    | 0    | 0  | 4153       | 10698
+Linezolid                        | dst_pheno_linezolid                        | 12   | 513  | 0  | 3628       | 10698
+Clofazimine                      | dst_pheno_clofazimine                      | 8    | 325  | 0  | 3820       | 10698
+Clarithromycin                   | dst_pheno_clarithromycin                   | 0    | 1    | 0  | 4152       | 10698
+Fluoroquinolones (class)         | dst_pheno_fluoroquinolones                 | 186  | 339  | 0  | 3628       | 10698
+Aminoglycosides (class)          | dst_pheno_aminoglycosides_injectible_agents | 61  | 434  | 0  | 3658       | 10698
+Ethionamide                      | dst_pheno_ethionamide                      | 288  | 428  | 0  | 3437       | 10698
+
+NOTE: NaN counts above represent rows from the FULL cohort (14,851 rows) that had no
+DST entry at all. These are the conditions with no DST data whatsoever.
+The actual number of conditions that HAVE some DST data but with NaN in that specific
+column is much lower (2 per column in the CXR+GEN subset).
+
+====================================================
+PART 2 — MULTI-ANTIBIOTIC COHORT COUNTS (CORRECT)
+====================================================
+
+IMPORTANT: Total dataset = 14,851 conditions (13,763 unique patients)
+CXR available (has_non_outlier_cxr = True): 10,842 conditions
+Genomics available (genomic_available = True): 4,155 conditions
+CXR + Genomics: 2,425 conditions, 2,424 unique patients
+
+The table below gives strict R-or-S-only valid labels.
+"not_tested" and "I" are NOT counted as valid DST labels.
+
+ANTIBIOTIC   | DST Column                  | Total    | R    | S    | I  | not_tested | Missing | CXR only | Gen only | CXR+Gen | CXR+Gen+DST | Unique Pts | Multi-Cond Pts
+             |                             | valid RS |      |      |    |            | (NaN)   |          |          |          |(final cohort)|           |
+-------------|-----------------------------| ---------|------|------|----|------------|---------|----------|----------|---------|-------------|------------|---------------
+Isoniazid    | dst_pheno_isoniazid         | 3903     | 2378 | 1525 | 1  | 249        | 10698   | 2253     | 3903     | 2253    | 2253        | 2252       | 1
+Rifampicin   | dst_pheno_rifampicin        | 3946     | 2269 | 1677 | 0  | 207        | 10698   | 2284     | 3946     | 2284    | 2284        | 2283       | 1
+Ethambutol   | dst_pheno_ethambutol        | 3780     | 1512 | 2268 | 5  | 368        | 10698   | 2172     | 3780     | 2172    | 2172        | 2171       | 1
+Streptomycin | dst_pheno_streptomycin      | 2194     | 1502 | 692  | 4  | 1955       | 10698   | 970      | 2194     | 970     | 970         | 969        | 1
+Kanamycin    | dst_pheno_kanamycin         | 1907     | 746  | 1161 | 4  | 2242       | 10698   | 1236     | 1907     | 1236    | 1236        | 1236       | 0
+Capreomycin  | dst_pheno_capreomycin       | 2253     | 513  | 1740 | 11 | 1889       | 10698   | 1180     | 2253     | 1180    | 1180        | 1180       | 0
+Ofloxacin    | dst_pheno_ofloxacin         | 1670     | 690  | 980  | 11 | 2472       | 10698   | 862      | 1670     | 862     | 862         | 862        | 0
+Pyrazinamide | dst_pheno_pyrazinamide      | 1367     | 640  | 727  | 2  | 2784       | 10698   | 936      | 1367     | 936     | 936         | 936        | 0
+Amikacin     | dst_pheno_amikacin          | 1698     | 359  | 1339 | 6  | 2449       | 10698   | 907      | 1698     | 907     | 907         | 907        | 0
+Levofloxacin | dst_pheno_levofloxacin      | 1328     | 420  | 908  | 4  | 2821       | 10698   | 741      | 1328     | 741     | 741         | 741        | 0
+Moxifloxacin | dst_pheno_moxifloxacin      | 909      | 223  | 686  | 9  | 3235       | 10698   | 569      | 909      | 569     | 569         | 569        | 0
+Prothionamide| dst_pheno_prothionamide     | 1368     | 413  | 955  | 20 | 2765       | 10698   | 806      | 1368     | 806     | 806         | 806        | 0
+Ethionamide  | dst_pheno_ethionamide       | 716      | 288  | 428  | 0  | 3437       | 10698   | 437      | 716      | 437     | 437         | 437        | 0
+PAS          | dst_pheno_p_aminosalicylic  | 1205     | 139  | 1066 | 3  | 2945       | 10698   | 487      | 1205     | 487     | 487         | 487        | 0
+Cycloserine  | dst_pheno_cycloserine       | 577      | 72   | 505  | 1  | 3575       | 10698   | 277      | 577      | 277     | 277         | 277        | 0
+Bedaquiline  | dst_pheno_bedaquiline       | 408      | 10   | 398  | 0  | 3745       | 10698   | 277      | 408      | 277     | 277         | 277        | 0
+Linezolid    | dst_pheno_linezolid         | 525      | 12   | 513  | 0  | 3628       | 10698   | 357      | 525      | 357     | 357         | 357        | 0
+
+NOTE ON CXR ONLY vs GEN ONLY vs CXR+GEN:
+The "CXR only" column = conditions with CXR + valid DST (regardless of genomics).
+The "Gen only" column = conditions with Genomics + valid DST (regardless of CXR).
+For all antibiotics, it is notable that "Gen only" >= "CXR only", meaning genomics
+is the MORE restrictive filter. The final fusion cohort is constrained by genomics.
+
+====================================================
+PART 3 — RECONCILIATION OF PREVIOUS AUDIT NUMBERS
+====================================================
+
+The previous forensic audit (antibiotic_target_architecture_audit.txt) reported:
+  - "CXR + Genomics + DST population ≈ 2,422 unique patients"
+  - Isoniazid: 2378 Resistant / 1525 Sensitive
+  - Ethambutol: 1512 Resistant / 2268 Sensitive
+  - Streptomycin: 1502 Resistant / 692 Sensitive
+  - Pyrazinamide: 640 Resistant / 727 Sensitive
+
+CRITICAL FINDING: The previous audit made a DATA QUALIFICATION ERROR.
+It reported counts for the FULL master_cohort.csv (14,851 rows total),
+NOT the CXR + Genomics overlap subset.
+
+VERIFICATION:
+  Isoniazid total R/S in full cohort:  R=2378, S=1525 ← matches previous report (full cohort)
+  Isoniazid R/S in CXR+GEN subset:    R=1258, S=995  ← CORRECT for our use case
+
+  Rifampicin total R/S in full cohort: R=2269, S=1677 ← matches previous report (full cohort)
+  Rifampicin R/S in CXR+GEN subset:   R=1184, S=1100 ← CORRECT for our use case
+
+The "2,422 unique patients" figure also had an error:
+  - The correct CXR + Genomics base = 2,424 unique patients (2,425 conditions)
+  - The previous audit used .notna() which included "not_tested" rows (not true DST)
+  - Rifampicin strict R/S in CXR+GEN: 2,284 conditions (139 were "not_tested")
+  - Isoniazid strict R/S in CXR+GEN:  2,253 conditions (170 were "not_tested")
+  - Ethambutol strict R/S in CXR+GEN: 2,172 conditions (251 were "not_tested")
+
+CONCLUSION:
+  The previous numbers were from the FULL cohort, not the CXR+Genomics subset.
+  The correct numbers for a multi-modal model are significantly smaller.
+  Each antibiotic has a different final eligible cohort size.
+
+====================================================
+PART 4 — PATIENT-LEVEL DUPLICATES
+====================================================
+
+For all major antibiotics:
+  - Only 1 patient has multiple conditions in the full CXR+GEN subset (2,425 conditions, 2,424 unique patients).
+  - For individual antibiotic cohorts with strict R/S:
+    - INH, RIF, EMB, STR each have exactly 1 patient with 2 conditions.
+    - All other antibiotics have 0 multi-condition patients.
+  - This is negligible and does not represent a data leakage risk.
+
+For the common multi-label cohorts (Part 5), multi-condition patients = 0 in all cases.
+
+Recommendation (not implemented): In any final training, apply patient-level splits
+to ensure no patient appears in both train and test sets.
+
+====================================================
+PART 5 — COMMON MULTI-ANTIBIOTIC COHORT (INTERSECTION)
+====================================================
+
+Patients/conditions must have: CXR + Genomics + valid DST for ALL included antibiotics.
+
+COMBO | Antibiotics Included                | Conditions | Unique Patients | Notes
+------|------------------------------------|------------|-----------------|-------------------------------
+3-AB  | INH, RIF, EMB                      | 2,170      | 2,169           | Large, good for 3-output model
+4-AB  | INH, RIF, EMB, STR                 | 957        | 956             | Moderate, feasible
+5-AB  | INH, RIF, EMB, STR, PZA            | 325        | 325             | Borderline feasibility
+6-AB  | INH, RIF, EMB, STR, PZA, KAN       | 230        | 230             | Small; risk of underfitting
+8-AB  | INH, RIF, EMB, STR, PZA, KAN, OFL, CAP | 180   | 180             | Very small; not recommended
+10-AB | All top-10 antibiotics              | 29         | 29              | Far too small to train on
+
+DETAIL FOR 3-ANTIBIOTIC COMMON COHORT (Conditions=2170):
+  INH: R=1199, S=971
+  RIF: R=1093, S=1077
+  EMB: R=767,  S=1403
+
+DETAIL FOR 4-ANTIBIOTIC COMMON COHORT (Conditions=957):
+  INH: R=607, S=350
+  RIF: R=570, S=387
+  EMB: R=429, S=528
+  STR: R=591, S=366
+
+DETAIL FOR 5-ANTIBIOTIC COMMON COHORT (Conditions=325):
+  INH: R=257, S=68
+  RIF: R=226, S=99
+  EMB: R=171, S=154
+  STR: R=242, S=83
+  PZA: R=152, S=173
+
+IMPORTANT NOTE: As more antibiotics are required to all have valid labels,
+the cohort shrinks rapidly. This is because DST testing was NOT uniform across
+all antibiotics for every patient — second-line drug testing was done only for
+patients suspected of having drug-resistant TB.
+
+====================================================
+PART 6 — MISSING LABEL ANALYSIS
+====================================================
+
+Missing labels in the CXR+GEN subset (2,425 conditions) per antibiotic:
+  INH: 2,253 valid / 170 not_tested / 2 NaN
+  RIF: 2,284 valid / 139 not_tested / 2 NaN
+  EMB: 2,172 valid / 248 not_tested / 2 NaN (missing ~10%)
+  STR: 970 valid / 1,453 not_tested / 2 NaN (missing ~60%)
+  PZA: 936 valid / 1,487 not_tested / 2 NaN (missing ~61%)
+  KAN: 1,236 valid / 1,187 not_tested / 2 NaN (missing ~49%)
+  OFL: 862 valid / 1,559 not_tested / 2 NaN (missing ~64%)
+  CAP: 1,180 valid / 1,239 not_tested / 2 NaN (missing ~51%)
+  AMI: 907 valid / 1,515 not_tested / 2 NaN (missing ~63%)
+  LEV: 741 valid / 1,682 not_tested / 2 NaN (missing ~69%)
+
+LABEL PATTERN: How many antibiotics (from top-10) are labeled per condition?
+  Exactly 0 labeled: 80 conditions  (no usable DST data at all)
+  Exactly 1 labeled: 29 conditions
+  Exactly 2 labeled: 62 conditions
+  Exactly 3 labeled: 430 conditions ← large cluster (likely INH+RIF+EMB)
+  Exactly 4 labeled: 428 conditions ← another large cluster
+  Exactly 5 labeled: 220 conditions
+  Exactly 6 labeled: 97 conditions
+  Exactly 7 labeled: 264 conditions
+  Exactly 8 labeled: 508 conditions ← second largest cluster (MDR/XDR panel)
+  Exactly 9 labeled: 278 conditions
+  Exactly 10 labeled: 29 conditions (all top-10 antibiotics tested)
+
+  Conditions with >= 3 antibiotics labeled: 2,254 (93% of CXR+GEN subset)
+  Conditions with >= 5 antibiotics labeled: 1,396 (58% of CXR+GEN subset)
+  Conditions with >= 7 antibiotics labeled: 1,079 (45% of CXR+GEN subset)
+  Conditions with all 10 antibiotics labeled: 29 (1.2% of CXR+GEN subset)
+
+INTERPRETATION: The data has a clear bimodal structure:
+  - CLUSTER 1: ~860 conditions tested for 3-4 antibiotics = First-line drug panel
+    (INH + RIF + EMB + possibly STR). These are DS-TB or early MDR suspects.
+  - CLUSTER 2: ~786 conditions tested for 8+ antibiotics = Extended MDR/XDR panel
+    (first-line + second-line drugs). These are confirmed MDR/XDR-TB cases.
+
+This bimodal structure means labels are NOT missing at random.
+Second-line drug labels (PZA, KAN, OFL, etc.) are strongly correlated with
+resistance to first-line drugs. This is a structural bias in clinical DST practice.
+
+MISSINGNESS CO-OCCURRENCE (Key Pairs, in CXR+GEN subset):
+  INH & RIF: 2,251 both valid  (almost identical coverage — always tested together)
+  INH & EMB: 2,170 both valid  (very high overlap)
+  RIF & EMB: 2,172 both valid  (very high overlap)
+  INH & STR: 970 both valid
+  RIF & STR: 970 both valid
+  INH & KAN: 1,194 both valid
+  KAN & CAP: 1,073 both valid  (second-line drugs often tested together)
+  KAN & AMI: 777 both valid
+  LEV & AMI: 579 both valid
+
+CONCLUSION ON MISSING LABELS:
+  The labels are NOT missing at random (MNAR). They are missing in structured patterns
+  based on clinical DST protocols. Using a multi-label approach with partial labels
+  is statistically valid ONLY IF the model can handle this missingness appropriately.
+
+====================================================
+PART 7 — COMPARISON: MULTI-LABEL vs SEPARATE MODELS
+====================================================
+
+OPTION A: One Multi-Label Model (Multiple Antibiotic Outputs)
+--------------------------------------------------------------
+Required dataset structure:
+  - Target matrix Y of shape [N_conditions, N_antibiotics] with values 0, 1, or NaN
+  - Only conditions with CXR + Genomics are included
+  - Missing DST labels marked as NaN or masked during training loss computation
+
+Handling of missing DST labels:
+  - During training, only compute loss for labels that are present (masked BCE loss)
+  - Conditions with 0 valid DST labels are excluded from training entirely
+
+Expected advantages:
+  - Single model to maintain and deploy
+  - Can leverage patterns shared between antibiotics (cross-drug signal)
+  - Each condition contributes to all antibiotic heads it has labels for
+  - Larger effective dataset per antibiotic than the strict intersection
+
+Expected disadvantages:
+  - MNAR missing labels introduce bias (second-line drugs tested only in resistant patients)
+  - More complex loss function required
+  - Harder to debug and validate per antibiotic
+  - Poor performance on antibiotics with very few resistant cases (e.g. AMI: 203 R cases)
+  - Model architecture must change significantly from current single-output design
+
+Dataset size analysis:
+  - If we include conditions with >= 2 antibiotics labeled: ~2,316 conditions usable
+  - This is the most data-efficient approach
+
+OPTION B: Separate Binary Model Per Antibiotic
+-----------------------------------------------
+Required dataset structure:
+  - For each antibiotic, filter conditions to: CXR + Genomics + valid R/S DST for THAT antibiotic
+  - Create a separate train/val/test split per antibiotic
+
+Handling of missing DST labels:
+  - Missing labels are simply excluded — each model sees only its own labeled set
+  - Clean and well-understood; standard binary classification
+
+Expected advantages:
+  - Simpler to implement and validate
+  - Each model trained on maximum available data for that antibiotic
+  - No MNAR bias contamination across antibiotics
+  - Can train models of different sizes/architectures per antibiotic
+  - Easy to add or remove antibiotics without retraining all others
+  - Each model can be independently calibrated
+
+Expected disadvantages:
+  - Multiple models to maintain and deploy (N models for N antibiotics)
+  - Cannot leverage cross-drug genomic signal (e.g., MDR patterns)
+  - Inference requires running N models and collecting N probabilities
+  - The per-antibiotic cohort sizes vary dramatically (STR: 970, RIF: 2,284)
+
+Dataset size per model:
+  INH: 2,253 conditions | RIF: 2,284 | EMB: 2,172 | STR: 970 | KAN: 1,236
+  PZA: 936 | OFL: 862 | CAP: 1,180 | AMI: 907 | LEV: 741
+
+DATA-BASED ASSESSMENT:
+  Given the structured missingness and the bimodal nature of DST testing,
+  OPTION B (separate models) is safer and more interpretable for the first implementation.
+  OPTION A (multi-label) would be more powerful but requires careful treatment of MNAR bias.
+  Both are technically feasible given the data volumes for the top 5 antibiotics (INH, RIF, EMB).
+
+====================================================
+PART 8 — MULTI-LABEL MODELING CORRECTION
+====================================================
+
+IMPORTANT CLARIFICATION:
+The intended system should NOT force exactly one antibiotic to be predicted as resistant.
+Multiple antibiotics can be simultaneously resistant (this is the clinical definition of MDR-TB, XDR-TB).
+
+The CORRECT design is:
+
+  STEP 1: Multi-label resistance prediction
+    - Input: CXR + Genomics
+    - Output: Independent probability for EACH antibiotic
+    - Example output: {INH: 0.91, RIF: 0.82, EMB: 0.35, STR: 0.67, PZA: 0.28, ...}
+    - Loss function: Independent binary cross-entropy for each antibiotic head
+    - NOTE: Using Softmax across antibiotics would be WRONG (forces exactly one to win)
+    - CORRECT: Use Sigmoid independently for each antibiotic output
+
+  STEP 2: Highest-risk antibiotic identification (inference-time only, NOT training objective)
+    - After obtaining all probabilities, report the argmax for DISPLAY purposes only
+    - Example: Argmax({INH: 0.91, RIF: 0.82, ...}) = "Isoniazid"
+    - This does NOT mean only Isoniazid is predicted resistant — all above 0.5 are resistant
+
+  TRAINING OBJECTIVE: Minimize sum of binary cross-entropy losses across all antibiotic heads.
+  DISPLAY LOGIC: Argmax at inference time for "highest-risk antibiotic" visualization.
+
+This is critically different from multi-class classification (which forces one output).
+
+====================================================
+PART 9 — CXR + GENOMICS FUSION ARCHITECTURE FOR MULTI-ANTIBIOTIC
+====================================================
+
+Current EXP-03A architecture (late fusion, single-output):
+  EXP-01 CXR ResNet-18 → cxr_prob (1 value, Rifampicin)
+  EXP-02A XGBoost → genomics_prob (1 value, Rifampicin)
+  EXP-03A Logistic Regression → multimodal_late_prob (1 value, Rifampicin)
+
+Required architecture for multi-antibiotic (NOT implemented):
+
+OPTION A — Multi-Label Late Fusion:
+  EXP-01 CXR ResNet-18 → cxr_prob [1 value per antibiotic OR shared logit]
+    But: ResNet-18 final layer currently outputs 1 node.
+    Change: nn.Linear(512, N_antibiotics) — N independent outputs with Sigmoid activation
+  EXP-02A XGBoost → N separate models OR multi-output wrapper (MultiOutputClassifier)
+    Or: Switch to a neural network for genomics to enable native multi-output
+  Fusion: Stack [cxr_logit_per_drug, gen_logit_per_drug] → LogisticRegression per drug
+           OR: A single Logistic Regression with N outputs
+
+OPTION B — Multi-Label Early Fusion:
+  EXP-03B EarlyFusionModel currently: nn.Linear(512+64, 1) as final layer
+  Change to: nn.Linear(512+64, N_antibiotics) with independent Sigmoid per output
+  Loss: Masked BCEWithLogitsLoss (apply mask where DST label is missing)
+
+OPTION C — Separate Late Fusion Per Antibiotic:
+  Run the current late fusion architecture N times, once per antibiotic.
+  Train N separate Logistic Regression meta-learners.
+  At inference: collect probabilities from all N meta-learners and display together.
+  This is the SIMPLEST change from the current architecture.
+
+DO NOT IMPLEMENT YET — further design decisions needed.
+
+====================================================
+PART 10 — CANDIDATE ANTIBIOTICS SUITABLE FOR MODELING
+====================================================
+
+TIER 1 — STRONG CANDIDATES (CXR+GEN cohort >= 900 conditions, both R and S well-represented):
+  1. Rifampicin    — 2,284 conditions (R=1,184, S=1,100)   [ALREADY MODELED]
+  2. Isoniazid     — 2,253 conditions (R=1,258, S=995)     [HIGHLY RECOMMENDED]
+  3. Ethambutol    — 2,172 conditions (R=769,  S=1,403)    [HIGHLY RECOMMENDED]
+  4. Kanamycin     — 1,236 conditions (R=439,  S=797)      [RECOMMENDED]
+  5. Capreomycin   — 1,180 conditions (R=252,  S=928)      [RECOMMENDED]
+  6. Streptomycin  — 970 conditions   (R=604,  S=366)      [RECOMMENDED]
+  7. Amikacin      — 907 conditions   (R=203,  S=704)      [BORDERLINE — few resistant]
+  8. Pyrazinamide  — 936 conditions   (R=428,  S=508)      [RECOMMENDED]
+  9. Ofloxacin     — 862 conditions   (R=327,  S=535)      [RECOMMENDED]
+
+TIER 2 — POSSIBLE CANDIDATES (CXR+GEN cohort >= 400 conditions, but limited resistant cases):
+  10. Levofloxacin   — 741 conditions  (R=241, S=500)
+  11. Moxifloxacin   — 569 conditions  (R=101, S=468)
+  12. Prothionamide  — 806 conditions  (R=226, S=580)
+  13. Ethionamide    — 437 conditions  (R=175, S=262)
+  14. PAS            — 487 conditions  (R=55,  S=432)
+
+TIER 3 — NOT SUITABLE (too few resistant cases or insufficient data):
+  - Cycloserine      (277 total, only 36 R in CXR+GEN subset)
+  - Bedaquiline      (277 total, only 5 R in CXR+GEN subset)
+  - Linezolid        (357 total, only 6 R in CXR+GEN subset)
+  - Clofazimine      (252 total, only 4 R in CXR+GEN subset)
+  - Amoxicillin-Clavulanate (2 total, 0 R — completely unusable)
+  - Mycobutin        (0 total — completely unusable)
+  - Imipenem-Cilastatin (0 total — completely unusable)
+  - Clarithromycin   (1 total — completely unusable)
+  - Delamanid        (75 total, only 1 R — completely unusable)
+  - Fluoroquinolones (class, 269 total — overlaps with ofloxacin/moxifloxacin)
+  - Aminoglycosides  (class, 239 total — overlaps with amikacin/kanamycin)
+
+====================================================
+RECOMMENDED COHORT CONSTRUCTION STRATEGY (READ-ONLY, NOT IMPLEMENTED)
+====================================================
+
+STRATEGY A — SEPARATE MODELS (Recommended for first implementation):
+  1. For each Tier-1 antibiotic (INH, RIF, EMB, KAN, CAP, STR, PZA, OFL):
+     - Extract conditions with CXR + Genomics + valid R/S DST for that antibiotic
+     - Create patient-level train/val/test splits (NO patient overlap across splits)
+     - Train a separate CXR model, a separate genomics model, and a fusion model
+  2. At inference: run all antibiotic-specific fusion models in parallel
+     - Collect one probability per antibiotic
+     - Display resistance probabilities for all supported antibiotics
+     - Highlight the argmax (highest predicted resistance) for clinical guidance
+
+STRATEGY B — SHARED BACKBONE + MULTI-HEAD (More complex):
+  1. Use a single CXR backbone (e.g. ResNet-18) with N output heads
+  2. Use masked loss to handle missing labels during training
+  3. This leverages the 2,254 conditions with >= 3 antibiotics labeled
+  4. Better for deployment efficiency; harder to implement correctly
+
+RECOMMENDED STARTING APPROACH:
+  1. FIRST: Train separate models for INH, RIF, EMB (3 antibiotics, 2,170+ conditions each)
+  2. THEN: Add STR, PZA, KAN once the pipeline is validated
+  3. FINALLY: Add OFL, CAP, AMI if clinical relevance requires
+  This graduated approach reduces risk while building toward the full system.
+
+====================================================
+FINAL SUMMARY
+====================================================
+
+DATA SUFFICIENCY ASSESSMENT:
+  - The TB Portals data CAN support a multi-antibiotic resistance prediction system.
+  - The first-line drugs (INH, RIF, EMB) have ~2,170+ conditions — sufficient for training.
+  - Second-line drugs (STR, PZA, KAN, OFL, CAP) have 750-1,200 conditions — feasible.
+  - Third-line/newer drugs (Bedaquiline, Linezolid, etc.) have too few resistant cases.
+
+WHAT DATA ARE SUFFICIENT FOR THE INTENDED FINAL SYSTEM:
+  - For a system showing probabilities for 6-9 antibiotics: YES, data is sufficient.
+  - Recommended 9-antibiotic set: INH, RIF, EMB, STR, PZA, KAN, OFL, CAP, AMI
+  - A common 3-antibiotic (INH+RIF+EMB) cohort of 2,170 conditions is large enough
+    for a shared multi-label model; adding more antibiotics shrinks the common cohort.
+  - SEPARATE MODELS per antibiotic is the most data-efficient strategy.
+
+==================================================
+NO DATA, CODE, MODEL, OR REPORT WAS MODIFIED DURING THIS AUDIT.
+==================================================

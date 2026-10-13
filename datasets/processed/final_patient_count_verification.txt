@@ -1,0 +1,48 @@
+======================================================================
+FINAL PATIENT COUNT VERIFICATION
+======================================================================
+
+1. Verification Objective
+----------------------------------------------------------------------
+To resolve the discrepancy between the reported "2,284 unique patients" in the consolidated report versus the "2,283 unique patients" reported in the original cohort audit, and to definitively verify patient-level isolation across the data splits.
+
+2. Source Data Used
+----------------------------------------------------------------------
+Artifact: `datasets/processed/splits.csv`
+This file contains the final eligible cohort of conditions that possessed CXR, Genomics, and Rifampicin DST data, along with their assigned train/validation/test split.
+
+3. Verified Global Counts
+----------------------------------------------------------------------
+- Final cohort condition count: 2,284
+- Final cohort unique patient count: 2,283
+
+*Explanation:* There are 2,284 condition entries, but only 2,283 unique patients. This mathematically proves that exactly ONE patient in the entire dataset has TWO distinct conditions (e.g., two separate visits/episodes with complete data).
+
+4. Verified Split Counts
+----------------------------------------------------------------------
+TRAIN SPLIT:
+- Train condition count: 1,598
+- Train unique patient count: 1,597
+*(The single patient with two conditions was successfully grouped entirely into the training set.)*
+
+VALIDATION SPLIT:
+- Validation condition count: 229
+- Validation unique patient count: 229
+
+TEST SPLIT:
+- Test condition count: 457
+- Test unique patient count: 457
+
+Total Split Unique Patients: 1,597 + 229 + 457 = 2,283
+
+5. Cross-Split Patient Overlap
+----------------------------------------------------------------------
+- Train/Validation overlap: 0 patients
+- Train/Test overlap: 0 patients
+- Validation/Test overlap: 0 patients
+
+6. Final Verdict
+----------------------------------------------------------------------
+The original cohort audit count of **2,283 unique patients** is the correct and true value. The consolidated report's claim of "2,284 unique patients" was a minor clerical error caused by equating the condition count with the patient count. 
+
+Most importantly, the patient-level split logic executed flawlessly. The single patient with multiple conditions was successfully kept entirely within the training set, meaning there is **zero patient leakage** across the train, validation, and test splits. The scientific integrity of the test set remains fully intact.

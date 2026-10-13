@@ -1,0 +1,368 @@
+﻿======================================================================
+ FINAL TRAINING AND EVALUATION REPORT
+ AI-Based Antibiotic Mechanism Prediction -- TB DST (Rifampicin)
+ Generated: 2026-09-10T19:55:00+05:30
+ Report Based On: Actual Artifacts, Logs, and Checkpoints Inspected
+======================================================================
+
+==================================================
+SECTION 1: EXPERIMENT STATUS
+==================================================
+
+TARGET: dst_pheno_rifampicin (R = Resistant, S = Sensitive)
+COHORT: 2,284 conditions (patient-level grouped split)
+
+----------- DATA SPLIT COUNTS (CONFIRMED FROM splits.csv) -----------
+Split        N       R (Resistant)   S (Sensitive)
+-----------  ------  --------------  ---------------
+TRAIN        1,598   849             749
+VALIDATION     229   117             112
+TEST           457   218             239
+TOTAL        2,284   1,184           1,100
+Label distribution: near-balanced (51.8% R vs 48.2% S)
+
+---------------------------------------------------------------------
+EXP-01: CXR -> Rifampicin DST
+  Status       : PARTIALLY COMPLETED - TRAINING DID NOT FINISH
+  Architecture : ResNet-18 (ImageNet IMAGENET1K_V1 pretrained)
+  Log File     : backend/logs/exp01_cxr_training.log
+
+  FINDING: Training ran for 16 epochs (of 35 planned) and was
+  INTERRUPTED mid-run. Last logged entry: Epoch 16 at 19:42:51 on
+  2026-09-10. Training halted before:
+    - Epoch 17 through 35
+    - Early stopping check (patience=10, not yet triggered)
+    - Final test-set evaluation/prediction saving step
+    - Model prediction export (exp01_cxr_preds.csv)
+
+  CHECKPOINT EXISTS:
+    backend/models/checkpoints/exp01_resnet18_best.pt (42.72 MB)
+    Best Val AUC recorded: 0.7669 at Epoch 13
+
+  CRITICAL: exp01_cxr_preds.csv was NOT generated.
+  EXP-03A and EXP-03B could NOT run (depend on this file).
+
+  Train samples: 1,598  | Validation: 229 | Test: 457 (never evaluated)
+  Device: CPU (no CUDA detected)
+
+  EPOCH LOG SUMMARY:
+    Epoch 01: TrainLoss=0.6605 | ValLoss=0.6377 | ValAUC=0.7167 [Saved]
+    Epoch 02: TrainLoss=0.5961 | ValLoss=0.6305 | ValAUC=0.7273 [Saved]
+    Epoch 03: TrainLoss=0.5689 | ValLoss=0.6295 | ValAUC=0.7238
+    Epoch 04: TrainLoss=0.5177 | ValLoss=0.6226 | ValAUC=0.7547 [Saved]
+    Epoch 05: TrainLoss=0.5066 | ValLoss=0.6031 | ValAUC=0.7584 [Saved]
+    Epoch 06: TrainLoss=0.4662 | ValLoss=0.6965 | ValAUC=0.7521
+    Epoch 07: TrainLoss=0.3952 | ValLoss=0.7247 | ValAUC=0.7197
+    Epoch 08: TrainLoss=0.3643 | ValLoss=0.7214 | ValAUC=0.7228
+    Epoch 09: TrainLoss=0.3179 | ValLoss=0.6997 | ValAUC=0.7646 [Saved]
+    Epoch 10: TrainLoss=0.2924 | ValLoss=0.8326 | ValAUC=0.7125
+    Epoch 11: TrainLoss=0.2964 | ValLoss=0.7690 | ValAUC=0.7571
+    Epoch 12: TrainLoss=0.2294 | ValLoss=0.8136 | ValAUC=0.7197
+    Epoch 13: TrainLoss=0.2354 | ValLoss=0.8610 | ValAUC=0.7669 [Saved-BEST]
+    Epoch 14: TrainLoss=0.2013 | ValLoss=0.9484 | ValAUC=0.7471
+    Epoch 15: TrainLoss=0.1978 | ValLoss=1.0256 | ValAUC=0.7452
+    Epoch 16: TrainLoss=0.2042 | ValLoss=1.0843 | ValAUC=0.7483
+    [INTERRUPTED - no further epochs logged]
+
+  BEST CHECKPOINT VAL AUC: 0.7669 (Epoch 13)
+  Overfitting pattern visible: ValLoss rising from Epoch 6,
+  TrainLoss still dropping.
+
+---------------------------------------------------------------------
+EXP-02A: Raw Genomics -> Rifampicin DST
+  Status: DID NOT RUN
+  Log backend/logs/exp02_genomics_training.log: DOES NOT EXIST
+  Checkpoint exp02a_xgboost_best.json: DOES NOT EXIST
+  Predictions exp02a_genomics_preds.csv: DOES NOT EXIST
+  REASON: train_exp02_genomics.py was never executed.
+
+---------------------------------------------------------------------
+EXP-02B: WGS Rifampicin Benchmark -> Rifampicin DST
+  Status: DID NOT RUN
+  Checkpoint exp02b_xgboost_benchmark.json: DOES NOT EXIST
+  Predictions exp02b_benchmark_preds.csv: DOES NOT EXIST
+  REASON: train_exp02_genomics.py was never executed.
+
+---------------------------------------------------------------------
+EXP-03A (PRIMARY): CXR + Raw Genomics -> Late Fusion
+  Status: DID NOT RUN
+  Checkpoint exp03a_late_fusion_meta.joblib: DOES NOT EXIST
+  Predictions exp03a_late_fusion_preds.csv: DOES NOT EXIST
+  REASON: Depends on exp01_cxr_preds.csv + exp02a_genomics_preds.csv,
+          neither generated.
+
+EXP-03B (Optional Early Fusion):
+  Status: DID NOT RUN
+  Checkpoint exp03b_early_fusion_best.pt: DOES NOT EXIST
+  NOTE: EarlyFusionModel IS fully implemented in code
+        (train_exp03_multimodal.py) but was never executed.
+
+==================================================
+SECTION 2: FINAL TEST-SET RESULTS
+==================================================
+
+NO EXPERIMENT REACHED TEST-SET EVALUATION.
+
+EXP-01: Training interrupted at Epoch 16/35. Test evaluation block
+        never reached. No test predictions saved.
+EXP-02A, EXP-02B, EXP-03A, EXP-03B: Not executed.
+
+AVAILABLE VALIDATION METRIC (EXP-01 ONLY - NOT FINAL TEST):
+  Split      : VALIDATION (N=229)
+  Epoch      : 13 (Best Checkpoint)
+  Val AUC    : 0.7669
+  Val Acc    : 0.7162
+  THESE ARE VALIDATION METRICS ONLY. NOT FINAL TEST RESULTS.
+
+--- PRE-EXISTING MODEL (IRRELEVANT TO THESE EXPERIMENTS) ---
+backend/models/evaluation_report.json and evaluation_summary.md
+correspond to an EARLIER microscopy smear detection pipeline (N=1000,
+July 2026). DO NOT conflate with DST experiments:
+  Accuracy: 97.50% | ROC-AUC: 0.9706 | F1: 0.8663 (MICROSCOPY MODEL)
+
+==================================================
+SECTION 3: MODEL DETAILS
+==================================================
+
+--- EXP-01 (CXR) ---
+Architecture      : ResNet-18 (torchvision.models.resnet18)
+Pretrained        : YES - ImageNet IMAGENET1K_V1 weights
+Input size        : 224x224 RGB PNG (no Resize transform; PNGs pre-sized)
+Optimizer         : AdamW (lr=1e-4, weight_decay=1e-4)
+LR Scheduler      : ReduceLROnPlateau(factor=0.5, patience=3, mode=max)
+Loss Function     : BCEWithLogitsLoss (no pos_weight)
+Batch Size        : 32
+Max Epochs        : 35 (completed: 16, INTERRUPTED)
+Augmentation      :
+  - RandomHorizontalFlip(p=0.5)
+  - RandomRotation(degrees=10)
+  - ColorJitter(brightness=0.1, contrast=0.1)
+  - ImageNet Normalize (mean=[0.485,0.456,0.406])
+Best Checkpoint   : Val ROC-AUC maximization; saved Epoch 13 (0.7669)
+Early Stopping    : patience=10 (not triggered)
+Output Head       : Dropout(0.3) -> Linear(512->1)
+Class Imbalance   : NOT addressed (no pos_weight)
+Device            : CPU
+
+--- EXP-02A (Raw Genomics) - CODE REVIEWED, NOT EXECUTED ---
+Model Type        : XGBoost Classifier (xgb.XGBClassifier)
+Feature Count     : 36 (lineage x7, specimen/seq x2, demographics x3,
+                    SNP mutation genes x24)
+WGS rif excluded  : YES (assert statement in code confirms)
+Hyperparameter grid: 5 configs (max_depth 3-5, lr 0.03-0.05,
+                    n_estimators 150-200), selected by Val AUC
+Preprocessing     : StandardScaler on continuous cols, fit train only
+Imbalance handling: Not explicitly addressed
+
+--- EXP-02B (Benchmark) - CODE REVIEWED, NOT EXECUTED ---
+Features          : Same as EXP-02A + wgs_rif_call_- + wgs_rif_call_unknown
+                    (38 total; one-hot encoded bioinformatic RIF call)
+Model             : Same XGBoost grid as EXP-02A
+Scaler            : Reuses EXP-02A fitted scaler (same numeric cols)
+
+--- EXP-03A (Late Fusion) - CODE REVIEWED, NOT EXECUTED ---
+Fusion method     : Logistic Regression meta-learner
+Inputs            : logit(cxr_prob) + logit(genomics_prob) from val set
+C param           : Grid {0.01, 0.1, 0.5, 1.0, 5.0, 10.0}, by Val AUC
+Test set usage    : NOT used for meta-learner selection (val only)
+
+--- EXP-03B (Early Fusion) - CODE REVIEWED, NOT EXECUTED ---
+Architecture      : ResNet-18 backbone (512-dim) + Genomic MLP (64-dim)
+                    -> concat(576) -> Dropout(0.4) -> Linear(64) -> Linear(1)
+Genomic MLP       : Linear(36->128)->BN->ReLU->Linear(128->64)->BN->ReLU
+Differential LR   : Backbone=1e-5, Genomic+Head=1e-3
+Max Epochs        : 30, patience=8
+
+==================================================
+SECTION 4: DATA LEAKAGE VERIFICATION
+==================================================
+
+[VERIFIED] Patient-level split preserved:
+  Train/Val: 0 overlapping patients
+  Train/Test: 0 overlapping patients
+  Val/Test: 0 overlapping patients (confirmed via splits.csv analysis)
+
+[VERIFIED] dst_pheno_rifampicin excluded from features:
+  In drop_cols list in all training scripts, used only as label.
+
+[VERIFIED] type_of_resistance EXCLUDED:
+  LEAKAGE_EXCLUDED in feature_leakage_audit.csv; absent from feature CSVs.
+
+[VERIFIED] genomic_drug_resistance_type EXCLUDED:
+  LEAKAGE_EXCLUDED in feature_leakage_audit.csv.
+
+[VERIFIED] outcome/treatment_outcome EXCLUDED:
+  LEAKAGE_EXCLUDED in feature_leakage_audit.csv.
+
+[VERIFIED] wgs_rifampicin NOT in EXP-02A or EXP-03:
+  genomic_features.csv contains zero wgs_rif columns (confirmed).
+  Assertion in train_exp02_genomics.py enforces this.
+  EXP-02B benchmark file contains wgs_rif_call (bioinformatic call, not
+  phenotypic label) - intentional and correctly scoped to EXP-02B only.
+
+[VERIFIED] patient_id and condition_id not used as features:
+  Explicitly in drop_cols in all training scripts.
+
+[VERIFIED] Scaler fitted only on training data:
+  fit_transform on X_train, .transform on val/test in all scripts.
+
+[VERIFIED] Test data not used for model/hyperparameter selection:
+  EXP-01: checkpoint by Val AUC; EXP-02: best params by Val AUC;
+  EXP-03A: C param by Val AUC; no test data in any selection path.
+
+NO LEAKAGE VIOLATIONS DETECTED.
+
+==================================================
+SECTION 5: MODEL ARTIFACTS
+==================================================
+
+CREATED DURING THIS TRAINING EXECUTION:
+  backend/models/checkpoints/exp01_resnet18_best.pt   42.72 MB  2026-09-10 19:34:53
+  backend/logs/exp01_cxr_training.log                  2.64 KB  2026-09-10 19:42:51
+
+MISSING (experiments did not run or complete):
+  backend/models/checkpoints/exp02a_xgboost_best.json    MISSING
+  backend/models/checkpoints/exp02a_scaler.joblib        MISSING
+  backend/models/checkpoints/exp02b_xgboost_benchmark.json MISSING
+  backend/models/checkpoints/exp03a_late_fusion_meta.joblib MISSING
+  backend/models/checkpoints/exp03b_early_fusion_best.pt   MISSING
+  datasets/processed/model_predictions/exp01_cxr_preds.csv MISSING
+  datasets/processed/model_predictions/exp02a_genomics_preds.csv MISSING
+  datasets/processed/model_predictions/exp02b_benchmark_preds.csv MISSING
+  datasets/processed/model_predictions/exp03a_late_fusion_preds.csv MISSING
+  datasets/processed/model_predictions/exp03b_early_fusion_preds.csv MISSING
+  backend/results/ (entire directory and contents)           MISSING
+  backend/logs/exp02_genomics_training.log                  MISSING
+  backend/logs/exp03_multimodal_training.log                MISSING
+  backend/logs/evaluation.log                               MISSING
+
+PRE-EXISTING (different prior task - microscopy smear detection):
+  backend/models/image_model.pkl           5.25 MB  2026-07-27
+  backend/models/tb_clean_model.pkl        5.25 MB  2026-07-27
+  backend/models/vit_image_model.pkl       5.25 MB  2026-07-27
+  backend/models/metabolomics_model.pkl     469 KB  2026-07-27
+  backend/models/evaluation_report.json    4.98 KB  2026-07-27
+  backend/models/evaluation_summary.md     1.26 KB  2026-08-16
+
+DATA PREPARATION (correct, prepared for this session):
+  datasets/processed/splits.csv           185.85 KB  2,284 rows
+  datasets/processed/genomic_features.csv 353.62 KB  36 features
+  datasets/processed/genomic_features_benchmark.csv 362.57 KB  38 features
+  datasets/processed/cxr/                2,284 PNG files ~40KB each
+  datasets/processed/feature_leakage_audit.csv  11.94 KB
+  datasets/processed/training_experiment_matrix.csv  1.35 KB
+
+==================================================
+SECTION 6: COMPARISON TABLE
+==================================================
+
+No experiments reached test-set evaluation. Table cannot be populated.
+
+  Experiment | Modality             | Test ROC-AUC | Test PR-AUC | Sens | Spec | F1 | BalAcc | Acc
+  -----------|----------------------|--------------|-------------|------|------|----|--------|------
+  EXP-01     | CXR (ResNet-18)      | NOT AVAIL (interrupted, test never run)
+  EXP-02A    | Raw Genomics (XGB)   | NOT RUN
+  EXP-02B    | WGS Benchmark (XGB)  | NOT RUN
+  EXP-03A    | Late Fusion          | NOT RUN
+  EXP-03B    | Early Fusion         | NOT RUN
+
+PARTIAL METRIC ONLY (VALIDATION, NOT FINAL):
+  EXP-01: Best Validation ROC-AUC = 0.7669 (Epoch 13 of 16 completed)
+
+==================================================
+SECTION 7: WARNINGS / FAILURES / ANOMALIES
+==================================================
+
+[CRITICAL] EXP-01 training interrupted mid-run
+  Ran 2026-09-09 22:05 through 2026-09-10 19:42. Large time gaps
+  (~21hr) between Epochs 10-11 and 11-12 indicate machine sleep.
+  Stopped at Epoch 16 without completing training or test evaluation.
+
+[CRITICAL] No test predictions produced
+  Test evaluation block in train_exp01_cxr.py not reached.
+  No predictions saved. No test metrics calculated.
+
+[CRITICAL] EXP-02A, EXP-02B, EXP-03A, EXP-03B never executed
+  No logs, checkpoints, or prediction CSVs for these experiments.
+  model_predictions/ directory is empty.
+
+[WARNING] CPU-only training - extremely slow
+  No CUDA. Each epoch ~1.5-7 minutes (+ machine sleep intervals).
+
+[WARNING] No class-imbalance handling in EXP-01
+  BCEWithLogitsLoss without pos_weight. Near-balanced (53%/47%).
+
+[WARNING] No Resize transform in EXP-01
+  transforms.Resize() absent. PNGs must already be 224x224 (no
+  error logged, so images likely pre-processed correctly).
+
+[WARNING] Overfitting trend in EXP-01
+  ValLoss: 0.6031 (Epoch 5) to 1.0843 (Epoch 16).
+  TrainLoss: 0.5066 (Epoch 5) to 0.2042 (Epoch 16).
+
+[WARNING] EXP-02B scaler reuse
+  EXP-02B uses EXP-02A's fitted scaler. Technically correct since
+  same numeric columns, but worth noting.
+
+[INFO] evaluation_report.json is NOT for DST experiments
+  Belongs to prior microscopy pipeline (N=1000). Irrelevant here.
+
+[INFO] EXP-03B early fusion IS implemented in code
+  Fully coded in train_exp03_multimodal.py. Never executed.
+
+==================================================
+SECTION 8: CALIBRATION
+==================================================
+
+CALIBRATION STATUS: NOT IMPLEMENTED
+
+No calibration (Platt Scaling, Isotonic Regression, Temperature
+Scaling) in any training or evaluation script. Calibration for
+the DST Rifampicin experiments REMAINS PENDING.
+
+[Note] evaluation_summary.md (microscopy model only) shows:
+  ECE=0.0237, Status: "Requires Calibration Adjustment" - unrelated.
+
+==================================================
+SECTION 9: XAI (EXPLAINABILITY)
+==================================================
+
+XAI NOT YET IMPLEMENTED
+
+explainability_analysis.py exists but was not executed.
+No SHAP values, Grad-CAM maps, or feature importance plots generated.
+
+Planned but not executed:
+  EXP-01  : Grad-CAM (layer4)
+  EXP-02A : TreeSHAP
+  EXP-02B : SHAP Values
+  EXP-03A : Modality Weighting + Dual Grad-CAM + SHAP
+  EXP-03B : Integrated Gradients
+
+==================================================
+SECTION 10: EXECUTION SUMMARY
+==================================================
+
+  EXP-01 CXR Training    : STARTED - INCOMPLETE (Epoch 16 of 35)
+  EXP-01 Test Eval       : NOT REACHED
+  EXP-02A Training       : NOT STARTED
+  EXP-02A Test Eval      : NOT REACHED
+  EXP-02B Training       : NOT STARTED
+  EXP-02B Test Eval      : NOT REACHED
+  EXP-03A Late Fusion    : NOT STARTED
+  EXP-03A Test Eval      : NOT REACHED
+  EXP-03B Early Fusion   : NOT STARTED
+  EXP-03B Test Eval      : NOT REACHED
+  Unified Evaluation     : NOT RUN
+  Calibration            : NOT IMPLEMENTED
+  XAI                    : NOT IMPLEMENTED
+
+SOLE USABLE ARTIFACT FROM THIS EXECUTION:
+  exp01_resnet18_best.pt (42.72 MB) - Best checkpoint Val AUC=0.7669
+  Can be resumed by loading this checkpoint and continuing from Epoch 17,
+  or immediately evaluated on the test set if the checkpoint is sufficient.
+
+======================================================================
+END OF REPORT
+File: datasets/processed/final_training_results_report.txt
+======================================================================

@@ -1,0 +1,389 @@
+MULTI-ANTIBIOTIC PRE-TRAINING DATASET INTEGRITY AUDIT
+======================================================================
+Date: 2026-09-16
+Mode: READ-ONLY — no data was modified during this audit
+Auditing: INH, EMB, STR, PZA datasets and split files
+======================================================================
+
+======================================================================
+AUDIT 12 -- FROZEN RIF ARTIFACT INTEGRITY
+======================================================================
+  UNCHANGED : genomic_features.csv  (fefcdb912a9617...)
+  UNCHANGED : splits.csv  (30f1b3ead376b5...)
+  UNCHANGED : exp01_resnet18_best.pt  (4ac9004dbf24da...)
+  UNCHANGED : exp02a_xgboost_best.json  (9028d8ef858e01...)
+  UNCHANGED : exp02a_scaler.joblib  (97f4fc0970ba06...)
+  UNCHANGED : exp03a_late_fusion_meta.joblib  (2440ec8eeb79b3...)
+
+  Frozen artifact status: ALL UNCHANGED
+
+
+======================================================================
+AUDIT 1 -- DATASET SHAPES
+======================================================================
+
+  Isoniazid (INH)
+    Rows:              2251  (expected 2251)  OK
+    Columns:           40
+    Unique condition_id: 2251  duplicates: 0  OK
+    Unique patient_id:   2250  duplicates: 1  (expected - multi-cond patients are allowed)
+
+  Ethambutol (EMB)
+    Rows:              2172  (expected 2172)  OK
+    Columns:           40
+    Unique condition_id: 2172  duplicates: 0  OK
+    Unique patient_id:   2171  duplicates: 1  (expected - multi-cond patients are allowed)
+
+  Streptomycin (STR)
+    Rows:              970  (expected 970)  OK
+    Columns:           40
+    Unique condition_id: 970  duplicates: 0  OK
+    Unique patient_id:   969  duplicates: 1  (expected - multi-cond patients are allowed)
+
+  Pyrazinamide (PZA)
+    Rows:              906  (expected 906)  OK
+    Columns:           40
+    Unique condition_id: 906  duplicates: 0  OK
+    Unique patient_id:   906  duplicates: 0  OK
+
+======================================================================
+AUDIT 2 -- IDENTIFIER INTEGRITY
+======================================================================
+
+  Isoniazid (INH)
+    condition_id present: YES  null=0  dup=0  in_predictors=False
+    patient_id present:   YES  null=0  in_predictors=False
+    Status: PASS
+
+  Ethambutol (EMB)
+    condition_id present: YES  null=0  dup=0  in_predictors=False
+    patient_id present:   YES  null=0  in_predictors=False
+    Status: PASS
+
+  Streptomycin (STR)
+    condition_id present: YES  null=0  dup=0  in_predictors=False
+    patient_id present:   YES  null=0  in_predictors=False
+    Status: PASS
+
+  Pyrazinamide (PZA)
+    condition_id present: YES  null=0  dup=0  in_predictors=False
+    patient_id present:   YES  null=0  in_predictors=False
+    Status: PASS
+
+======================================================================
+AUDIT 3 -- EXACT 36 GENOMIC FEATURES
+======================================================================
+
+  Feature                               INH   EMB   STR   PZA
+  -------------------------------------------------------
+  age_of_onset                          YES   YES   YES   YES
+  lin_Conflicting                       YES   YES   YES   YES
+  lin_La1                               YES   YES   YES   YES
+  lin_La2                               YES   YES   YES   YES
+  lin_lineage2                          YES   YES   YES   YES
+  lin_lineage2;lineage4                 YES   YES   YES   YES
+  lin_lineage3                          YES   YES   YES   YES
+  lin_lineage4                          YES   YES   YES   YES
+  mut_gene_ahpc                         YES   YES   YES   YES
+  mut_gene_ald                          YES   YES   YES   YES
+  mut_gene_alr                          YES   YES   YES   YES
+  mut_gene_ddn                          YES   YES   YES   YES
+  mut_gene_eis                          YES   YES   YES   YES
+  mut_gene_emba                         YES   YES   YES   YES
+  mut_gene_embb                         YES   YES   YES   YES
+  mut_gene_etha                         YES   YES   YES   YES
+  mut_gene_fabg1                        YES   YES   YES   YES
+  mut_gene_folc                         YES   YES   YES   YES
+  mut_gene_gid                          YES   YES   YES   YES
+  mut_gene_gyra                         YES   YES   YES   YES
+  mut_gene_gyrb                         YES   YES   YES   YES
+  mut_gene_inha                         YES   YES   YES   YES
+  mut_gene_katg                         YES   YES   YES   YES
+  mut_gene_pnca                         YES   YES   YES   YES
+  mut_gene_rplc                         YES   YES   YES   YES
+  mut_gene_rpob                         YES   YES   YES   YES
+  mut_gene_rpoc                         YES   YES   YES   YES
+  mut_gene_rpsl                         YES   YES   YES   YES
+  mut_gene_rrs                          YES   YES   YES   YES
+  mut_gene_thya                         YES   YES   YES   YES
+  mut_gene_thyx                         YES   YES   YES   YES
+  mut_gene_tlya                         YES   YES   YES   YES
+  n_genomic_specimens                   YES   YES   YES   YES
+  n_sequencing_runs                     YES   YES   YES   YES
+  sex_Female                            YES   YES   YES   YES
+  sex_Male                              YES   YES   YES   YES
+
+  INH: 36 predictor columns  missing_from_36=NONE  unexpected=NONE  PASS
+  EMB: 36 predictor columns  missing_from_36=NONE  unexpected=NONE  PASS
+  STR: 36 predictor columns  missing_from_36=NONE  unexpected=NONE  PASS
+  PZA: 36 predictor columns  missing_from_36=NONE  unexpected=NONE  PASS
+
+  Feature intersection (all 4): 36 features
+  INH-only features: NONE
+  All 4 share identical features: YES
+
+======================================================================
+AUDIT 4 -- TARGET LEAKAGE AUDIT
+======================================================================
+
+  Isoniazid (INH)
+    DST cols in predictors:   NONE
+    WGS cols in predictors:   NONE
+    Own DST target in pred:   False
+    ID columns in predictors: NONE
+    Leakage status: CLEAN
+
+  Ethambutol (EMB)
+    DST cols in predictors:   NONE
+    WGS cols in predictors:   NONE
+    Own DST target in pred:   False
+    ID columns in predictors: NONE
+    Leakage status: CLEAN
+
+  Streptomycin (STR)
+    DST cols in predictors:   NONE
+    WGS cols in predictors:   NONE
+    Own DST target in pred:   False
+    ID columns in predictors: NONE
+    Leakage status: CLEAN
+
+  Pyrazinamide (PZA)
+    DST cols in predictors:   NONE
+    WGS cols in predictors:   NONE
+    Own DST target in pred:   False
+    ID columns in predictors: NONE
+    Leakage status: CLEAN
+
+======================================================================
+AUDIT 5 -- TARGET VALIDITY
+======================================================================
+
+  Isoniazid (INH)
+    Resistant (y=1): 1256  (55.8%)
+    Sensitive (y=0): 995  (44.2%)
+    Missing target:  0
+    Unexpected values: NONE
+    Target-DST consistency mismatches: 0  OK
+    Target validity: PASS
+
+  Ethambutol (EMB)
+    Resistant (y=1): 769  (35.4%)
+    Sensitive (y=0): 1403  (64.6%)
+    Missing target:  0
+    Unexpected values: NONE
+    Target-DST consistency mismatches: 0  OK
+    Target validity: PASS
+
+  Streptomycin (STR)
+    Resistant (y=1): 604  (62.3%)
+    Sensitive (y=0): 366  (37.7%)
+    Missing target:  0
+    Unexpected values: NONE
+    Target-DST consistency mismatches: 0  OK
+    Target validity: PASS
+
+  Pyrazinamide (PZA)
+    Resistant (y=1): 409  (45.1%)
+    Sensitive (y=0): 497  (54.9%)
+    Missing target:  0
+    Unexpected values: NONE
+    Target-DST consistency mismatches: 0  OK
+    Target validity: PASS
+
+======================================================================
+AUDIT 6 -- MISSING & INVALID FEATURE VALUES
+======================================================================
+
+  Isoniazid (INH)
+    Total missing values across 36 features: 0
+    Total infinite values:                   0
+    No missing values in any predictor feature. CLEAN
+    Missing values status: CLEAN
+
+  Ethambutol (EMB)
+    Total missing values across 36 features: 0
+    Total infinite values:                   0
+    No missing values in any predictor feature. CLEAN
+    Missing values status: CLEAN
+
+  Streptomycin (STR)
+    Total missing values across 36 features: 0
+    Total infinite values:                   0
+    No missing values in any predictor feature. CLEAN
+    Missing values status: CLEAN
+
+  Pyrazinamide (PZA)
+    Total missing values across 36 features: 0
+    Total infinite values:                   0
+    No missing values in any predictor feature. CLEAN
+    Missing values status: CLEAN
+
+======================================================================
+AUDIT 7 -- SPLIT FILE CONSISTENCY (genomic_features vs splits)
+======================================================================
+
+  Isoniazid (INH)
+    Conditions in genomic_features not in splits: 0  OK
+    Conditions in splits not in genomic_features: 0  OK
+    Target value mismatches:                      0  OK
+    Patient ID mismatches:                        0  OK
+    Split consistency: PASS
+
+  Ethambutol (EMB)
+    Conditions in genomic_features not in splits: 0  OK
+    Conditions in splits not in genomic_features: 0  OK
+    Target value mismatches:                      0  OK
+    Patient ID mismatches:                        0  OK
+    Split consistency: PASS
+
+  Streptomycin (STR)
+    Conditions in genomic_features not in splits: 0  OK
+    Conditions in splits not in genomic_features: 0  OK
+    Target value mismatches:                      0  OK
+    Patient ID mismatches:                        0  OK
+    Split consistency: PASS
+
+  Pyrazinamide (PZA)
+    Conditions in genomic_features not in splits: 0  OK
+    Conditions in splits not in genomic_features: 0  OK
+    Target value mismatches:                      0  OK
+    Patient ID mismatches:                        0  OK
+    Split consistency: PASS
+
+======================================================================
+AUDIT 8 -- PATIENT-LEVEL SPLIT INTEGRITY
+======================================================================
+
+  Isoniazid (INH)
+    Train patients:      1571
+    Validation patients: 227
+    Test patients:       452
+    Train + Val overlap:  0  OK
+    Train + Test overlap: 0  OK
+    Val + Test overlap:   0  OK
+    Patients spanning multiple splits: 0  OK
+    Split integrity: PASS
+
+  Ethambutol (EMB)
+    Train patients:      1504
+    Validation patients: 224
+    Test patients:       443
+    Train + Val overlap:  0  OK
+    Train + Test overlap: 0  OK
+    Val + Test overlap:   0  OK
+    Patients spanning multiple splits: 0  OK
+    Split integrity: PASS
+
+  Streptomycin (STR)
+    Train patients:      679
+    Validation patients: 110
+    Test patients:       180
+    Train + Val overlap:  0  OK
+    Train + Test overlap: 0  OK
+    Val + Test overlap:   0  OK
+    Patients spanning multiple splits: 0  OK
+    Split integrity: PASS
+
+  Pyrazinamide (PZA)
+    Train patients:      644
+    Validation patients: 94
+    Test patients:       168
+    Train + Val overlap:  0  OK
+    Train + Test overlap: 0  OK
+    Val + Test overlap:   0  OK
+    Patients spanning multiple splits: 0  OK
+    Split integrity: PASS
+
+======================================================================
+AUDIT 9 -- SPLIT CLASS DISTRIBUTION
+======================================================================
+
+  Isoniazid (INH)
+    Split         Conds  Patients      R      S     R%     S%
+    ----------------------------------------------------
+    train          1572      1571    901    671  57.3%  42.7%
+    validation      227       227    118    109  52.0%  48.0%
+    test            452       452    237    215  52.4%  47.6%
+
+  Ethambutol (EMB)
+    Split         Conds  Patients      R      S     R%     S%
+    ----------------------------------------------------
+    train          1505      1504    556    949  36.9%  63.1%
+    validation      224       224     74    150  33.0%  67.0%
+    test            443       443    139    304  31.4%  68.6%
+
+  Streptomycin (STR)
+    Split         Conds  Patients      R      S     R%     S%
+    ----------------------------------------------------
+    train           680       679    430    250  63.2%  36.8%
+    validation      110       110     68     42  61.8%  38.2%
+    test            180       180    106     74  58.9%  41.1%
+
+  Pyrazinamide (PZA)
+    Split         Conds  Patients      R      S     R%     S%
+    ----------------------------------------------------
+    train           644       644    287    357  44.6%  55.4%
+    validation       94        94     44     50  46.8%  53.2%
+    test            168       168     78     90  46.4%  53.6%
+
+======================================================================
+AUDIT 10 -- CXR PNG COVERAGE
+======================================================================
+
+  Isoniazid (INH)
+    Total conditions:  2251
+    CXR PNG found:     2251
+    CXR PNG missing:   0
+    Possibly unreadable (size < 100B): 0
+    CXR coverage: PASS
+
+  Ethambutol (EMB)
+    Total conditions:  2172
+    CXR PNG found:     2172
+    CXR PNG missing:   0
+    Possibly unreadable (size < 100B): 0
+    CXR coverage: PASS
+
+  Streptomycin (STR)
+    Total conditions:  970
+    CXR PNG found:     970
+    CXR PNG missing:   0
+    Possibly unreadable (size < 100B): 0
+    CXR coverage: PASS
+
+  Pyrazinamide (PZA)
+    Total conditions:  906
+    CXR PNG found:     906
+    CXR PNG missing:   0
+    Possibly unreadable (size < 100B): 0
+    CXR coverage: PASS
+
+======================================================================
+AUDIT 11 -- CROSS-ANTIBIOTIC FEATURE CONSISTENCY
+======================================================================
+
+  Feature intersection (all 4 antibiotics): 36 features
+  Feature union (all 4 antibiotics):        36 features
+  INH-only features: NONE
+  EMB-only features: NONE
+  STR-only features: NONE
+  PZA-only features: NONE
+  Features in expected 36 but NOT in any dataset: NONE
+  Features in datasets NOT in expected 36:        NONE
+
+  Cross-antibiotic consistency: PASS -- all 4 share identical 36 features
+
+======================================================================
+OVERALL AUDIT RESULT
+======================================================================
+
+  STATUS: PASS
+
+  All 12 audit checks completed successfully.
+  The multi-antibiotic datasets are ready for model training.
+  No data integrity issues were detected.
+
+  DO NOT TRAIN ANY MODEL.
+  This was a READ-ONLY audit.
+  NO files were modified during this audit.
+======================================================================

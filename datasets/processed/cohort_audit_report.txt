@@ -1,0 +1,328 @@
+======================================================================
+TB PORTALS MARCH 2025 -- MASTER COHORT DETAILED AUDIT REPORT
+Generated : 2026-09-09T20:20:07
+Input     : C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\master_cohort.csv
+======================================================================
+
+== SECTION 1: CXR / IMAGING AUDIT ====================================
+
+  Total linked conditions (CXR+Genomics+DST)     : 3,079
+  Imaging raw rows for these conditions           : 3,857
+  Conditions with >=1 non-outlier CXR series      : 2,423  (78.7%)
+  Conditions where ALL series are outliers        : 656  (21.3%)
+
+-- Imaging Studies per Condition (3,079 linked) ----------------------
+  Mean=1.25  Median=1.0  Min=1  Max=12  Std=0.79
+
+-- DICOM Series per Condition (3,079 linked) -------------------------
+  Mean=1.25  Median=1.0  Min=1  Max=12  Std=0.79
+
+-- Imaging Modalities (raw series rows) ------------------------------
+  XC        : 2,269
+  CR        : 1,536
+  XA        : 32
+  RG        : 16
+  DX        : 4
+
+-- type_of_resistance (per condition, from imaging metadata) ---------
+  MDR non XDR                        : 1,229  (39.9%)
+  Sensitive                          : 1,091  (35.4%)
+  XDR                                : 416  (13.5%)
+  Mono DR                            : 210  (6.8%)
+  Poly DR                            : 114  (3.7%)
+  Pre-XDR                            : 19  (0.6%)
+
+-- outcome (per condition, from imaging metadata) --------------------
+  Cured                              : 1,902  (61.8%)
+  Completed                          : 381  (12.4%)
+  Lost to follow up                  : 270  (8.8%)
+  Failure                            : 236  (7.7%)
+  Died                               : 217  (7.0%)
+  Unknown                            : 36  (1.2%)
+  Palliative Care                    : 19  (0.6%)
+  Still on treatment                 : 18  (0.6%)
+
+-- cxr_outlier (raw series rows, linked 3,079) -----------------------
+  normal              : 2,913  (75.5%)
+  outlier             : 932  (24.2%)
+  error               : 12  (0.3%)
+
+-- Missing Values in Imaging Rows (linked 3,079) ---------------------
+  comorbidity                             : 1,992  (51.6%)
+  number_of_children                      : 1,705  (44.2%)
+  number_of_daily_contacts                : 1,157  (30.0%)
+  bmi                                     : 1,061  (27.5%)
+
+-- CXR Modeling Usability --------------------------------------------
+  DICOM file paths are available via series_instance_content_url in
+  the imaging CSV, with paths relative to the zip archives (format:
+  patient_id/StudyUID/SeriesUID/SOPUID.dcm). Only cxr_outlier='normal'
+  series should be used. Best binary label: type_of_resistance
+  (Sensitive vs MDR/XDR, derived from clinical records). Best multi-
+  class label: type_of_resistance (6 classes, check balance above).
+  Outcome can be used as auxiliary label.
+
+
+== SECTION 2: GENOMICS AUDIT =========================================
+
+  Genomics raw rows for linked 3,079              : 3,267
+  Conditions with >=1 SRA ID                      : 3,079  (100.0%)
+  Genomics rows with gene_snp_mutations data       : 2,143  (65.6% of genomics rows)
+  Usable genomics conditions (valid lineage+SRA)  : 3,065  (99.5%)
+  Conflicting main lineage                         : 14
+  Unknown main lineage                             : 0
+  Specimens per condition: Mean=1.06  Max=7
+
+-- Main Lineage Distribution -----------------------------------------
+  lineage4                           : 1,518  (49.3%)
+  lineage2                           : 1,498  (48.7%)
+  lineage2;lineage4                  : 42  (1.4%)
+  Conflicting                        : 14  (0.5%)
+  lineage3                           : 2  (0.1%)
+  La1                                : 2  (0.1%)
+  lineage1                           : 1  (0.0%)
+  La2                                : 1  (0.0%)
+  lineage3;lineage4                  : 1  (0.0%)
+
+-- Genomic Drug Resistance Type (most severe per condition) ----------
+  Sensitive                          : 1,082  (35.1%)
+  MDR-TB                             : 893  (29.0%)
+  Pre-XDR-TB                         : 688  (22.3%)
+  Other                              : 180  (5.8%)
+  HR-TB                              : 171  (5.6%)
+  RR-TB                              : 50  (1.6%)
+  XDR-TB                             : 15  (0.5%)
+
+-- WGS Per-Drug Resistance Calls (linked 3,079 conditions) -----------
+  Drug                                    R     S     -   unk   NaN  RS_tot
+  -----------------------------------------------------------------
+  ethambutol                              0     0  1590  1489     0       0
+  isoniazid                               0     0  1313  1766     0       0
+  rifampicin                              0     0  1432  1647     0       0
+  streptomycin                            0     0  1337  1742     0       0
+  pyrazinamide                            0     0  1962  1117     0       0
+  amikacin                                0     0  2656   423     0       0
+  capreomycin                             0     0  2694   385     0       0
+  cycloserine                             0     0  2968   111     0       0
+  fluoroquinolones                        0     0  2363   716     0       0
+  kanamycin                               0     0  2229   850     0       0
+  bedaquiline                             0     0  3066    13     0       0
+  clofazimine                             0     0  3066    13     0       0
+  delamanid                               0     0  3056    23     0       0
+  ethionamide                             0     0  2013  1066     0       0
+  levofloxacin                            0     0  2363   716     0       0
+  linezolid                               0     0  3059    20     0       0
+  moxifloxacin                            0     0  2363   716     0       0
+  ofloxacin                               0     0  2363   716     0       0
+  para_aminosalicylic_acid                0     0  2942   137     0       0
+  aminoglycosides                         0     0  2742   337     0       0
+
+-- Feature Suitability and Leakage Notes -----------------------------
+  VALID INPUT FEATURES: main_lineage, sub_lineage,
+  n_genomic_specimens, n_sequencing_runs, and all wgs_* columns (20
+  per-drug WGS resistance calls -- genome-sequence derived,
+  independent from culture-based DST).
+
+  LEAKAGE WARNING: Do NOT use genomic_drug_resistance_type as a raw
+  input feature alongside wgs_* columns when predicting dst_pheno_* --
+  it is a summary of the same WGS pipeline. gene_snp_mutations is a
+  free-text concatenated mutation list requiring structured parsing
+  before any ML use (e.g., one-hot encoding per named mutation).
+
+
+== SECTION 3: SEQUENCED DST AUDIT ====================================
+
+  DST raw rows for linked 3,079                   : 15,093
+  Conditions with >=1 phenotypic R or S call      : 2,996  (97.3%)
+  DST observations: Mean=4.90  Median=5.0  Max=16
+
+-- DST Test Methods Distribution (top combinations) ------------------
+  bactec|hain|genexpert                             : 490
+  le                                                : 318
+  bactec|genexpert                                  : 291
+  le|hain|genexpert                                 : 291
+  bactec|hain                                       : 189
+  le|hain                                           : 173
+  bactec|lpaother|genexpert                         : 173
+  bactec                                            : 167
+  bactec|lpaother|hain|genexpert                    : 142
+  le|genexpert                                      : 125
+  bactec|le|genexpert                               : 114
+  bactec|lpaother|hain                              : 84
+  none                                              : 83
+  bactec|le|hain|genexpert                          : 72
+  bactec|le                                         : 72
+
+-- Non-null Result Rows per Method (linked 3,079) --------------------
+  culture             : 4,076
+  bactec              : 2,126
+  genexpert           : 1,841
+  hain                : 1,691
+  le                  : 1,453
+  lpaother            : 596
+
+-- Per-Drug Phenotypic DST Counts (ALL 27 drugs, linked 3,079 conditions) 
+  Drug                                    R     S    I     NT   NaN  RS_tot   pct_R   pct_S  MinCls
+  ------------------------------------------------------------------------------------------
+  isoniazid                            1613  1234    0    232     0    2847    56.7    43.3    1234
+  rifampicin                           1520  1362    0    197     0    2882    52.7    47.3    1362
+  streptomycin                          812   467    2   1798     0    1279    63.5    36.5     467
+  ethambutol                            992  1755    4    328     0    2747    36.1    63.9     992
+  ofloxacin                             428   660    5   1986     0    1088    39.3    60.7     428
+  capreomycin                           336  1171    7   1565     0    1507    22.3    77.7     336
+  amikacin                              260   865    3   1951     0    1125    23.1    76.9     260
+  kanamycin                             575   964    2   1538     0    1539    37.4    62.6     575
+  pyrazinamide                          569   635    0   1875     0    1204    47.3    52.7     569
+  levofloxacin                          321   657    1   2100     0     978    32.8    67.2     321
+  moxifloxacin                          199   550    7   2323     0     749    26.6    73.4     199
+  moxifloxacin_0_25                     151   386    0   2542     0     537    28.1    71.9     151
+  moxifloxacin_1_0                      126   499    0   2454     0     625    20.2    79.8     126
+  p_aminosalicylic_acid                  92   543    1   2443     0     635    14.5    85.5      92
+  prothionamide                         257   745    7   2070     0    1002    25.6    74.4     257
+  cycloserine                            46   298    1   2734     0     344    13.4    86.6      46
+  amoxicillin_clavulanate                 0     2    0   3077     0       2     0.0   100.0       0
+  mycobutin                               0     0    0   3079     0       0     0.0     0.0       0
+  delamanid                               2    86    0   2991     0      88     2.3    97.7       2
+  bedaquiline                            10   326    0   2743     0     336     3.0    97.0      10
+  imipenem_cilastatin                     0     0    0   3079     0       0     0.0     0.0       0
+  linezolid                              10   431    0   2638     0     441     2.3    97.7      10
+  clofazimine                             8   313    0   2758     0     321     2.5    97.5       8
+  clarithromycin                          0     1    0   3078     0       1     0.0   100.0       0
+  fluoroquinolones                      116   254    0   2709     0     370    31.4    68.6     116
+  aminoglycosides_injectible_agents      36   307    0   2736     0     343    10.5    89.5      36
+  ethionamide                           174   312    0   2593     0     486    35.8    64.2     174
+
+-- STRONG TARGETS: min_class>=50, RS>=100, minority>=10% -------------
+  Drug                                    R     S  RS_tot  MinCls  pct_R  pct_S
+  rifampicin                           1520  1362    2882    1362  52.7%  47.3%
+  isoniazid                            1613  1234    2847    1234  56.7%  43.3%
+  ethambutol                            992  1755    2747     992  36.1%  63.9%
+  kanamycin                             575   964    1539     575  37.4%  62.6%
+  pyrazinamide                          569   635    1204     569  47.3%  52.7%
+  streptomycin                          812   467    1279     467  63.5%  36.5%
+  ofloxacin                             428   660    1088     428  39.3%  60.7%
+  capreomycin                           336  1171    1507     336  22.3%  77.7%
+  levofloxacin                          321   657     978     321  32.8%  67.2%
+  amikacin                              260   865    1125     260  23.1%  76.9%
+  prothionamide                         257   745    1002     257  25.6%  74.4%
+  moxifloxacin                          199   550     749     199  26.6%  73.4%
+  ethionamide                           174   312     486     174  35.8%  64.2%
+  moxifloxacin_0_25                     151   386     537     151  28.1%  71.9%
+  moxifloxacin_1_0                      126   499     625     126  20.2%  79.8%
+  fluoroquinolones                      116   254     370     116  31.4%  68.6%
+  p_aminosalicylic_acid                  92   543     635      92  14.5%  85.5%
+
+-- PARTIAL TARGETS: min_class 10-49 (viable with class-weighting or SMOTE) 
+  cycloserine                          R=46  S=298  MinCls=46  pct_R=13.4%
+  aminoglycosides_injectible_agents    R=36  S=307  MinCls=36  pct_R=10.5%
+  bedaquiline                          R=10  S=326  MinCls=10  pct_R=3.0%
+  linezolid                            R=10  S=431  MinCls=10  pct_R=2.3%
+
+-- INSUFFICIENT DATA: min_class < 10 (not recommended as primary target) 
+  clofazimine                          R=8  S=313  MinCls=8
+  delamanid                            R=2  S=86  MinCls=2
+  amoxicillin_clavulanate              R=0  S=2  MinCls=0
+  mycobutin                            R=0  S=0  MinCls=0
+  imipenem_cilastatin                  R=0  S=0  MinCls=0
+  clarithromycin                       R=0  S=1  MinCls=0
+
+
+== SECTION 4: PATIENT / CONDITION STRUCTURE ==========================
+
+  Total linked conditions                         : 3,079
+  Conditions with patient_id                      : 3,079  (100.0%)
+  Unique patient_ids                              : 3,077
+  Conditions / patients ratio                     : 1.001
+  Patients with > 1 linked condition              : 2  (0.1% of patients)
+  Maximum conditions per patient                  : 2
+
+-- Conditions-per-Patient Distribution -------------------------------
+  1 condition(s) : 3,075 patients
+  2 condition(s) : 2 patients
+
+-- Leakage-Safe Split Strategy ---------------------------------------
+  CRITICAL: Split unit must be PATIENT (patient_id), not condition_id.
+  2 patients have multiple conditions -- condition-level splitting
+  would allow the same patient to appear in both train and test sets,
+  causing patient-level leakage. RECOMMENDED: sklearn
+  GroupShuffleSplit or GroupKFold with groups=patient_id. Suggested
+  split: 70/10/20 train/val/test (patient-grouped). For cross-
+  validation: 5-fold GroupKFold. Stratify by type_of_resistance to
+  maintain class proportions.
+
+
+== SECTION 5: MULTIMODAL OVERLAP (USABILITY) =========================
+
+  Usable definition per domain:
+    CXR usable      = >=1 non-outlier DICOM series (cxr_outlier='normal')
+    Genomics usable = has >=1 SRA ID AND non-Unknown/Conflicting lineage
+    DST usable      = has >=1 drug with phenotypic R or S call
+
+  Domain combination                          Count   % of 3,079 
+  -----------------------------------------------------------------
+  CXR usable                                   2423  (   78.7%    )
+  Genomics usable                              3065  (   99.5%    )
+  DST usable                                   2996  (   97.3%    )
+  CXR + Genomics + DST  (all 3 usable)         2339  (   76.0%    )
+  CXR + Genomics usable                        2412  (   78.3%    )
+  CXR + DST usable                             2350  (   76.3%    )
+  Genomics + DST usable                        2982  (   96.8%    )
+
+
+== SECTION 6: PREDICTION TASK RECOMMENDATION =========================
+
+  Based strictly on actual data counts. No assumptions.
+
+  PRIORITY 1: Binary Drug Resistance Classification (R vs S per drug)
+    Target: dst_pheno_{drug} (R vs S). Culture-based phenotypic ground
+    truth -- the clinical gold standard. Input features: CXR images
+    (non-outlier DICOM), WGS features (lineage, wgs_* drug resistance
+    calls from sequencing -- independent from culture DST), patient
+    demographics (age_of_onset, sex, country). This is NOT leaking
+    because WGS and culture-DST are independent assays.
+
+  Recommended drug targets ranked by minority class size:
+  Drug                                    R     S  RS_tot   MinCls  Tier
+  ----------------------------------------------------------------------
+  rifampicin                           1520  1362    2882     1362  STRONG
+  isoniazid                            1613  1234    2847     1234  STRONG
+  ethambutol                            992  1755    2747      992  STRONG
+  kanamycin                             575   964    1539      575  STRONG
+  pyrazinamide                          569   635    1204      569  STRONG
+  streptomycin                          812   467    1279      467  STRONG
+  ofloxacin                             428   660    1088      428  STRONG
+  capreomycin                           336  1171    1507      336  STRONG
+  levofloxacin                          321   657     978      321  STRONG
+  amikacin                              260   865    1125      260  STRONG
+  prothionamide                         257   745    1002      257  STRONG
+  moxifloxacin                          199   550     749      199  STRONG
+  ethionamide                           174   312     486      174  STRONG
+  moxifloxacin_0_25                     151   386     537      151  STRONG
+  moxifloxacin_1_0                      126   499     625      126  STRONG
+  fluoroquinolones                      116   254     370      116  STRONG
+  p_aminosalicylic_acid                  92   543     635       92  STRONG
+  cycloserine                            46   298     344       46  PARTIAL
+  aminoglycosides_injectible_agents      36   307     343       36  PARTIAL
+  bedaquiline                            10   326     336       10  PARTIAL
+  linezolid                              10   431     441       10  PARTIAL
+
+  PRIORITY 2: Multi-class Drug Resistance Type from CXR (CXR-only baseline)
+    MDR non XDR                        : 1,229
+    Sensitive                          : 1,091
+    XDR                                : 416
+    Mono DR                            : 210
+    Poly DR                            : 114
+    Pre-XDR                            : 19
+
+  LEAKAGE WARNINGS:
+  1. Split by patient_id (not condition_id). 2. Do NOT use
+  genomic_drug_resistance_type as a raw input feature alongside wgs_*
+  columns. 3. Do NOT use any dst_pheno_* column as a feature when
+  predicting another dst_pheno_* unless there is an explicit clinical
+  rationale and feature-target separation is confirmed. 4.
+  type_of_resistance (imaging metadata) correlates with DST phenotype
+  -- use carefully to avoid indirect target leakage.
+
+======================================================================
+END OF AUDIT REPORT
+======================================================================

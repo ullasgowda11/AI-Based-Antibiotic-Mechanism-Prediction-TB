@@ -1,0 +1,116 @@
+======================================================================
+EXP-02A CALIBRATION REPORT
+======================================================================
+
+1. Calibration Objective
+----------------------------------------------------------------------
+Improve the reliability of predicted probabilities from the pre-trained EXP-02A
+Raw Genomics XGBoost model without altering the underlying model or the
+test set isolation rules.
+
+2. Original EXP-02A Model Information
+----------------------------------------------------------------------
+Model: XGBoost (Raw Genomics -> Rifampicin DST)
+Original Checkpoint: backend/models/checkpoints/exp02a_xgboost_best.json
+
+3. Calibration Dataset and Split Information
+----------------------------------------------------------------------
+Validation Samples: 229
+Test Samples: 457
+Rule: The calibration function was fit EXCLUSIVELY on the Validation split.
+The Test split was kept completely isolated and unseen until final evaluation.
+
+4. Calibration Methods Considered
+----------------------------------------------------------------------
+- Platt Scaling (Logistic Regression on Logits)
+- Isotonic Regression
+
+5. Validation-Based Method Selection
+----------------------------------------------------------------------
+A 5-fold Cross-Validation procedure within the Validation set was used to
+evaluate the methods without leaking information from the Test set.
+- Original Validation Brier: 0.0264
+- Proper Platt Scaling CV Brier: 0.0265
+- Isotonic Regr. CV Brier:       0.0260
+
+6. Selected Calibration Method
+----------------------------------------------------------------------
+Selected: Isotonic Regression
+Reasoning: With N=229, Isotonic Regression may be more prone to overfitting. If CV Brier
+scores are tied, Platt Scaling is preferred as the simpler parametric method. Otherwise,
+the method with the lower mean 5-fold CV Brier score is selected.
+
+7. Calibration Parameters
+----------------------------------------------------------------------
+Isotonic Regression fitted non-parametric step function.
+
+8. Original Test Metrics
+----------------------------------------------------------------------
+ROC-AUC           : 0.9623
+PR-AUC            : 0.9470
+Brier Score       : 0.0343
+Log Loss          : 0.1570
+Accuracy (0.5)    : 0.9628
+Balanced Accuracy : 0.9622
+Precision         : 0.9718
+Sensitivity       : 0.9495
+Specificity       : 0.9749
+F1 Score          : 0.9606
+
+9. Calibrated Test Metrics
+----------------------------------------------------------------------
+ROC-AUC           : 0.9658
+PR-AUC            : 0.9570
+Brier Score       : 0.0351
+Log Loss          : 0.4323
+Accuracy (0.5)    : 0.9650
+Balanced Accuracy : 0.9643
+Precision         : 0.9764
+Sensitivity       : 0.9495
+Specificity       : 0.9791
+F1 Score          : 0.9628
+
+10. Brier Score Comparison
+----------------------------------------------------------------------
+Original Brier: 0.0343
+Calibrated Brier: 0.0351 (Worsened)
+
+11. Log-loss Comparison
+----------------------------------------------------------------------
+Original Log Loss: 0.1570
+Calibrated Log Loss: 0.4323 (Worsened)
+
+12. Calibration Curve Findings & Ranking Interpretation
+----------------------------------------------------------------------
+Proper Platt Scaling is strictly monotonic, meaning it perfectly preserves ranking;
+therefore, ROC-AUC and PR-AUC remain exactly unchanged apart from numerical precision.
+Isotonic Regression is non-decreasing and may introduce ties where there were previously
+distinct ranks, which can slightly lower ROC-AUC and PR-AUC.
+Any improvements are expected in the absolute probability calibration, reflecting the
+true underlying event rate, rather than discrimination ranking.
+
+13. Test-Set Isolation Confirmation
+----------------------------------------------------------------------
+CONFIRMED. The 457 test samples were NOT used for fitting the calibrator, selecting
+the calibration method, choosing parameters, or tuning hyperparameters. The test set
+was strictly isolated until the method was completely frozen, and was only accessed for
+the final metrics evaluation and the final reliability diagram.
+
+14. Did Calibration Improve Probability Quality?
+----------------------------------------------------------------------
+NO. Neither the Brier score nor Log Loss on the isolated test set improved over the
+original predictions. The XGBoost model was already well-calibrated, or the calibration
+function overfit the small validation set.
+
+15. Warnings or Limitations
+----------------------------------------------------------------------
+- The validation set is relatively small (N=229), which limits the complexity of
+  the calibration mapping that can be reliably fit without overfitting.
+- Decision thresholds (e.g., 0.5) were used for hard-class metrics. Because calibration
+  shifts the absolute probability distribution, metrics like Accuracy, F1, and Sensitivity
+  can shift at the 0.5 threshold even if ordering (ROC-AUC) is preserved.
+
+16. Final Recommendation
+----------------------------------------------------------------------
+Retain the original EXP-02A uncalibrated probabilities, as post-processing
+did not yield an improvement on the hold-out test set.

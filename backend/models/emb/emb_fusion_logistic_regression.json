@@ -1,0 +1,17 @@
+{
+  "model_type": "LogisticRegression_LateFusion",
+  "antibiotic": "EMB",
+  "selected_C": 0.1,
+  "weights": {
+    "cxr_logit_coef": 0.016043207356655136,
+    "genomic_logit_coef": 0.06637717161496565
+  },
+  "intercept": -0.45399792812154766,
+  "features": [
+    "cxr_logit",
+    "genomic_logit"
+  ],
+  "epsilon": 1e-06,
+  "random_state": 42,
+  "convergence_success": true
+}

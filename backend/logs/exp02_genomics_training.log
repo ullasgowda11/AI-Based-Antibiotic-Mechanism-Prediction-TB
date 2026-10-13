@@ -1,0 +1,122 @@
+2026-09-10 20:25:21,574 - INFO - 
+========================================================
+2026-09-10 20:25:21,574 - INFO - EXP-02A: Raw Genomics -> Rifampicin DST
+2026-09-10 20:25:21,574 - INFO - ========================================================
+2026-09-10 20:25:21,586 - INFO - Feature count (EXP-02A): 36
+2026-09-10 20:25:21,586 - INFO - WGS-rif leakage check: PASSED (0 columns)
+2026-09-10 20:25:21,590 - INFO - Train=1598 | Val=229 | Test=457
+2026-09-10 20:25:21,602 - INFO - Scaler saved: C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\models\checkpoints\exp02a_scaler.joblib
+2026-09-10 20:25:23,094 - INFO -   {'max_depth': 3, 'learning_rate': 0.03, 'n_estimators': 150, 'subsample': 0.8, 'colsample_bytree': 0.8} -> Val AUC: 0.9781
+2026-09-10 20:25:23,437 - INFO -   {'max_depth': 4, 'learning_rate': 0.03, 'n_estimators': 150, 'subsample': 0.8, 'colsample_bytree': 0.8} -> Val AUC: 0.9773
+2026-09-10 20:25:23,667 - INFO -   {'max_depth': 4, 'learning_rate': 0.05, 'n_estimators': 200, 'subsample': 0.8, 'colsample_bytree': 0.8} -> Val AUC: 0.9773
+2026-09-10 20:25:23,887 - INFO -   {'max_depth': 5, 'learning_rate': 0.03, 'n_estimators': 150, 'subsample': 0.8, 'colsample_bytree': 0.8} -> Val AUC: 0.9774
+2026-09-10 20:25:24,062 - INFO -   {'max_depth': 5, 'learning_rate': 0.05, 'n_estimators': 150, 'subsample': 0.7, 'colsample_bytree': 0.7} -> Val AUC: 0.9779
+2026-09-10 20:25:24,063 - INFO - 
+Best params: {'max_depth': 3, 'learning_rate': 0.03, 'n_estimators': 150, 'subsample': 0.8, 'colsample_bytree': 0.8}
+2026-09-10 20:25:24,063 - INFO - Best Val AUC: 0.9781
+2026-09-10 20:25:24,067 - INFO - Model saved: C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\models\checkpoints\exp02a_xgboost_best.json
+2026-09-10 20:25:24,091 - INFO - 
+========================================================
+2026-09-10 20:25:24,091 - INFO -   TRAIN METRICS (N=1598)
+2026-09-10 20:25:24,091 - INFO - ========================================================
+2026-09-10 20:25:24,092 - INFO -   Accuracy          : 0.9668
+2026-09-10 20:25:24,092 - INFO -   Balanced Accuracy : 0.9674
+2026-09-10 20:25:24,092 - INFO -   Precision         : 0.9784
+2026-09-10 20:25:24,092 - INFO -   Sensitivity/Recall: 0.9588
+2026-09-10 20:25:24,092 - INFO -   Specificity       : 0.9760
+2026-09-10 20:25:24,092 - INFO -   F1-Score          : 0.9685
+2026-09-10 20:25:24,092 - INFO -   ROC-AUC           : 0.9878
+2026-09-10 20:25:24,092 - INFO -   PR-AUC            : 0.9904
+2026-09-10 20:25:24,092 - INFO -   TN=731  FP=18  FN=35  TP=814
+2026-09-10 20:25:24,092 - INFO - 
+========================================================
+2026-09-10 20:25:24,092 - INFO -   VALIDATION METRICS (N=229)
+2026-09-10 20:25:24,092 - INFO - ========================================================
+2026-09-10 20:25:24,092 - INFO -   Accuracy          : 0.9738
+2026-09-10 20:25:24,092 - INFO -   Balanced Accuracy : 0.9740
+2026-09-10 20:25:24,092 - INFO -   Precision         : 0.9826
+2026-09-10 20:25:24,092 - INFO -   Sensitivity/Recall: 0.9658
+2026-09-10 20:25:24,092 - INFO -   Specificity       : 0.9821
+2026-09-10 20:25:24,092 - INFO -   F1-Score          : 0.9741
+2026-09-10 20:25:24,092 - INFO -   ROC-AUC           : 0.9781
+2026-09-10 20:25:24,092 - INFO -   PR-AUC            : 0.9604
+2026-09-10 20:25:24,092 - INFO -   TN=110  FP=2  FN=4  TP=113
+2026-09-10 20:25:24,092 - INFO - 
+========================================================
+2026-09-10 20:25:24,092 - INFO -   *** FINAL TEST METRICS (N=457) ***
+2026-09-10 20:25:24,092 - INFO - ========================================================
+2026-09-10 20:25:24,092 - INFO -   Accuracy          : 0.9628
+2026-09-10 20:25:24,092 - INFO -   Balanced Accuracy : 0.9622
+2026-09-10 20:25:24,092 - INFO -   Precision         : 0.9718
+2026-09-10 20:25:24,092 - INFO -   Sensitivity/Recall: 0.9495
+2026-09-10 20:25:24,092 - INFO -   Specificity       : 0.9749
+2026-09-10 20:25:24,092 - INFO -   F1-Score          : 0.9606
+2026-09-10 20:25:24,092 - INFO -   ROC-AUC           : 0.9623
+2026-09-10 20:25:24,092 - INFO -   PR-AUC            : 0.9470
+2026-09-10 20:25:24,093 - INFO -   TN=233  FP=6  FN=11  TP=207
+2026-09-10 20:25:24,104 - INFO - Predictions saved: C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_predictions\exp02a_genomics_preds.csv
+2026-09-10 20:25:24,104 - INFO - EXP-02A COMPLETE
+2026-09-10 20:25:24,105 - INFO - 
+========================================================
+2026-09-10 20:25:24,105 - INFO - EXP-02B: WGS Rifampicin Benchmark
+2026-09-10 20:25:24,106 - INFO - ========================================================
+2026-09-10 20:25:24,117 - INFO - Feature count (EXP-02B): 38
+2026-09-10 20:25:24,117 - INFO - WGS-rif benchmark columns: ['wgs_rif_call_-', 'wgs_rif_call_unknown']
+2026-09-10 20:25:24,120 - INFO - Train=1598 | Val=229 | Test=457
+2026-09-10 20:25:24,314 - INFO -   {'max_depth': 3, 'learning_rate': 0.03, 'n_estimators': 150, 'subsample': 0.8, 'colsample_bytree': 0.8} -> Val AUC: 0.9776
+2026-09-10 20:25:24,460 - INFO -   {'max_depth': 4, 'learning_rate': 0.03, 'n_estimators': 150, 'subsample': 0.8, 'colsample_bytree': 0.8} -> Val AUC: 0.9768
+2026-09-10 20:25:24,692 - INFO -   {'max_depth': 4, 'learning_rate': 0.05, 'n_estimators': 200, 'subsample': 0.8, 'colsample_bytree': 0.8} -> Val AUC: 0.9787
+2026-09-10 20:25:25,033 - INFO -   {'max_depth': 5, 'learning_rate': 0.03, 'n_estimators': 150, 'subsample': 0.8, 'colsample_bytree': 0.8} -> Val AUC: 0.9770
+2026-09-10 20:25:25,182 - INFO -   {'max_depth': 5, 'learning_rate': 0.05, 'n_estimators': 150, 'subsample': 0.7, 'colsample_bytree': 0.7} -> Val AUC: 0.9783
+2026-09-10 20:25:25,182 - INFO - 
+Best params: {'max_depth': 4, 'learning_rate': 0.05, 'n_estimators': 200, 'subsample': 0.8, 'colsample_bytree': 0.8}
+2026-09-10 20:25:25,183 - INFO - Best Val AUC: 0.9787
+2026-09-10 20:25:25,189 - INFO - Model saved: C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\backend\models\checkpoints\exp02b_xgboost_benchmark.json
+2026-09-10 20:25:25,214 - INFO - 
+========================================================
+2026-09-10 20:25:25,214 - INFO -   TRAIN METRICS (N=1598)
+2026-09-10 20:25:25,214 - INFO - ========================================================
+2026-09-10 20:25:25,214 - INFO -   Accuracy          : 0.9687
+2026-09-10 20:25:25,214 - INFO -   Balanced Accuracy : 0.9692
+2026-09-10 20:25:25,214 - INFO -   Precision         : 0.9796
+2026-09-10 20:25:25,214 - INFO -   Sensitivity/Recall: 0.9611
+2026-09-10 20:25:25,214 - INFO -   Specificity       : 0.9773
+2026-09-10 20:25:25,214 - INFO -   F1-Score          : 0.9703
+2026-09-10 20:25:25,214 - INFO -   ROC-AUC           : 0.9943
+2026-09-10 20:25:25,214 - INFO -   PR-AUC            : 0.9957
+2026-09-10 20:25:25,214 - INFO -   TN=732  FP=17  FN=33  TP=816
+2026-09-10 20:25:25,214 - INFO - 
+========================================================
+2026-09-10 20:25:25,214 - INFO -   VALIDATION METRICS (N=229)
+2026-09-10 20:25:25,214 - INFO - ========================================================
+2026-09-10 20:25:25,214 - INFO -   Accuracy          : 0.9738
+2026-09-10 20:25:25,214 - INFO -   Balanced Accuracy : 0.9740
+2026-09-10 20:25:25,214 - INFO -   Precision         : 0.9826
+2026-09-10 20:25:25,214 - INFO -   Sensitivity/Recall: 0.9658
+2026-09-10 20:25:25,215 - INFO -   Specificity       : 0.9821
+2026-09-10 20:25:25,215 - INFO -   F1-Score          : 0.9741
+2026-09-10 20:25:25,215 - INFO -   ROC-AUC           : 0.9787
+2026-09-10 20:25:25,215 - INFO -   PR-AUC            : 0.9709
+2026-09-10 20:25:25,215 - INFO -   TN=110  FP=2  FN=4  TP=113
+2026-09-10 20:25:25,215 - INFO - 
+========================================================
+2026-09-10 20:25:25,215 - INFO -   *** FINAL TEST METRICS (N=457) ***
+2026-09-10 20:25:25,215 - INFO - ========================================================
+2026-09-10 20:25:25,215 - INFO -   Accuracy          : 0.9628
+2026-09-10 20:25:25,215 - INFO -   Balanced Accuracy : 0.9622
+2026-09-10 20:25:25,215 - INFO -   Precision         : 0.9718
+2026-09-10 20:25:25,215 - INFO -   Sensitivity/Recall: 0.9495
+2026-09-10 20:25:25,215 - INFO -   Specificity       : 0.9749
+2026-09-10 20:25:25,215 - INFO -   F1-Score          : 0.9606
+2026-09-10 20:25:25,215 - INFO -   ROC-AUC           : 0.9607
+2026-09-10 20:25:25,215 - INFO -   PR-AUC            : 0.9456
+2026-09-10 20:25:25,215 - INFO -   TN=233  FP=6  FN=11  TP=207
+2026-09-10 20:25:25,225 - INFO - Predictions saved: C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_predictions\exp02b_benchmark_preds.csv
+2026-09-10 20:25:25,225 - INFO - EXP-02B COMPLETE
+2026-09-10 20:25:25,226 - INFO - 
+========================================================
+2026-09-10 20:25:25,227 - INFO - GENOMICS EXPERIMENTS SUMMARY
+2026-09-10 20:25:25,227 - INFO - ========================================================
+2026-09-10 20:25:25,227 - INFO - EXP-02A Test ROC-AUC : 0.9623
+2026-09-10 20:25:25,227 - INFO - EXP-02B Test ROC-AUC : 0.9607
+2026-09-10 20:25:25,227 - INFO - ALL GENOMICS EXPERIMENTS COMPLETE

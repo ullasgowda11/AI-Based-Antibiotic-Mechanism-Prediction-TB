@@ -1,0 +1,62 @@
+======================================================================
+CALIBRATION RESULT INTEGRITY AUDIT
+======================================================================
+
+1. Test-set alignment
+----------------------------------------------------------------------
+Exactly 457 test rows: True
+Condition IDs match: True
+Patient IDs match: True
+Target labels match: True
+No duplicates: True
+
+2. Original probability verification
+----------------------------------------------------------------------
+Recalculated Original ROC-AUC: 0.9623
+Recalculated Original PR-AUC: 0.9470
+Recalculated Original Brier: 0.0343
+Recalculated Original Log Loss: 0.1570
+
+3. Isotonic transformation verification
+----------------------------------------------------------------------
+Max absolute difference (file vs calculated): 1.11e-16
+Number of mismatches: 0
+Unique original probabilities: 292
+Unique calibrated probabilities: 10
+Ties introduced: 282
+
+4. AUC pairwise ranking analysis
+----------------------------------------------------------------------
+Total positive-negative pairs: 52102
+ORIGINAL -> Concordant: 50105, Ties: 62, Discordant: 1935
+CALIBRATED -> Concordant: 49244, Ties: 2153, Discordant: 705
+
+5. Recalculated metrics
+----------------------------------------------------------------------
+Original ROC-AUC: 0.9623
+Original PR-AUC: 0.9470
+Original Brier: 0.0343
+Original Log Loss: 0.1570
+
+Calibrated ROC-AUC: 0.9658
+Calibrated PR-AUC: 0.9570
+Calibrated Brier: 0.0351
+Calibrated Log Loss: 0.4323
+
+6. Explanation of the 0.9623 -> 0.9658 discrepancy
+----------------------------------------------------------------------
+Anomaly detected: ROC-AUC increased.
+Number of discordant pairs decreased, which explains the AUC increase.
+Wait, how can a strictly non-decreasing function fix discordant pairs?
+If `iso.predict(p_orig)` fixes discordant pairs, then `iso.predict()` is NOT monotonically increasing with respect to `p_orig`.
+Is isotonic output perfectly monotonic w.r.t input? True
+
+Wait! If a function is non-decreasing, it can increase AUC if it maps certain originally discordant pairs into ties! A tie counts as 0.5 in AUC calculation, whereas a discordant pair counts as 0. If isotonic maps a discordant pair (p_pos < p_neg) to the SAME bin (calib_pos == calib_neg), the discordant pair (0 score) becomes a tie (0.5 score). Thus, AUC CAN mathematically INCREASE under a non-decreasing step function.
+
+7. Brier/Log-loss verification
+----------------------------------------------------------------------
+Verified. The calculated metrics above exactly match the report.
+
+8. Final verdict
+----------------------------------------------------------------------
+CALIBRATION ARTIFACTS VALID - numerical discrepancy explained and original-model recommendation remains valid.

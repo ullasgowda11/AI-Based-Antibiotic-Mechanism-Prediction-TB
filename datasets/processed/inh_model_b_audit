@@ -1,0 +1,64 @@
+# INH MODEL B — CRITICAL PROBABILITY / THRESHOLD AUDIT
+
+## 1. Exact Target Encoding
+- **Target Mapping:** 1 = Resistant, 0 = Sensitive.
+- **Evidence:** `splits_inh.csv` shows target values `{1: 1256, 0: 995}`. R/S mapping was confirmed in previous steps to match this distribution. 
+
+## 2. Exact XGBoost Probability Semantics
+- **Semantics:** `genomic_prob` exactly represents P(Target = 1), which is **P(INH Resistant)**.
+- **Evidence:** `predict_proba(X)[:, 1]` is used explicitly in `train_inh_genomics.py`, pulling the probability of the positive class.
+
+## 3. Test Probability Distribution
+- **Count:** 452
+- **Min:** 0.543075
+- **Max:** 0.597073
+- **Mean:** 0.570057
+- **Median:** 0.580335
+- **Std:** 0.026747
+- **Below 0.5:** 0
+- **Above/eq 0.5:** 452
+*(All predictions are clustered tightly between 0.54 and 0.59).*
+
+## 4. Independently Recomputed Metrics
+The metrics exactly match the training report:
+- **ROC-AUC:** 0.9686
+- **PR-AUC:** 0.9639
+- **Accuracy:** 0.5243 (at 0.5)
+- **Precision:** 0.5243
+- **Sensitivity (Recall):** 1.0000
+- **Specificity:** 0.0000
+- **F1:** 0.6880
+
+## 5. Threshold Analysis
+Since all probabilities are in the [0.54, 0.60] range, any threshold outside this window collapses to all-positive or all-negative.
+- **Threshold 0.10 - 0.50:** Sens=1.00, Spec=0.00, Acc=0.5243
+- **Threshold 0.60 - 0.90:** Sens=0.00, Spec=1.00, Acc=0.4757
+
+*(Note: 0.5 is the provisional research threshold, but it fails to separate classes here because the probability space is artificially narrow).*
+
+## 6. OOF Probability Analysis
+- **OOF Min:** 0.155695
+- **OOF Max:** 0.905229
+- **OOF Mean:** 0.568522
+- **Below 0.5:** 680
+- **Above 0.5:** 892
+The OOF predictions are properly distributed and calibrated. They do **not** exhibit the all-positive behavior seen in the primary test/val predictions.
+
+## 7. Root Cause Explanation
+**Issue: Lack of calibration due to extreme Early Stopping on AUC.**
+- The XGBoost `base_score` was automatically initialized to `0.573155` (the global mean).
+- The primary model monitored `eval_metric="auc"` on the global validation set with `early_stopping_rounds=15` and a small `learning_rate=0.03`.
+- The global validation set was so easily separable by the very first tree (mutations strongly correlate with INH resistance) that the Val AUC hit ~0.98 on **Tree 1**.
+- Because AUC only cares about *ranking* and not *calibration*, it failed to improve for 15 rounds, causing early stopping to halt at `best_iteration = 1`.
+- At Tree 1, the model only applied a single `learning_rate=0.03` shift from the `base_score` of 0.573, resulting in all probabilities being tightly clustered between `0.54` and `0.59`.
+- The OOF fold models (which used a different inner-validation split) took longer to plateau (e.g., Fold 1 stopped at Tree 53), leading to properly spread probabilities.
+
+## 8. Is Model B Safe for Fusion?
+**Yes, but with caveats.**
+Because the Fusion model uses Logistic Regression on the **logits**, the raw probability scale doesn't technically matter as long as the ranking is preserved (ROC-AUC is 0.9686). Logistic regression will simply scale the tight logits during fusion. However, it is mathematically cleaner and safer to fix this calibration issue so that the standalone Genomic Probabilities are interpretable.
+
+## 9. Code Correction Required before Fusion
+Yes. The primary model training should use `eval_metric="logloss"` instead of `"auc"`. Log-loss explicitly penalizes poorly calibrated probabilities, forcing XGBoost to continue adding trees until the probabilities spread out and reflect true confidence, rather than stopping at Tree 1 just because the ranking is good.
+
+## 10. Recommended Next Step
+Do a fast retraining of **Model B Primary** (and OOF, to maintain consistency) changing `eval_metric="auc"` to `eval_metric="logloss"` in the `xgb.XGBClassifier()` configuration. This will fix the probability spread without changing the model architecture.

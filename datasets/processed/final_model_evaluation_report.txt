@@ -1,0 +1,126 @@
+======================================================================
+  FINAL MODEL EVALUATION REPORT
+  TB DST Rifampicin Resistance Prediction
+  Generated: 2026-09-10T20:25:49
+======================================================================
+
+DATASET
+  Total cohort  : 2,284 conditions (patient-level grouped split)
+  Test split    : 457 conditions (218 Resistant / 239 Sensitive)
+  Label         : dst_pheno_rifampicin (R = Resistant, S = Sensitive)
+
+======================================================================
+SECTION 1: PER-EXPERIMENT FINAL TEST RESULTS
+======================================================================
+
+────────────────────────────────────────────────────────
+  EXP-01: Model A — CXR Only (ResNet-18)
+────────────────────────────────────────────────────────
+  Test N             : 457
+  ROC-AUC            : 0.7589
+  PR-AUC             : 0.7371
+  Accuracy           : 0.6608  (66.08%)
+  Balanced Accuracy  : 0.6655  (66.55%)
+  Precision          : 0.6162
+  Sensitivity/Recall : 0.7661
+  Specificity        : 0.5649
+  F1-Score           : 0.6830
+  Confusion Matrix:
+    TN= 135  FP= 104
+    FN=  51  TP= 167
+
+────────────────────────────────────────────────────────
+  EXP-02A: Model B1 — Raw Genomics (XGBoost)
+────────────────────────────────────────────────────────
+  Test N             : 457
+  ROC-AUC            : 0.9623
+  PR-AUC             : 0.9470
+  Accuracy           : 0.9628  (96.28%)
+  Balanced Accuracy  : 0.9622  (96.22%)
+  Precision          : 0.9718
+  Sensitivity/Recall : 0.9495
+  Specificity        : 0.9749
+  F1-Score           : 0.9606
+  Confusion Matrix:
+    TN= 233  FP=   6
+    FN=  11  TP= 207
+
+────────────────────────────────────────────────────────
+  EXP-02B: Model B2 — WGS Benchmark (XGBoost)
+────────────────────────────────────────────────────────
+  Test N             : 457
+  ROC-AUC            : 0.9607
+  PR-AUC             : 0.9456
+  Accuracy           : 0.9628  (96.28%)
+  Balanced Accuracy  : 0.9622  (96.22%)
+  Precision          : 0.9718
+  Sensitivity/Recall : 0.9495
+  Specificity        : 0.9749
+  F1-Score           : 0.9606
+  Confusion Matrix:
+    TN= 233  FP=   6
+    FN=  11  TP= 207
+
+────────────────────────────────────────────────────────
+  EXP-03A: Model C1 — Late Fusion (CXR + Genomics)
+────────────────────────────────────────────────────────
+  Test N             : 457
+  ROC-AUC            : 0.9481
+  PR-AUC             : 0.9394
+  Accuracy           : 0.8928  (89.28%)
+  Balanced Accuracy  : 0.8931  (89.31%)
+  Precision          : 0.8789
+  Sensitivity/Recall : 0.8991
+  Specificity        : 0.8870
+  F1-Score           : 0.8889
+  Confusion Matrix:
+    TN= 212  FP=  27
+    FN=  22  TP= 196
+
+======================================================================
+SECTION 2: COMPARISON TABLE (TEST SET)
+======================================================================
+
+Exp      Modality                         ROC-AUC   PR-AUC    Sens    Spec    F1      BalAcc   Acc
+--------------------------------------------------------------------------------------------------
+EXP-01   Model A — CXR Only (ResNet-18)   0.7589    0.7371    0.7661  0.5649  0.6830  0.6655   0.6608
+EXP-02A  Model B1 — Raw Genomics (XGBoos  0.9623    0.9470    0.9495  0.9749  0.9606  0.9622   0.9628
+EXP-02B  Model B2 — WGS Benchmark (XGBoo  0.9607    0.9456    0.9495  0.9749  0.9606  0.9622   0.9628
+EXP-03A  Model C1 — Late Fusion (CXR + G  0.9481    0.9394    0.8991  0.8870  0.8889  0.8931   0.8928
+
+======================================================================
+SECTION 3: DATA INTEGRITY
+======================================================================
+  [VERIFIED] Patient-level split: 0 overlap across train/val/test
+  [VERIFIED] dst_pheno_rifampicin excluded from all feature sets
+  [VERIFIED] type_of_resistance excluded
+  [VERIFIED] genomic_drug_resistance_type excluded
+  [VERIFIED] outcome/treatment_outcome excluded
+  [VERIFIED] wgs_rifampicin absent from EXP-02A and EXP-03A features
+  [VERIFIED] patient_id and condition_id not used as predictive features
+  [VERIFIED] Scaler fitted on training data only
+  [VERIFIED] Test set not used for model/hyperparameter selection
+  [VERIFIED] Meta-learner (EXP-03A) fitted on validation probs only
+
+======================================================================
+SECTION 4: CALIBRATION
+======================================================================
+  Status: NOT IMPLEMENTED (pending)
+
+======================================================================
+SECTION 5: XAI
+======================================================================
+  Status: NOT YET IMPLEMENTED
+
+======================================================================
+SECTION 6: PENDING EXPERIMENTS
+======================================================================
+  EXP-01    : COMPLETED
+  EXP-02A   : COMPLETED
+  EXP-02B   : COMPLETED
+  EXP-03A   : COMPLETED
+  EXP-03B   : PENDING
+
+======================================================================
+END OF REPORT — 2026-09-10T20:25:49
+======================================================================

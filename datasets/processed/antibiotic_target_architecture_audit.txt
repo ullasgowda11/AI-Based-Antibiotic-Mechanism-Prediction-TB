@@ -1,0 +1,168 @@
+MAJOR FINDING:
+The current trained model pipeline (CXR, Genomics, and Fusion) is STRICTLY RIFAMPICIN-SPECIFIC. It cannot predict resistance for any other antibiotics.
+
+====================================================
+QUESTION 1 — IS RIFAMPICIN RESISTANCE INSIDE THE FEATURES?
+====================================================
+1. What are ALL columns?
+`condition_id`, `patient_id`, `lin_Conflicting`, `lin_La1`, `lin_La2`, `lin_lineage2`, `lin_lineage2;lineage4`, `lin_lineage3`, `lin_lineage4`, `n_genomic_specimens`, `n_sequencing_runs`, `sex_Female`, `sex_Male`, `age_of_onset`, `mut_gene_katg`, `mut_gene_rpob`, `mut_gene_embb`, `mut_gene_rpsl`, `mut_gene_pnca`, `mut_gene_fabg1`, `mut_gene_gyra`, `mut_gene_rrs`, `mut_gene_eis`, `mut_gene_etha`, `mut_gene_emba`, `mut_gene_gid`, `mut_gene_rpoc`, `mut_gene_inha`, `mut_gene_alr`, `mut_gene_gyrb`, `mut_gene_folc`, `mut_gene_thyx`, `mut_gene_tlya`, `mut_gene_thya`, `mut_gene_ahpc`, `mut_gene_ald`, `mut_gene_ddn`, `mut_gene_rplc`, `split`, `dst_pheno_rifampicin`
+
+2. Which columns are predictors/features?
+All columns except `condition_id`, `patient_id`, `split`, and `dst_pheno_rifampicin` (which are dropped in `backend/train_exp02_genomics.py`).
+
+3. Which column is the target?
+`dst_pheno_rifampicin`
+
+4. Is any Rifampicin resistance/DST information directly or indirectly included among the predictors?
+Yes, indirectly. `mut_gene_rpob` is a feature, which is the primary biological driver of Rifampicin resistance. The explicit `wgs_rifampicin` column was dropped.
+
+====================================================
+QUESTION 2 — IS THE TARGET RIFAMPICIN-SPECIFIC?
+====================================================
+Yes, the target is exactly Rifampicin-specific.
+- How is y created? 
+  `y_train = (train_df['dst_pheno_rifampicin'] == 'R').astype(int).values`
+- What source column is used for y?
+  `dst_pheno_rifampicin` from `genomic_features.csv`.
+- What does y=0 mean?
+  It means the sample is NOT Resistant to Rifampicin (likely Sensitive).
+- What does y=1 mean?
+  It means the sample IS Resistant to Rifampicin.
+- Is y specifically Rifampicin resistance?
+  Yes.
+- Where in the code is Rifampicin selected?
+  In `backend/train_exp02_genomics.py` lines 57-59.
+- Is there a hard-coded target?
+  Yes, `dst_pheno_rifampicin` is hard-coded in the training script.
+- Is the target extracted from master_cohort.csv?
+  It originates from `master_cohort.csv` but is read from `genomic_features.csv`.
+- Is the target present in genomic_features.csv or kept separately?
+  It is physically present in `genomic_features.csv` as the last column.
+
+====================================================
+QUESTION 3 — DOES THE GENOMIC MODEL LEARN RIFAMPICIN ONLY?
+====================================================
+If a completely new patient's genomic data is given to our CURRENT EXP-02A model, the model can output:
+A) Rifampicin resistance probability only.
+
+Explanation: The XGBoost model was trained on a single binary target array `y` where 1 = Rifampicin Resistant. The output layer of the model produces a single probability representing the likelihood of Rifampicin resistance. It has no structural capacity to output multiple probabilities for different drugs.
+
+====================================================
+QUESTION 4 — CAN OUR CURRENT MODEL PREDICT OTHER ANTIBIOTICS?
+====================================================
+Isoniazid resistance? NO
+Rifampicin resistance? YES
+Ethambutol resistance? NO
+Streptomycin resistance? NO
+Pyrazinamide resistance? NO
+Amikacin resistance? NO
+Levofloxacin resistance? NO
+
+If NO, explain exactly what would have to change:
+To predict other antibiotics, you must either:
+1. Train a completely separate model for each antibiotic, explicitly setting `y_train = (train_df['dst_pheno_<antibiotic>'] == 'R').astype(int)`.
+2. Change the XGBoost configuration to a Multi-Output/Multi-Label classifier and provide a target matrix `Y` containing columns for all antibiotics simultaneously.
+
+====================================================
+QUESTION 5 — IS OUR CURRENT MODEL A MULTI-ANTIBIOTIC MODEL?
+====================================================
+CURRENT MODEL IS SINGLE-ANTIBIOTIC.
+
+Explanation: The code explicitly drops all other targets and only isolates `dst_pheno_rifampicin` to construct a 1-dimensional array `y_train`. The model predicts a single output score (`genomics_prob`).
+
+====================================================
+QUESTION 6 — WHAT WOULD HAPPEN WITH OUR INTENDED FINAL SYSTEM?
+====================================================
+The CURRENT pipeline does NOT support this. 
+
+Architectural/data changes required:
+1. Extract ALL relevant `dst_pheno_*` columns from `master_cohort.csv` into `genomic_features.csv`.
+2. Update all training scripts (`train_exp01`, `train_exp02`, `train_exp03`) to accept a multi-label target matrix rather than a single vector.
+3. Change the loss functions:
+   - For Neural Networks (CXR/Fusion): The output layer must change from `nn.Linear(num_ftrs, 1)` to `nn.Linear(num_ftrs, num_antibiotics)`. The loss must change to handle multi-label classification.
+   - For XGBoost (Genomics): Switch to a multi-output classifier approach (e.g. `MultiOutputClassifier(xgb)`).
+4. Update inference scripts to return a dictionary of probabilities mapping to each antibiotic, and then argmax to find the highest.
+
+====================================================
+QUESTION 7 — AUDIT THE DST DATA ITSELF
+====================================================
+Antibiotic | DST column | Resistant | Sensitive | Missing | CXR+Genomics+DST | Unique patients
+---|---|---|---|---|---|---
+Isoniazid | dst_pheno_isoniazid | 2378 | 1525 | 10698 | 2423 | 2422
+Rifampicin | dst_pheno_rifampicin | 2269 | 1677 | 10698 | 2423 | 2422
+Ethambutol | dst_pheno_ethambutol | 1512 | 2268 | 10698 | 2423 | 2422
+Streptomycin | dst_pheno_streptomycin | 1502 | 692 | 10698 | 2423 | 2422
+Pyrazinamide | dst_pheno_pyrazinamide | 640 | 727 | 10698 | 2423 | 2422
+Kanamycin | dst_pheno_kanamycin | 746 | 1161 | 10698 | 2423 | 2422
+Ofloxacin | dst_pheno_ofloxacin | 690 | 980 | 10698 | 2423 | 2422
+Levofloxacin | dst_pheno_levofloxacin | 420 | 908 | 10698 | 2423 | 2422
+Amikacin | dst_pheno_amikacin | 359 | 1339 | 10698 | 2423 | 2422
+Capreomycin | dst_pheno_capreomycin | 513 | 1740 | 10698 | 2423 | 2422
+Moxifloxacin | dst_pheno_moxifloxacin | 223 | 686 | 10698 | 2423 | 2422
+
+(Note: All major first-line and second-line antibiotics have thousands of usable labels and ~2400 samples with CXR+Genomics+DST, making separate models or a multi-output model highly realistic.)
+
+====================================================
+QUESTION 8 — CHECK WHETHER RIFAMPICIN IS BEING USED AS A PROXY
+====================================================
+Rifampicin is NOT being used as a proxy for other antibiotics.
+The pipeline predicts Rifampicin resistance, stores it as `genomics_prob` and `cxr_prob`, and never extrapolates this mathematically or programmatically to declare resistance to other antibiotics.
+
+====================================================
+QUESTION 9 — CHECK THE CXR MODEL TOO
+====================================================
+In `backend/train_exp01_cxr.py`:
+`label = 1.0 if row['dst_pheno_rifampicin'] == 'R' else 0.0`
+The CXR ResNet-18 model is explicitly and exclusively trained to predict Rifampicin resistance. It cannot currently predict resistance for any other antibiotic.
+
+====================================================
+QUESTION 10 — CHECK THE FUSION MODEL
+====================================================
+In `backend/train_exp03_multimodal.py`, both EXP-03A (late fusion) and EXP-03B (early fusion) are strictly predicting Rifampicin resistance.
+- Early Fusion uses: `label = 1.0 if row['dst_pheno_rifampicin'] == 'R' else 0.0`
+- Late Fusion takes the outputs from the CXR and Genomics models (which only predict Rifampicin) and fits a Logistic Regression against the same `dst_pheno_rifampicin` target.
+The fusion model outputs: CXR + Genomics → Rifampicin resistance.
+
+====================================================
+QUESTION 11 — FINAL ARCHITECTURE MAP
+====================================================
+
+CURRENTLY IMPLEMENTED:
+RAW DATA
+   ↓
+COHORT
+   ↓
+FEATURES (Drops all DST except Rifampicin)
+   ↓
+TARGET (Hard-coded to dst_pheno_rifampicin)
+   ↓
+MODEL (XGBoost / ResNet18 / Fusion)
+   ↓
+OUTPUT (Single Probability of Rifampicin Resistance)
+
+
+DESIRED FINAL SYSTEM:
+CXR + Genomics
+      +
+Multiple antibiotic DST labels (Isoniazid, Rifampicin, Ethambutol, etc.)
+      ↓
+Multi-antibiotic resistance prediction (Multi-Label Neural Net or Multi-Output XGBoost)
+      ↓
+Resistance probability for each antibiotic (Array of probabilities)
+      ↓
+Highest predicted resistance antibiotic (Argmax logic)
+
+====================================================
+SUMMARY CONCLUSIONS
+====================================================
+1. CURRENT MODEL TARGET: Strictly Rifampicin (`dst_pheno_rifampicin`).
+2. CURRENT MODEL OUTPUT: A single continuous probability (0 to 1) representing likelihood of Rifampicin resistance.
+3. WHETHER RIFAMPICIN IS A PROXY: Rifampicin is NOT being used as a proxy for other antibiotics.
+4. WHETHER CURRENT MODEL CAN PREDICT OTHER ANTIBIOTICS: Absolutely not. The architecture and code are structurally locked to a 1D binary output based solely on Rifampicin labels.
+5. AVAILABLE ANTIBIOTIC DST LABELS: Over 10+ antibiotics have >1,000 valid DST labels. 
+6. SAMPLE COUNTS PER ANTIBIOTIC: ~2,422 unique patients have complete CXR+Genomics+DST data across the major antibiotics.
+7. WHAT MUST CHANGE TO BUILD THE INTENDED MULTI-ANTIBIOTIC SYSTEM: 
+   - Extract multi-column DST labels in feature preparation.
+   - Change model output layers from 1 neuron to N neurons.
+   - Apply multi-label loss functions (e.g. BCEWithLogitsLoss on an array rather than a scalar).
+   - Implement argmax on inference.

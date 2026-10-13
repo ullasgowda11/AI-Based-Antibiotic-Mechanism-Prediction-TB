@@ -1,0 +1,699 @@
+========================================================================
+MULTI-ANTIBIOTIC RESISTANCE PREDICTION — MODEL DESIGN SPECIFICATION v2
+========================================================================
+
+FINAL DESIGN STATUS:
+The current trained models are Rifampicin-specific.
+The new system will independently predict phenotypic resistance for INH,
+RIF, EMB, STR, and PZA.
+
+STATUS: DESIGN ONLY — NO TRAINING — NO DATA MODIFICATION — NO MODEL MODIFICATION.
+
+Design Date: 2026-09-16
+Supersedes: multi_antibiotic_model_design_spec.txt (v1)
+Source documents verified:
+  - datasets/processed/master_cohort.csv
+  - datasets/processed/genomic_features.csv
+  - datasets/processed/splits.csv
+  - datasets/processed/cxr/ (image directory)
+  - datasets/processed/final_results_consolidated_report_verified.txt
+
+This is a research prototype.
+This system is NOT a clinical diagnostic or treatment recommendation system.
+All outputs are for research/decision-support visualization only.
+
+========================================================================
+SECTION 0 — DESIGN PRINCIPLES (NON-NEGOTIABLE)
+========================================================================
+
+0.1 NO PROXY USAGE
+   Rifampicin resistance is NOT used as a proxy for any other antibiotic.
+   Every antibiotic has its own independent phenotypic DST target column.
+   Every antibiotic produces its own independent resistance probability.
+
+0.2 INDEPENDENT SIGMOID OUTPUTS — NOT SOFTMAX
+   Output is FIVE independent Sigmoid probabilities, one per antibiotic.
+   These must NEVER be passed through Softmax.
+   Reason: A patient can be simultaneously resistant to multiple antibiotics.
+   This is the clinical definition of MDR-TB (Isoniazid + Rifampicin resistant)
+   and XDR-TB (MDR-TB + fluoroquinolone + aminoglycoside resistant).
+   Softmax would incorrectly force probabilities to sum to 1.0 and force
+   exactly one antibiotic to be predicted as the "sole" resistant drug.
+
+0.3 ARGMAX IS DISPLAY-ONLY — NOT A TRAINING OBJECTIVE
+   The antibiotic with the highest predicted probability is identified
+   at the display layer only. It is NOT part of model training.
+   Ranking/argmax is applied AFTER all 5 independent probabilities are obtained.
+
+0.4 PATIENT-LEVEL SPLITS — ZERO LEAKAGE
+   All splits are performed at the PATIENT level (not condition level).
+   One patient cannot appear in both train and test, even across different
+   antibiotic cohorts.
+
+0.5 EXISTING RIFAMPICIN EXPERIMENTS ARE PERMANENT BASELINES
+   EXP-01, EXP-02A, EXP-02B, EXP-03A, EXP-03B are COMPLETE and UNCHANGED.
+   Their model files, prediction CSVs, split CSV, and reports are frozen.
+   All new antibiotic work creates new files without overwriting existing ones.
+
+0.6 RESEARCH DISCLAIMER
+   This research prototype is not a clinical diagnostic or treatment
+   recommendation system. All probabilities are for research/decision-support
+   visualization only. Clinical decisions must be made by qualified clinicians
+   using laboratory-confirmed DST results.
+
+========================================================================
+SECTION 1 — FEATURE / TARGET SEPARATION (EXPLICIT PER ANTIBIOTIC)
+========================================================================
+
+All five antibiotics use THE SAME 36 genomic predictor features.
+Each antibiotic uses its OWN DST column as the binary classification target.
+No antibiotic uses another antibiotic's DST as its target.
+
+  ┌──────────────┬──────────────────────────────────────────────────────────────────────┬──────────────────────────┐
+  │ Antibiotic   │ Predictor Features (36, identical for all)                           │ Target Column (unique)   │
+  ├──────────────┼──────────────────────────────────────────────────────────────────────┼──────────────────────────┤
+  │ INH          │ lin_*, n_genomic_specimens, n_sequencing_runs,                       │ dst_pheno_isoniazid      │
+  │ RIF          │ sex_Female, sex_Male, age_of_onset,                                  │ dst_pheno_rifampicin     │
+  │ EMB          │ mut_gene_katg, mut_gene_rpob, mut_gene_embb, mut_gene_rpsl,          │ dst_pheno_ethambutol     │
+  │ STR          │ mut_gene_pnca, mut_gene_fabg1, mut_gene_gyra, mut_gene_rrs,          │ dst_pheno_streptomycin   │
+  │ PZA          │ mut_gene_eis, mut_gene_etha, mut_gene_emba, mut_gene_gid,            │ dst_pheno_pyrazinamide   │
+  │              │ mut_gene_rpoc, mut_gene_inha, mut_gene_alr, mut_gene_gyrb,           │                          │
+  │              │ mut_gene_folc, mut_gene_thyx, mut_gene_tlya, mut_gene_thya,          │                          │
+  │              │ mut_gene_ahpc, mut_gene_ald, mut_gene_ddn, mut_gene_rplc             │                          │
+  └──────────────┴──────────────────────────────────────────────────────────────────────┴──────────────────────────┘
+
+  INH:  Features = 36 genomic predictors  |  Target = dst_pheno_isoniazid
+  RIF:  Features = 36 genomic predictors  |  Target = dst_pheno_rifampicin  [IMPLEMENTED]
+  EMB:  Features = 36 genomic predictors  |  Target = dst_pheno_ethambutol
+  STR:  Features = 36 genomic predictors  |  Target = dst_pheno_streptomycin
+  PZA:  Features = 36 genomic predictors  |  Target = dst_pheno_pyrazinamide
+
+Valid label encoding for ALL antibiotics:
+  y = 1  →  DST label == 'R'  (Resistant)
+  y = 0  →  DST label == 'S'  (Sensitive)
+
+Invalid labels excluded for ALL antibiotics:
+  'not_tested'  — excluded (drug was not part of the DST panel)
+  'I'           — excluded (Intermediate, not classifiable as binary)
+  NaN           — excluded (no DST entry)
+
+========================================================================
+SECTION 2 — ELIGIBILITY CRITERIA AND VERIFIED COHORT SIZES
+========================================================================
+
+A condition is eligible for antibiotic AB IF AND ONLY IF:
+  [A] has_non_outlier_cxr == True             (CXR data exists and is not an outlier)
+  [B] genomic_available == True               (Genomic sequencing data exists)
+  [C] dst_pheno_<AB> in {'R', 'S'}            (Valid phenotypic DST for that antibiotic)
+  [D] CXR PNG file exists in cxr/ directory   (Image file physically present)
+  [E] Genomic features extractable            (In genomic_features.csv OR extractable)
+
+────────────────────────────────────────────────────────────────────────
+VERIFIED COHORT SIZES (from actual data inspection):
+────────────────────────────────────────────────────────────────────────
+
+ANTIBIOTIC | Eligible Conditions | Unique Patients | Resistant | Sensitive | CXR PNG Present | In genomic_features.csv
+-----------|---------------------|-----------------|-----------|-----------|-----------------|------------------------
+INH        | 2,251 (usable)      | ~2,250          | ~1,257    | ~994      | 2,251 of 2,253  | 2,251 of 2,253
+RIF        | 2,284 (COMPLETE)    | 2,283           | 1,184     | 1,100     | 2,284 of 2,284  | 2,284 of 2,284
+EMB        | 2,172               | 2,171           | 769       | 1,403     | 2,172 of 2,172  | 2,172 of 2,172
+STR        | 970                 | 969             | 604       | 366       | 970  of 970     | 970  of 970
+PZA        | 906 (usable)        | 906             | ~391      | ~515      | 906 of 936      | 906 of 936
+
+IMPORTANT NOTES ON EXACT NUMBERS:
+
+  INH — 2 conditions have valid INH DST + CXR flag + Genomics flag in master_cohort.csv
+  but do NOT have a CXR PNG file on disk and are NOT in genomic_features.csv.
+  These 2 conditions have dst_pheno_rifampicin = 'not_tested', so they were also
+  excluded from the current RIF pipeline.
+  Affected condition_ids:
+    - 5a5b48a6-584d-48ea-9f91-e338c286b744
+    - 75c1a06a-e9cc-4b90-882f-97811f3be840
+  DECISION: These 2 conditions are EXCLUDED from the INH cohort.
+  Usable INH cohort = 2,251 conditions (not 2,253).
+
+  PZA — 30 conditions have valid PZA DST + CXR flag + Genomics flag in master_cohort.csv
+  but have dst_pheno_rifampicin = 'not_tested', so they were EXCLUDED from
+  genomic_features.csv (which was built for the RIF pipeline only).
+  CRITICALLY: These 30 conditions also do NOT have CXR PNG files on disk.
+  This means the CXR images for these 30 conditions were not extracted.
+  DECISION: The usable PZA cohort is LIMITED TO 906 conditions.
+  The 30 missing conditions require both genomic feature extraction AND CXR
+  image extraction before they can be used. These are deferred to a later phase.
+  Usable PZA cohort = 906 conditions (not 936).
+
+  RIF — Confirmed complete. All 2,284 conditions have:
+    ✓ CXR PNG on disk
+    ✓ Genomic features in genomic_features.csv
+    ✓ Valid DST label
+    ✓ Split assignment in splits.csv
+
+========================================================================
+SECTION 3 — SPLIT STRATEGY (RESOLVED INCONSISTENCY)
+========================================================================
+
+3.1 EXISTING RIFAMPICIN SPLIT — FROZEN, DO NOT MODIFY
+   File: datasets/processed/splits.csv
+   Verified split distribution:
+     Train:      1,598 conditions (70.0%) | 1,597 unique patients | R=849, S=749
+     Validation: 229 conditions  (10.0%) | 229 unique patients   | R=117, S=112
+     Test:       457 conditions  (20.0%) | 457 unique patients    | R=218, S=239
+   Confirmed: ZERO cross-split patient overlap
+   Actual ratios: 70/10/20 (not 70/15/15)
+
+3.2 SPLIT STRATEGY ANALYSIS FOR NEW ANTIBIOTICS
+
+   OPTION A: 70/10/20 (same as current RIF split)
+   Advantages:
+     - Consistent with the existing Rifampicin experiment
+     - Larger test set (20%) allows more reliable final metric estimation
+     - Better statistical power for test-set comparison across antibiotics
+     - Cross-experiment comparability is maintained
+   Disadvantage:
+     - Smaller validation set (10%) for STR (970 × 10% = ~97 samples)
+     - For STR/PZA, 97-sample validation may cause noisy early stopping
+
+   OPTION B: 70/15/15 (equal val/test split)
+   Advantages:
+     - Larger validation set helps hyperparameter tuning for smaller cohorts
+     - Especially beneficial for STR (~145 val) and PZA (~136 val)
+   Disadvantages:
+     - Inconsistency with the existing Rifampicin 70/10/20 split
+     - Smaller test set (15%) reduces reliability of final reported metrics
+     - Test-set metrics for new antibiotics are not directly comparable to RIF
+
+   DECISION: Use 70/10/20 for ALL new antibiotic models.
+   Rationale: Cross-experiment consistency is more important than slightly
+   larger validation sets. The STR validation set (~97 samples) is still
+   sufficient for early stopping and hyperparameter selection with XGBoost.
+   The 20% test set gives better final metric reliability for the research paper.
+
+3.3 SPLIT CONSTRUCTION STRATEGY FOR NEW ANTIBIOTICS
+
+   Master rule: Use the PATIENT IDs from splits.csv as the primary reference.
+   Since INH/RIF/EMB share ~97% of patients, this ensures that the same patient
+   is always in the SAME split across all antibiotic models.
+
+   Procedure (design — not implemented):
+   Step 1: Load splits.csv (which defines patient-level assignments for all 2,283 RIF patients)
+   Step 2: For each antibiotic AB:
+     a. Load the full eligibility set for AB (CXR + Genomics + AB DST valid)
+     b. For conditions whose patient_id IS in splits.csv → inherit that split assignment
+     c. For conditions whose patient_id is NOT in splits.csv:
+        (Only relevant for PZA: 0 such patients after restricting to 906 usable)
+        → Assign to train/val/test using stratified patient-level split at 70/10/20
+     c. Drop conditions with invalid AB DST from the inherited split assignments
+   Step 3: Verify: zero cross-split patient overlap per antibiotic
+
+   Result: INH/RIF/EMB splits are perfectly patient-consistent.
+   For STR/PZA: subsets of the master patient split. Any patient tested for STR
+   but in the RIF test set will also be in the STR test set. This is correct behavior.
+
+   New split CSV files to be created (design — not yet created):
+     datasets/processed/splits_inh.csv     (2,251 rows)
+     datasets/processed/splits_emb.csv     (2,172 rows)
+     datasets/processed/splits_str.csv     (970 rows)
+     datasets/processed/splits_pza.csv     (906 rows)
+     datasets/processed/splits.csv         ← RIF, ALREADY EXISTS, DO NOT MODIFY
+
+   Each split CSV will contain columns: condition_id, patient_id, split, dst_pheno_<AB>
+
+========================================================================
+SECTION 4 — MODEL COUNT AND ARTIFACT INVENTORY
+========================================================================
+
+4.1 ALREADY IMPLEMENTED — RIFAMPICIN (3 MODELS, FROZEN)
+   Model A (CXR):     backend/models/checkpoints/exp01_resnet18_best.pt
+   Model B (Genomic): backend/models/checkpoints/exp02a_xgboost_best.json
+                      backend/models/checkpoints/exp02a_scaler.joblib
+   Model C (Fusion):  backend/models/checkpoints/exp03a_late_fusion_meta.joblib
+   These 3 model files are COMPLETE. Do NOT retrain or overwrite.
+
+4.2 NEW MODELS REQUIRED — 12 TRAINING RUNS (4 antibiotics × 3 model types)
+
+   INH (3 new models):
+     INH-A: ResNet-18 CXR model trained on dst_pheno_isoniazid
+     INH-B: XGBoost genomic model trained on dst_pheno_isoniazid
+     INH-C: LogisticRegression late fusion meta-learner for INH
+
+   EMB (3 new models):
+     EMB-A: ResNet-18 CXR model trained on dst_pheno_ethambutol
+     EMB-B: XGBoost genomic model trained on dst_pheno_ethambutol
+     EMB-C: LogisticRegression late fusion meta-learner for EMB
+
+   STR (3 new models):
+     STR-A: ResNet-18 CXR model trained on dst_pheno_streptomycin
+     STR-B: XGBoost genomic model trained on dst_pheno_streptomycin
+     STR-C: LogisticRegression late fusion meta-learner for STR
+
+   PZA (3 new models):
+     PZA-A: ResNet-18 CXR model trained on dst_pheno_pyrazinamide
+     PZA-B: XGBoost genomic model trained on dst_pheno_pyrazinamide
+     PZA-C: LogisticRegression late fusion meta-learner for PZA
+
+4.3 TOTAL MODEL ARTIFACT COUNT
+
+   Existing (frozen): 3 model files (RIF)
+   New (to train):    12 model files (INH×3, EMB×3, STR×3, PZA×3)
+   ─────────────────────────────────────────
+   TOTAL SYSTEM:      5 antibiotics × 3 model types = 15 model artifacts
+
+4.4 PLANNED ARTIFACT NAMING CONVENTION (design — not yet created)
+   CXR models:       exp01_resnet18_{ab}_best.pt        (rif: already exists without suffix)
+   XGBoost models:   exp02a_xgboost_{ab}_best.json       (rif: already exists without suffix)
+   Scalers:          exp02a_scaler_{ab}.joblib            (rif: already exists without suffix)
+   Fusion models:    exp03a_late_fusion_{ab}.joblib       (rif: already exists without suffix)
+   Where {ab} ∈ {inh, emb, str, pza}
+
+========================================================================
+SECTION 5 — CXR IMAGE COVERAGE (VERIFIED FROM ACTUAL DISK)
+========================================================================
+
+5.1 WHAT EXISTS ON DISK
+   Directory: datasets/processed/cxr/
+   Total PNG files present: 2,284
+   All 2,284 match condition_ids in the Rifampicin cohort (splits.csv)
+
+5.2 PER-ANTIBIOTIC CXR COVERAGE (verified by cross-referencing disk files)
+
+   INH: 2,251 of 2,253 eligible conditions have CXR PNG files.
+        2 conditions (missing CXR PNG) are excluded → usable INH cohort = 2,251.
+
+   RIF: 2,284 of 2,284 conditions have CXR PNG files.
+        Complete. Already implemented.
+
+   EMB: 2,172 of 2,172 conditions have CXR PNG files.
+        Complete coverage. No gaps.
+
+   STR: 970 of 970 conditions have CXR PNG files.
+        Complete coverage. No gaps.
+
+   PZA: 906 of 936 eligible conditions have CXR PNG files.
+        30 conditions (with PZA DST but RIF=not_tested) have NO CXR PNG on disk.
+        These 30 are flagged has_non_outlier_cxr=True in master_cohort.csv but
+        the actual image was never extracted to the cxr/ directory.
+        DECISION: Usable PZA cohort = 906 conditions with confirmed CXR+Genomics+PZA DST.
+        The 30 missing CXR images require DICOM-to-PNG re-extraction in a later phase.
+
+5.3 CXR FORMAT AND PREPROCESSING (unchanged from EXP-01)
+   Format:         PNG, named {condition_id}.png
+   Resize:         224×224 at training/inference time (within the DataLoader)
+   Normalization:  ImageNet statistics (mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225])
+   No new CXR preprocessing is required for INH, RIF, EMB, or STR.
+   PZA requires CXR extraction for 30 conditions in a later phase (deferred).
+
+========================================================================
+SECTION 6 — PZA DATA COVERAGE (FULL CLARIFICATION)
+========================================================================
+
+6.1 THREE SEPARATE AVAILABILITY FLAGS
+   The three data modalities are INDEPENDENTLY checked. A condition must satisfy ALL THREE:
+
+   CXR availability:
+     Flag: has_non_outlier_cxr == True in master_cohort.csv
+     File: PNG exists in datasets/processed/cxr/{condition_id}.png
+     Status for PZA usable cohort: 906/906 have has_non_outlier_cxr=True AND PNG on disk
+
+   Genomic feature availability:
+     Flag: genomic_available == True in master_cohort.csv
+     File: condition_id present in datasets/processed/genomic_features.csv
+     Status for PZA usable cohort: 906/906 are in genomic_features.csv
+     The 30 excluded conditions have genomic_available=True in master_cohort.csv
+     but were never included in genomic_features.csv (which requires RIF DST as a
+     pre-filter for the current pipeline). Their raw genomic data exists in
+     master_cohort.csv columns (lineage, mutation genes) but needs feature extraction.
+
+   PZA DST availability:
+     Column: dst_pheno_pyrazinamide in {'R', 'S'}
+     Status for usable cohort: 906 with valid R/S AND CXR PNG AND genomic features
+     The 30 excluded conditions have valid PZA DST but lack CXR PNG files.
+
+6.2 WHY RIFAMPICIN DST IS NOT A REQUIREMENT FOR PZA
+   The current genomic_features.csv was built with the Rifampicin pipeline,
+   which required dst_pheno_rifampicin in {'R', 'S'} as a pre-filter.
+   For the PZA model, this constraint does NOT apply.
+   The PZA feature extraction pipeline must filter only by:
+     has_non_outlier_cxr == True
+     genomic_available == True
+     dst_pheno_pyrazinamide in {'R', 'S'}
+     CXR PNG file exists on disk
+
+6.3 PZA USABLE COHORT SUMMARY
+   Usable PZA cohort: 906 conditions, 906 unique patients
+   R (Pyrazinamide Resistant): ~391
+   S (Pyrazinamide Sensitive): ~515
+   All 906 have: CXR PNG confirmed on disk + in genomic_features.csv + valid PZA DST
+   Deferred: 30 additional PZA conditions (need DICOM→PNG extraction + feature extraction)
+
+========================================================================
+SECTION 7 — VERIFIED RIFAMPICIN BASELINE METRICS (AUTHORITATIVE)
+========================================================================
+
+Source: datasets/processed/final_results_consolidated_report_verified.txt
+These are the FROZEN reference metrics for the Rifampicin-specific system.
+Do NOT approximate or round these values. Use them exactly as stated below.
+
+   Experiment                         | ROC-AUC | PR-AUC | Accuracy | Bal. Acc | Sensitivity | Specificity | F1
+   -----------------------------------|---------|--------|----------|----------|-------------|-------------|-------
+   EXP-01: CXR Only (ResNet-18)       | 0.7589  | 0.7371 | 0.6608   | 0.6655   | 0.7661      | 0.5649      | 0.6830
+   EXP-02A: Raw Genomics (XGBoost)    | 0.9623  | 0.9470 | 0.9628   | 0.9622   | 0.9495      | 0.9749      | 0.9606
+   EXP-02B: WGS Benchmark (XGBoost)   | 0.9607  | 0.9456 | 0.9628   | 0.9622   | 0.9495      | 0.9749      | 0.9606
+   EXP-03A: Late Fusion (CXR+Genomics)| 0.9481  | 0.9394 | 0.8928   | 0.8931   | 0.8991      | 0.8870      | 0.8889
+
+Confusion matrices (test set, 457 conditions):
+   EXP-01 CXR Only:           TN=135  FP=104  FN=51   TP=167
+   EXP-02A Raw Genomics:      TN=233  FP=6    FN=11   TP=207
+   EXP-02B WGS Benchmark:     TN=233  FP=6    FN=11   TP=207
+   EXP-03A Late Fusion:       TN=212  FP=27   FN=22   TP=196
+
+These metrics serve as the baseline reference for the new multi-antibiotic system.
+Expected behavior: INH/EMB genomic models should perform similarly to or above EXP-02A
+(because those antibiotics also have well-characterized resistance gene mutations in the
+feature matrix). STR/PZA genomic models may have lower performance due to smaller cohorts.
+
+========================================================================
+SECTION 8 — PER-ANTIBIOTIC COHORT AND MODEL DESIGN
+========================================================================
+
+────────────────────────────────────────────────────────────────────────
+8A — ISONIAZID (INH)
+────────────────────────────────────────────────────────────────────────
+Target column:              dst_pheno_isoniazid
+Target encoding:            R → y=1 (Resistant), S → y=0 (Sensitive)
+Excluded labels:            'not_tested' (170), 'I' (0 in CXR+GEN subset), NaN (2)
+Usable CXR+GEN+DST cohort: 2,251 conditions, ~2,250 unique patients
+Class distribution:         R~1,257 (55.9%), S~994 (44.1%)
+Class imbalance ratio:      1.26:1 — mild, no special weighting required
+Primary resistance genes:   mut_gene_katg (primary), mut_gene_inha, mut_gene_fabg1, mut_gene_ahpc
+
+Proposed splits (70/10/20, patient-level, inherited from RIF splits):
+  Train:      ~1,575 conditions (~70%)
+  Validation: ~225 conditions  (~10%)
+  Test:       ~451 conditions  (~20%)
+
+Model A (CXR ResNet-18):
+  Input: 224×224 PNG CXR image
+  Output: Sigmoid probability P(INH Resistant)
+  Change from EXP-01: target column → dst_pheno_isoniazid
+  Initialization: ImageNet pretrained weights (or transfer from RIF ResNet-18)
+
+Model B (XGBoost Genomic):
+  Input: 36-feature standardized vector
+  Output: Probability P(INH Resistant)
+  Change from EXP-02A: target column → dst_pheno_isoniazid
+  Scaler: Fit NEW StandardScaler on INH training split only
+
+Model C (Logistic Regression Fusion):
+  Input: [logit(cxr_prob_inh), logit(genomics_prob_inh)]
+  Output: Fusion probability P(INH Resistant)
+  Change from EXP-03A: reads INH-specific prediction CSVs
+
+────────────────────────────────────────────────────────────────────────
+8B — RIFAMPICIN (RIF) — ALREADY COMPLETE
+────────────────────────────────────────────────────────────────────────
+Target column:              dst_pheno_rifampicin
+Usable cohort:              2,284 conditions, 2,283 unique patients (CONFIRMED)
+Verified metrics:           EXP-03A Fusion ROC-AUC = 0.9481 (see Section 7)
+Status:                     FROZEN. Do NOT retrain. Do NOT modify.
+Split file:                 datasets/processed/splits.csv — DO NOT MODIFY.
+
+────────────────────────────────────────────────────────────────────────
+8C — ETHAMBUTOL (EMB)
+────────────────────────────────────────────────────────────────────────
+Target column:              dst_pheno_ethambutol
+Target encoding:            R → y=1 (Resistant), S → y=0 (Sensitive)
+Excluded labels:            'not_tested' (248), 'I' (5), NaN (2)
+Usable CXR+GEN+DST cohort: 2,172 conditions, 2,171 unique patients
+Class distribution:         R=769 (35.4%), S=1,403 (64.6%)
+Class imbalance ratio:      1.82:1 — MODERATE IMBALANCE
+
+Class imbalance mitigation (design — not implemented):
+  XGBoost: scale_pos_weight = 1403 / 769 = 1.82 (corrects for imbalance)
+  ResNet-18: pos_weight argument in BCEWithLogitsLoss = 1403/769 = 1.82
+  Primary metric: PR-AUC (more informative than ROC-AUC for imbalanced classes)
+
+Primary resistance genes:   mut_gene_embb (primary), mut_gene_emba, mut_gene_tlya
+
+Clinical note: EMB resistance is not typically visible on CXR. The CXR model for EMB
+may achieve near-random performance. If CXR ROC-AUC < 0.55 for EMB on the test set,
+the CXR branch should be considered an unreliable contributor to the EMB fusion model.
+
+Proposed splits (70/10/20, patient-level, inherited from RIF splits):
+  Train:      ~1,520 conditions
+  Validation: ~217 conditions
+  Test:       ~435 conditions
+
+────────────────────────────────────────────────────────────────────────
+8D — STREPTOMYCIN (STR)
+────────────────────────────────────────────────────────────────────────
+Target column:              dst_pheno_streptomycin
+Target encoding:            R → y=1 (Resistant), S → y=0 (Sensitive)
+Excluded labels:            'not_tested' (1,453 — 60% of CXR+GEN subset), 'I' (4), NaN (2)
+Usable CXR+GEN+DST cohort: 970 conditions, 969 unique patients
+Class distribution:         R=604 (62.3%), S=366 (37.7%)
+Class imbalance ratio:      1.65:1 — moderate
+
+Class imbalance mitigation:
+  XGBoost: scale_pos_weight = 366 / 604 = 0.61
+  (Note: inverted because the MINORITY class here is Sensitive, not Resistant)
+  Alternatively, just use default and rely on balanced_accuracy as metric.
+
+Primary resistance genes:   mut_gene_rpsl (primary), mut_gene_gid
+
+Important: 60% of the CXR+GEN population was NOT tested for STR.
+This is expected clinical practice — STR testing is performed mainly for
+patients already suspected of MDR-TB. The STR cohort is therefore a
+biased subset of MDR-TB-suspected patients, which must be noted in interpretation.
+
+Proposed splits (70/10/20, patient-level, inherited from RIF splits):
+  Train:      ~679 conditions
+  Validation: ~97 conditions
+  Test:       ~194 conditions
+
+ResNet-18 note: ~679 training images is smaller than the RIF cohort (1,598).
+Stronger augmentation is recommended (design recommendation, not implemented):
+  RandomCrop after padding, more aggressive ColorJitter, increased rotation range.
+
+────────────────────────────────────────────────────────────────────────
+8E — PYRAZINAMIDE (PZA)
+────────────────────────────────────────────────────────────────────────
+Target column:              dst_pheno_pyrazinamide
+Target encoding:            R → y=1 (Resistant), S → y=0 (Sensitive)
+Excluded labels:            'not_tested' (1,487), 'I' (2), NaN (2)
+Usable CXR+GEN+DST cohort: 906 conditions, 906 unique patients (NO multi-condition patients)
+Class distribution:         ~R=391 (43.2%), ~S=515 (56.8%)
+Class imbalance ratio:      1.32:1 — mild, acceptable
+
+Usable vs theoretical:
+  Theoretical eligible (CXR flag + genomics flag + PZA DST): 936 conditions
+  Actual usable (confirmed CXR PNG on disk + in genomic_features.csv): 906 conditions
+  Excluded (no CXR PNG + not in genomic_features.csv): 30 conditions
+  Reason for 30 exclusions: These 30 have dst_pheno_rifampicin='not_tested' so they
+    were excluded from the existing RIF-focused CXR extraction and feature pipeline.
+    Their CXR images were never extracted from DICOM. Deferred to a later phase.
+
+Primary resistance genes:   mut_gene_pnca (sole validated PZA resistance gene in the 36-feature set)
+
+Proposed splits (70/10/20, patient-level, inherited from RIF splits):
+  Note: ~806 of 906 PZA patients are in splits.csv; ~100 PZA patients are not.
+  For the ~100 patients not in splits.csv, apply patient-level stratified split
+  at 70/10/20 independently, then merge into the PZA split CSV.
+  Train:      ~634 conditions
+  Validation: ~90 conditions
+  Test:       ~182 conditions
+
+========================================================================
+SECTION 9 — INFERENCE DESIGN
+========================================================================
+
+9.1 INFERENCE FLOW (for a new patient — design, not implemented)
+
+  INPUTS:
+    - One CXR PNG image (224×224 after preprocessing)
+    - 36-element genomic feature vector (from same feature extraction pipeline)
+
+  For each AB in {INH, RIF, EMB, STR, PZA}:
+    Step 1 — CXR model:
+       logit_cxr_AB = ResNet18_AB.forward(cxr_image)           ← raw logit
+       prob_cxr_AB  = Sigmoid(logit_cxr_AB)                    ← probability [0,1]
+
+    Step 2 — Genomic model:
+       gen_scaled_AB = StandardScaler_AB.transform(gen_vector)
+       prob_gen_AB   = XGBoost_AB.predict_proba(gen_scaled_AB)[1]  ← probability [0,1]
+
+    Step 3 — Fusion:
+       logit_gen_AB  = log(prob_gen_AB / (1 - prob_gen_AB))    ← logit conversion
+       logit_cxr_val = log(prob_cxr_AB / (1 - prob_cxr_AB))   ← logit conversion
+       fusion_prob_AB = LogReg_AB.predict_proba([[logit_cxr_val, logit_gen_AB]])[1]
+
+  OUTPUTS (all five, always):
+    resistance_probs = {
+      'Isoniazid':    fusion_prob_INH,
+      'Rifampicin':   fusion_prob_RIF,
+      'Ethambutol':   fusion_prob_EMB,
+      'Streptomycin': fusion_prob_STR,
+      'Pyrazinamide': fusion_prob_PZA,
+    }
+
+  RANKING (display only):
+    highest_risk = max(resistance_probs, key=resistance_probs.get)
+    This is NOT a training objective. It is only used for UI display.
+
+9.2 DISPLAY RULES
+  - All 5 probabilities are always shown (no suppression of any antibiotic)
+  - Probabilities > 0.5 are marked as "predicted resistant"
+  - Probabilities <= 0.5 are marked as "predicted sensitive"
+  - The highest probability antibiotic is highlighted as "highest predicted risk"
+  - A patient may be simultaneously predicted resistant to multiple antibiotics
+    (MDR-TB/XDR-TB pattern). This is clinically valid and must not be suppressed.
+  - Display includes: "Research/decision-support visualization only.
+    This system is not a clinical diagnostic tool."
+
+9.3 EXAMPLE OUTPUT (hypothetical inference example)
+  Isoniazid     0.91  ██████████████████░░ [RESISTANT]  ← highest risk
+  Rifampicin    0.82  ████████████████░░░░ [RESISTANT]
+  Streptomycin  0.67  █████████████░░░░░░░ [RESISTANT]
+  Ethambutol    0.35  ███████░░░░░░░░░░░░░ [SENSITIVE]
+  Pyrazinamide  0.28  █████░░░░░░░░░░░░░░░ [SENSITIVE]
+
+  Highest predicted resistance: Isoniazid (0.91)
+  NOTE: This patient shows predicted resistance to 3 of 5 antibiotics —
+  consistent with a possible MDR-TB pattern. Confirm with laboratory DST.
+
+========================================================================
+SECTION 10 — EVALUATION FRAMEWORK FOR NEW MODELS
+========================================================================
+
+10.1 METRICS (identical to current RIF evaluation — use same compute_metrics() function)
+  Primary:     ROC-AUC
+  Secondary:   PR-AUC (especially important for EMB with 1.82:1 imbalance)
+  Clinical:    Sensitivity, Specificity, Precision, F1, Balanced Accuracy
+  Count:       TP, FP, TN, FN
+
+10.2 COMPARISON TABLE (to be filled after training)
+  ─────────────────────────────────────────────────────────────────────────────────
+  Antibiotic | CXR ROC-AUC | Genomic ROC-AUC | Fusion ROC-AUC | Sensitivity | Specificity
+  ─────────────────────────────────────────────────────────────────────────────────
+  INH        |     TBD     |       TBD       |      TBD       |    TBD      |    TBD
+  RIF        |   0.7589    |     0.9623      |    0.9481      |   0.9495    |   0.9749    [DONE]
+  EMB        |     TBD     |       TBD       |      TBD       |    TBD      |    TBD
+  STR        |     TBD     |       TBD       |      TBD       |    TBD      |    TBD
+  PZA        |     TBD     |       TBD       |      TBD       |    TBD      |    TBD
+  ─────────────────────────────────────────────────────────────────────────────────
+
+10.3 EXPECTED PERFORMANCE (hypothesis — not verified until trained)
+  INH genomic model: Likely high (~0.90+ ROC-AUC) — katg/inha are well-characterized
+  EMB genomic model: Moderate (~0.80-0.90) — embb is validated but less penetrant
+  STR genomic model: Moderate (~0.75-0.85) — smaller cohort, rpsl/gid markers
+  PZA genomic model: Variable — pnca is the only PZA gene in features; may be limited
+  CXR models (all non-RIF): Expected lower performance than RIF CXR (0.7589)
+                              because drug-specific resistance is not CXR-visible
+
+========================================================================
+SECTION 11 — WHAT IS REUSED vs WHAT IS NEW
+========================================================================
+
+COMPONENT                             | STATUS      | ACTION
+--------------------------------------|-------------|------------------------------------------
+36 genomic predictor columns          | REUSE       | Identical feature set for all 5 antibiotics
+2,284 CXR PNG image files             | REUSE       | Same images for INH/RIF/EMB/STR
+genomic_features.csv (906 rows used)  | REUSE       | Source for INH/RIF/EMB/STR/PZA(906)
+splits.csv (RIF splits)               | FROZEN      | DO NOT MODIFY — use as base for derivation
+train_exp01_cxr.py (architecture)     | REUSE       | Only change: target column name
+train_exp02_genomics.py (architecture)| REUSE       | Only change: target column + scaler name
+train_exp03_multimodal.py EXP-03A     | REUSE       | Only change: input prediction CSV paths
+XGBoost hyperparameter grid           | REUSE       | Same param_grid from EXP-02A
+compute_metrics() function            | REUSE       | Identical for all experiments
+SHAP TreeExplainer code               | REUSE       | Change model reference per antibiotic
+Grad-CAM code                         | REUSE       | Change model reference per antibiotic
+exp01_resnet18_best.pt (RIF model)    | FROZEN      | May use as init weights for new CXR models
+exp02a_xgboost_best.json (RIF model)  | FROZEN      | DO NOT overwrite
+exp02a_scaler.joblib (RIF scaler)     | FROZEN      | New scalers created per antibiotic
+exp03a_late_fusion_meta.joblib (RIF)  | FROZEN      | DO NOT overwrite
+All model_predictions/*.csv for RIF   | FROZEN      | New prediction CSVs per antibiotic
+
+NEW FILES TO CREATE (design — not yet created):
+  datasets/processed/splits_inh.csv
+  datasets/processed/splits_emb.csv
+  datasets/processed/splits_str.csv
+  datasets/processed/splits_pza.csv
+  datasets/processed/genomic_features_inh.csv  (filter + target column added)
+  datasets/processed/genomic_features_emb.csv
+  datasets/processed/genomic_features_str.csv
+  datasets/processed/genomic_features_pza.csv  (906 rows from gf + target)
+  backend/models/checkpoints/exp01_resnet18_inh_best.pt      (after training)
+  backend/models/checkpoints/exp01_resnet18_emb_best.pt      (after training)
+  backend/models/checkpoints/exp01_resnet18_str_best.pt      (after training)
+  backend/models/checkpoints/exp01_resnet18_pza_best.pt      (after training)
+  backend/models/checkpoints/exp02a_xgboost_inh_best.json    (after training)
+  backend/models/checkpoints/exp02a_xgboost_emb_best.json    (after training)
+  backend/models/checkpoints/exp02a_xgboost_str_best.json    (after training)
+  backend/models/checkpoints/exp02a_xgboost_pza_best.json    (after training)
+  backend/models/checkpoints/exp02a_scaler_inh.joblib        (after training)
+  backend/models/checkpoints/exp02a_scaler_emb.joblib        (after training)
+  backend/models/checkpoints/exp02a_scaler_str.joblib        (after training)
+  backend/models/checkpoints/exp02a_scaler_pza.joblib        (after training)
+  backend/models/checkpoints/exp03a_late_fusion_inh.joblib   (after training)
+  backend/models/checkpoints/exp03a_late_fusion_emb.joblib   (after training)
+  backend/models/checkpoints/exp03a_late_fusion_str.joblib   (after training)
+  backend/models/checkpoints/exp03a_late_fusion_pza.joblib   (after training)
+
+========================================================================
+SECTION 12 — CURRENT IMPLEMENTED SYSTEM vs NEW MULTI-ANTIBIOTIC SYSTEM
+========================================================================
+
+────────────────────────────────────────────────────────────────────────
+CURRENT IMPLEMENTED SYSTEM — RIFAMPICIN-SPECIFIC
+────────────────────────────────────────────────────────────────────────
+Status:              COMPLETE AND FROZEN
+Input:               CXR image + 36 genomic features
+Target:              dst_pheno_rifampicin ONLY (hard-coded in all scripts)
+Models:              3 trained artifacts (ResNet-18, XGBoost, LogReg fusion)
+Output:              1 probability = P(Rifampicin Resistant)
+Antibiotic scope:    Rifampicin only
+Proxy usage:         None (RIF is not used as proxy for other antibiotics)
+Multi-drug support:  NOT POSSIBLE — single output neuron/node
+Cohort:              2,284 conditions, 2,283 unique patients
+Split:               70/10/20 patient-level (splits.csv)
+Verified test AUC:   EXP-01=0.7589, EXP-02A=0.9623, EXP-03A=0.9481
+
+────────────────────────────────────────────────────────────────────────
+NEW MULTI-ANTIBIOTIC SYSTEM — DESIGN ONLY, NOT YET TRAINED
+────────────────────────────────────────────────────────────────────────
+Status:              DESIGN COMPLETE — TRAINING NOT STARTED
+Input:               Same CXR image + same 36 genomic features
+Target:              5 SEPARATE binary targets, one per antibiotic (never shared)
+Models:              5×3 = 15 model artifacts total (3 already done for RIF)
+Output:              5 INDEPENDENT probabilities, one per antibiotic
+Antibiotic scope:    INH, RIF, EMB, STR, PZA
+Proxy usage:         None — each antibiotic is predicted independently
+Multi-drug support:  YES — all 5 probabilities shown; patient can be resistant to all
+Cohort:              Per antibiotic (INH:2,251 | RIF:2,284 | EMB:2,172 | STR:970 | PZA:906)
+Split:               70/10/20 patient-level, inherited from RIF master split
+Expected test AUC:   TBD (to be filled after training)
+
+Key differences (current → new):
+  1 target     → 5 independent targets (one per antibiotic)
+  1 CXR model  → 5 CXR models
+  1 XGBoost    → 5 XGBoost models
+  1 LogReg     → 5 LogReg fusion models
+  1 scaler     → 5 scalers
+  1 split CSV  → 5 split CSVs (patient-consistent)
+  1 output     → 5 independent outputs
+  Cannot detect MDR-TB  → Can detect MDR-TB pattern (multiple antibiotics ≥ 0.5)
+
+Inference output format (design):
+  {
+    'Isoniazid':    fusion_prob_INH,    ← independent Sigmoid, not Softmax
+    'Rifampicin':   fusion_prob_RIF,
+    'Ethambutol':   fusion_prob_EMB,
+    'Streptomycin': fusion_prob_STR,
+    'Pyrazinamide': fusion_prob_PZA,
+    'highest_risk': argmax of above     ← DISPLAY ONLY, not a training objective
+  }
+
+========================================================================
+NO TRAINING WAS PERFORMED.
+NO DATASETS WERE MODIFIED.
+NO EXISTING MODELS WERE MODIFIED.
+========================================================================

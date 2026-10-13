@@ -1,0 +1,100 @@
+2026-09-29 21:00:36,972 [INFO] ======================================================================
+2026-09-29 21:00:36,972 [INFO] STR MODEL A: CXR RESNET-18 FULL PRODUCTION TRAINING
+2026-09-29 21:00:36,972 [INFO] ======================================================================
+2026-09-29 21:00:36,984 [INFO] Train rows: 680, Val rows: 110, Test rows: 180
+2026-09-29 21:00:37,002 [INFO] Verified 45 protected artifacts before training.
+2026-09-29 21:00:37,002 [INFO] 
+--- STARTING 5-FOLD PATIENT-LEVEL OOF GENERATION ---
+2026-09-29 21:00:37,097 [INFO] 
+--- FOLD 1 / 5 ---
+2026-09-29 21:00:37,197 [INFO] Inner Train: 434, Inner Val: 109, Outer Holdout: 137
+2026-09-29 21:01:01,769 [INFO] Fold 1 Epoch 1: Tr Loss=0.6850, Val Loss=0.6671, Val AUC=0.6446
+2026-09-29 21:01:26,146 [INFO] Fold 1 Epoch 2: Tr Loss=0.6108, Val Loss=0.6301, Val AUC=0.6772
+2026-09-29 21:01:48,719 [INFO] Fold 1 Epoch 3: Tr Loss=0.5513, Val Loss=0.5841, Val AUC=0.7500
+2026-09-29 21:02:12,570 [INFO] Fold 1 Epoch 4: Tr Loss=0.4790, Val Loss=0.6397, Val AUC=0.6996
+2026-09-29 21:02:34,442 [INFO] Fold 1 Epoch 5: Tr Loss=0.3889, Val Loss=0.7010, Val AUC=0.6674
+2026-09-29 21:02:58,425 [INFO] Fold 1 Epoch 6: Tr Loss=0.3243, Val Loss=0.7682, Val AUC=0.6616
+2026-09-29 21:02:58,425 [INFO] Early stopping triggered for Fold 1 at epoch 6.
+2026-09-29 21:03:00,897 [INFO] Fold 1 finished. Best Inner Val AUC: 0.7500 (Epoch 3), Holdout AUC: 0.5177
+2026-09-29 21:03:00,901 [INFO] 
+--- FOLD 2 / 5 ---
+2026-09-29 21:03:00,962 [INFO] Inner Train: 435, Inner Val: 109, Outer Holdout: 136
+2026-09-29 21:03:23,840 [INFO] Fold 2 Epoch 1: Tr Loss=0.6731, Val Loss=0.7561, Val AUC=0.5036
+2026-09-29 21:03:46,518 [INFO] Fold 2 Epoch 2: Tr Loss=0.5605, Val Loss=0.7902, Val AUC=0.4953
+2026-09-29 21:04:09,998 [INFO] Fold 2 Epoch 3: Tr Loss=0.4966, Val Loss=0.7705, Val AUC=0.5659
+2026-09-29 21:04:32,490 [INFO] Fold 2 Epoch 4: Tr Loss=0.4535, Val Loss=0.7369, Val AUC=0.5841
+2026-09-29 21:04:56,695 [INFO] Fold 2 Epoch 5: Tr Loss=0.3675, Val Loss=0.7921, Val AUC=0.6167
+2026-09-29 21:05:18,070 [INFO] Fold 2 Epoch 6: Tr Loss=0.2973, Val Loss=0.8412, Val AUC=0.5801
+2026-09-29 21:05:59,204 [INFO] Fold 2 Epoch 7: Tr Loss=0.2421, Val Loss=0.9851, Val AUC=0.6145
+2026-09-29 21:06:53,685 [INFO] Fold 2 Epoch 8: Tr Loss=0.2036, Val Loss=0.8181, Val AUC=0.6330
+2026-09-29 21:07:59,173 [INFO] Fold 2 Epoch 9: Tr Loss=0.1558, Val Loss=0.8995, Val AUC=0.6043
+2026-09-29 21:09:02,993 [INFO] Fold 2 Epoch 10: Tr Loss=0.1218, Val Loss=0.8498, Val AUC=0.6359
+2026-09-29 21:09:09,713 [INFO] Fold 2 finished. Best Inner Val AUC: 0.6359 (Epoch 10), Holdout AUC: 0.5985
+2026-09-29 21:09:09,713 [INFO] 
+--- FOLD 3 / 5 ---
+2026-09-29 21:09:09,929 [INFO] Inner Train: 436, Inner Val: 109, Outer Holdout: 135
+2026-09-29 21:10:11,744 [INFO] Fold 3 Epoch 1: Tr Loss=0.6819, Val Loss=0.7449, Val AUC=0.5447
+2026-09-29 21:11:11,016 [INFO] Fold 3 Epoch 2: Tr Loss=0.6029, Val Loss=0.7484, Val AUC=0.5761
+2026-09-29 21:12:12,807 [INFO] Fold 3 Epoch 3: Tr Loss=0.5081, Val Loss=0.7632, Val AUC=0.6110
+2026-09-29 21:13:16,262 [INFO] Fold 3 Epoch 4: Tr Loss=0.4706, Val Loss=0.8384, Val AUC=0.5458
+2026-09-29 21:14:06,427 [INFO] Fold 3 Epoch 5: Tr Loss=0.4032, Val Loss=0.9030, Val AUC=0.5465
+2026-09-29 21:14:57,372 [INFO] Fold 3 Epoch 6: Tr Loss=0.3242, Val Loss=0.7770, Val AUC=0.5899
+2026-09-29 21:14:57,372 [INFO] Early stopping triggered for Fold 3 at epoch 6.
+2026-09-29 21:15:02,897 [INFO] Fold 3 finished. Best Inner Val AUC: 0.6110 (Epoch 3), Holdout AUC: 0.6189
+2026-09-29 21:15:02,900 [INFO] 
+--- FOLD 4 / 5 ---
+2026-09-29 21:15:03,148 [INFO] Inner Train: 435, Inner Val: 109, Outer Holdout: 136
+2026-09-29 21:15:57,849 [INFO] Fold 4 Epoch 1: Tr Loss=0.6811, Val Loss=0.8792, Val AUC=0.5127
+2026-09-29 21:16:59,119 [INFO] Fold 4 Epoch 2: Tr Loss=0.5703, Val Loss=0.7934, Val AUC=0.5046
+2026-09-29 21:17:51,379 [INFO] Fold 4 Epoch 3: Tr Loss=0.5344, Val Loss=0.8430, Val AUC=0.5444
+2026-09-29 21:18:52,201 [INFO] Fold 4 Epoch 4: Tr Loss=0.4412, Val Loss=0.9358, Val AUC=0.5250
+2026-09-29 21:19:48,131 [INFO] Fold 4 Epoch 5: Tr Loss=0.3540, Val Loss=1.0953, Val AUC=0.5370
+2026-09-29 21:20:40,721 [INFO] Fold 4 Epoch 6: Tr Loss=0.2543, Val Loss=1.0022, Val AUC=0.5211
+2026-09-29 21:20:40,721 [INFO] Early stopping triggered for Fold 4 at epoch 6.
+2026-09-29 21:20:46,185 [INFO] Fold 4 finished. Best Inner Val AUC: 0.5444 (Epoch 3), Holdout AUC: 0.5649
+2026-09-29 21:20:46,185 [INFO] 
+--- FOLD 5 / 5 ---
+2026-09-29 21:20:46,389 [INFO] Inner Train: 435, Inner Val: 109, Outer Holdout: 136
+2026-09-29 21:21:26,321 [INFO] Fold 5 Epoch 1: Tr Loss=0.7313, Val Loss=0.6607, Val AUC=0.5864
+2026-09-29 21:21:47,887 [INFO] Fold 5 Epoch 2: Tr Loss=0.5856, Val Loss=0.6966, Val AUC=0.6732
+2026-09-29 21:22:11,865 [INFO] Fold 5 Epoch 3: Tr Loss=0.5031, Val Loss=0.6995, Val AUC=0.5768
+2026-09-29 21:22:33,159 [INFO] Fold 5 Epoch 4: Tr Loss=0.4016, Val Loss=0.8355, Val AUC=0.5438
+2026-09-29 21:22:56,419 [INFO] Fold 5 Epoch 5: Tr Loss=0.3513, Val Loss=0.8899, Val AUC=0.5194
+2026-09-29 21:22:56,419 [INFO] Early stopping triggered for Fold 5 at epoch 5.
+2026-09-29 21:22:58,714 [INFO] Fold 5 finished. Best Inner Val AUC: 0.6732 (Epoch 2), Holdout AUC: 0.5820
+2026-09-29 21:22:58,725 [INFO] 
+OOF completeness and integrity verified (680 / 680).
+2026-09-29 21:22:58,738 [INFO] OOF predictions saved to C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\str\str_cxr_oof_preds.csv
+2026-09-29 21:22:58,744 [INFO] Overall OOF ROC-AUC: 0.5724, PR-AUC: 0.6835
+2026-09-29 21:22:58,744 [INFO] 
+--- PRIMARY MODEL TRAINING ON GLOBAL STR TRAIN PARTITION ---
+2026-09-29 21:23:34,479 [INFO] Primary Epoch 1: Tr Loss=0.8308, Val Loss=0.7175, Val AUC=0.6425
+2026-09-29 21:24:14,351 [INFO] Primary Epoch 2: Tr Loss=0.6210, Val Loss=0.6311, Val AUC=0.6331
+2026-09-29 21:24:55,471 [INFO] Primary Epoch 3: Tr Loss=0.5794, Val Loss=0.6317, Val AUC=0.6733
+2026-09-29 21:25:34,566 [INFO] Primary Epoch 4: Tr Loss=0.5185, Val Loss=0.7073, Val AUC=0.5977
+2026-09-29 21:26:14,216 [INFO] Primary Epoch 5: Tr Loss=0.4743, Val Loss=0.7805, Val AUC=0.5641
+2026-09-29 21:26:50,097 [INFO] Primary Epoch 6: Tr Loss=0.3867, Val Loss=0.7532, Val AUC=0.5945
+2026-09-29 21:26:50,097 [INFO] Early stopping triggered for primary model.
+2026-09-29 21:26:56,430 [INFO] Saved primary validation predictions (110 rows) -> C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\str\str_cxr_primary_val_preds.csv
+2026-09-29 21:26:56,435 [INFO] Saved primary test predictions (180 rows) -> C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\str\str_cxr_primary_test_preds.csv
+2026-09-29 21:26:56,436 [INFO] 
+--- FINAL TEST EVALUATION ---
+2026-09-29 21:26:56,447 [INFO] roc_auc: 0.6376
+2026-09-29 21:26:56,447 [INFO] pr_auc: 0.7280
+2026-09-29 21:26:56,447 [INFO] sensitivity: 0.8585
+2026-09-29 21:26:56,447 [INFO] specificity: 0.2297
+2026-09-29 21:26:56,448 [INFO] precision: 0.6149
+2026-09-29 21:26:56,448 [INFO] f1: 0.7165
+2026-09-29 21:26:56,448 [INFO] balanced_accuracy: 0.5441
+2026-09-29 21:26:56,448 [INFO] accuracy: 0.6000
+2026-09-29 21:26:56,448 [INFO] brier: 0.2459
+2026-09-29 21:26:56,448 [INFO] log_loss: 0.6906
+2026-09-29 21:26:56,448 [INFO] tp: 91
+2026-09-29 21:26:56,448 [INFO] fp: 57
+2026-09-29 21:26:56,448 [INFO] tn: 17
+2026-09-29 21:26:56,448 [INFO] fn: 15
+2026-09-29 21:26:56,448 [INFO] 
+--- POST-TRAINING PROTECTED ARTIFACT INTEGRITY CHECK ---
+2026-09-29 21:26:56,472 [INFO] All 45 protected artifacts verified 100% UNCHANGED.
+2026-09-29 21:26:56,484 [INFO] Training report successfully written to C:\Users\Ullas gowda\OneDrive\Desktop\Major Project\datasets\processed\model_results\str\str_cxr_training_report.md
+2026-09-29 21:26:56,484 [INFO] STR MODEL A TRAINING COMPLETE.

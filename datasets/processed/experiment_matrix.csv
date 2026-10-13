@@ -1,0 +1,8 @@
+experiment_id,branch_name,modality_inputs,target_label,eligible_sample_size,split_unit,baseline_architecture,primary_metric,xai_method
+EXP-01,Model A (CXR Only),First Normal Chest Radiograph (XC/CR/DX),dst_pheno_rifampicin (R vs S),2284,patient_id (70/10/20 Grouped),ResNet-18 / EfficientNet-B0 (ImageNet Pre-trained),ROC-AUC,Grad-CAM (Model-associated visual features)
+EXP-02A,Model B1 (Raw Genomics Primary),"Lineage + Parsed SNP Mutations (rpoB, katG, etc.) [Excludes wgs_rif]",dst_pheno_rifampicin (R vs S),2284,patient_id (70/10/20 Grouped),XGBoost / LightGBM Classifier,ROC-AUC,TreeSHAP Feature Importance
+EXP-02B,Model B2 (Genotype Call Benchmark),Raw Genomics + wgs_rifampicin bioinformatic call,dst_pheno_rifampicin (R vs S),2284,patient_id (70/10/20 Grouped),XGBoost Classifier (Benchmark),ROC-AUC,SHAP Values
+EXP-03A,Model C1 (PRIMARY Late Fusion),CXR Prob (Model A) + Raw Genomics Prob (Model B1),dst_pheno_rifampicin (R vs S),2284,patient_id (70/10/20 Grouped),Logistic Meta-Learner / Weighted Probability Ensemble,ROC-AUC,Modality Weighting + Dual Grad-CAM & SHAP
+EXP-03B,Model C2 (Secondary Early Fusion),ResNet Bottleneck Embedding (512-dim) + Genomic Dense Vector,dst_pheno_rifampicin (R vs S),2284,patient_id (70/10/20 Grouped),PyTorch Joint Projection MLP (Secondary/Optional),ROC-AUC,Integrated Gradients
+EXP-04,Secondary Target 1: Isoniazid,CXR + Raw Genomics (Late Probability Fusion),dst_pheno_isoniazid (R vs S),2260,patient_id (70/10/20 Grouped),ResNet-18 + XGBoost Late Fusion,ROC-AUC,Grad-CAM + SHAP
+EXP-05,Secondary Target 2: Ethambutol,CXR + Raw Genomics (Late Probability Fusion),dst_pheno_ethambutol (R vs S),2168,patient_id (70/10/20 Grouped),ResNet-18 + XGBoost Late Fusion,ROC-AUC,Grad-CAM + SHAP

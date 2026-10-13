@@ -1,0 +1,5 @@
+antibiotic,rows,unique_conditions,unique_patients,duplicate_conditions,duplicate_patients,resistant,sensitive,missing_target,feature_count,missing_feature_values,infinite_feature_values,split_condition_mismatch,split_patient_mismatch,train_patients,val_patients,test_patients,train_val_patient_overlap,train_test_patient_overlap,val_test_patient_overlap,cxr_found,cxr_missing,leakage_status,overall_status
+INH,2251,2251,2250,0,1,1256,995,0,36,0,0,0,0,1571,227,452,0,0,0,2251,0,CLEAN,PASS
+EMB,2172,2172,2171,0,1,769,1403,0,36,0,0,0,0,1504,224,443,0,0,0,2172,0,CLEAN,PASS
+STR,970,970,969,0,1,604,366,0,36,0,0,0,0,679,110,180,0,0,0,970,0,CLEAN,PASS
+PZA,906,906,906,0,0,409,497,0,36,0,0,0,0,644,94,168,0,0,0,906,0,CLEAN,PASS

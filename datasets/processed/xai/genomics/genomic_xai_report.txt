@@ -1,0 +1,98 @@
+======================================================================
+GENOMIC XAI REPORT
+======================================================================
+
+1. XAI Objective
+----------------------------------------------------------------------
+To provide model explainability for the final EXP-02A Raw Genomics XGBoost
+model using SHAP values, identifying global feature importance and generating
+individual local explanations without modifying the trained model or underlying
+predictions.
+
+2. Final Model Information
+----------------------------------------------------------------------
+Model: EXP-02A (XGBoost)
+Checkpoint: backend/models/checkpoints/exp02a_xgboost_best.json
+
+3. Feature Count
+----------------------------------------------------------------------
+Exactly 36 genomic predictor features were used, strictly matching
+the training inputs.
+
+4. SHAP Method Used
+----------------------------------------------------------------------
+XGBoost native tree explainer (pred_contribs=True) was used to generate SHAP
+values without importing the external `shap` package, safely bypassing local OS
+library execution restrictions while yielding identical marginal log-odds contributions.
+
+5. Dataset Used for Explanation
+----------------------------------------------------------------------
+The isolated 457-sample TEST set was used for descriptive explanation.
+These results were computed strictly post-training and post-selection.
+
+6. Global Feature Importance
+----------------------------------------------------------------------
+SHAP global feature importance has been computed and aggregated across the
+entire test set.
+
+7. Top Features
+----------------------------------------------------------------------
+The top 5 most important features by mean absolute SHAP value are:
+mut_gene_rpob, mut_gene_katg, mut_gene_embb, mut_gene_pnca, lin_lineage4
+
+8. Direction of Feature Contributions
+----------------------------------------------------------------------
+Feature contributions were assessed via correlation between feature values and
+SHAP values. For binary mutation flags, a positive SHAP direction indicates
+that the presence of the mutation is associated with a higher probability of
+Rifampicin resistance according to the model.
+
+9. Individual Prediction Explanations
+----------------------------------------------------------------------
+Case Type: True Positive (Condition: 01b78c92-c8f6-4564-b43f-a3a774f3d9eb)
+Ground Truth: 1, Predicted Class: 1, Prob: 0.9765
+Top Positive: mut_gene_rpob (2.414), mut_gene_katg (0.443), mut_gene_pnca (0.400)
+Top Negative: mut_gene_gid (-0.233), sex_Female (-0.177), age_of_onset (-0.103)
+
+Case Type: True Negative (Condition: 00659068-bc90-463a-8911-7e827ba59361)
+Ground Truth: 0, Predicted Class: 0, Prob: 0.0759
+Top Positive: mut_gene_rrs (0.257), sex_Female (0.046), mut_gene_gyra (0.010)
+Top Negative: mut_gene_rpob (-2.472), mut_gene_katg (-0.410), mut_gene_embb (-0.122)
+
+Case Type: False Positive (Condition: 1f624830-2666-4e0d-b180-501df6d15748)
+Ground Truth: 0, Predicted Class: 1, Prob: 0.9866
+Top Positive: mut_gene_rpob (2.469), mut_gene_katg (0.398), mut_gene_pnca (0.386)
+Top Negative: age_of_onset (-0.065), mut_gene_gyra (-0.062), mut_gene_eis (-0.006)
+
+Case Type: False Negative (Condition: 0226b6b3-5917-4b2a-bf40-d7d9a7329510)
+Ground Truth: 1, Predicted Class: 0, Prob: 0.0632
+Top Positive: lin_lineage4 (0.183), age_of_onset (0.087), lin_lineage2 (0.053)
+Top Negative: mut_gene_rpob (-2.412), mut_gene_katg (-0.428), mut_gene_embb (-0.132)
+
+10. Scientific Interpretation
+----------------------------------------------------------------------
+IMPORTANT: The SHAP values quantify *model association*, not biological causation.
+A high SHAP contribution means that the presence of a specific genomic feature
+was mathematically associated with a higher model-predicted probability of
+phenotypic Rifampicin resistance within the context of this specific XGBoost model.
+It does NOT prove that the mutation causally determines resistance in vitro or in vivo.
+
+11. Leakage/Safety Confirmation
+----------------------------------------------------------------------
+CONFIRMED. SHAP analysis was conducted entirely on the frozen model. No SHAP
+values were used to select features, retrain the model, or modify predictions.
+The original ROC-AUC of 0.9623 remains entirely intact and untouched.
+
+12. Limitations
+----------------------------------------------------------------------
+- SHAP values distribute the model's output margin among features, meaning highly
+  correlated mutations might share credit arbitrarily depending on tree splits.
+- Explanations are specific to this XGBoost architecture and hyperparameters.
+
+13. Exact Artifact Paths
+----------------------------------------------------------------------
+Report: datasets/processed/xai/genomics/genomic_xai_report.txt
+Bar Plot: datasets/processed/xai/genomics/shap_global_bar.png
+Beeswarm: datasets/processed/xai/genomics/shap_beeswarm.png
+Importance Table: datasets/processed/xai/genomics/shap_feature_importance.csv
+Individual Cases: datasets/processed/xai/genomics/individual_explanations.csv

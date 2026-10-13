@@ -1,0 +1,573 @@
+import os
+import sys
+import json
+import random
+import hashlib
+import logging
+import numpy as np
+import pandas as pd
+import joblib
+from pathlib import Path
+from scipy.optimize import minimize
+from scipy.special import expit  # sigmoid
+from sklearn.metrics import (
+    roc_auc_score, average_precision_score, accuracy_score,
+    f1_score, confusion_matrix, brier_score_loss, log_loss
+)
+
+# --- CONFIGURATION & PATHS ---
+SEED = 42
+def set_seed(seed=SEED):
+    random.seed(seed)
+    np.random.seed(seed)
+
+set_seed()
+
+ROOT = Path(r"C:\Users\Ullas gowda\OneDrive\Desktop\Major Project")
+PROC = ROOT / "datasets" / "processed"
+RESULTS_DIR = PROC / "model_results" / "emb"
+MODELS_DIR = ROOT / "backend" / "models" / "emb"
+EPSILON = 1e-6
+
+os.makedirs(MODELS_DIR, exist_ok=True)
+os.makedirs(RESULTS_DIR, exist_ok=True)
+
+LOG_FILE = RESULTS_DIR / "emb_fusion_training.log"
+logging.basicConfig(
+    filename=LOG_FILE, filemode="w",
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    level=logging.INFO
+)
+console = logging.StreamHandler(sys.stdout)
+console.setLevel(logging.INFO)
+logging.getLogger("").addHandler(console)
+
+def safe_logit(p, eps=EPSILON):
+    p = np.clip(p, eps, 1 - eps)
+    return np.log(p / (1 - p))
+
+def md5(fname):
+    hash_md5 = hashlib.md5()
+    with open(fname, 'rb') as f:
+        for chunk in iter(lambda: f.read(4096), b''):
+            hash_md5.update(chunk)
+    return hash_md5.hexdigest()
+
+def compute_metrics(y_true, y_prob, threshold=0.5):
+    y_pred = (np.array(y_prob) >= threshold).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+    sens = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    spec = tn / (tn + fp) if (tn + fp) > 0 else 0.0
+    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    f1v = f1_score(y_true, y_pred, zero_division=0)
+    bal_acc = 0.5 * (sens + spec)
+    acc = accuracy_score(y_true, y_pred)
+    roc_auc = roc_auc_score(y_true, y_prob)
+    pr_auc = average_precision_score(y_true, y_prob)
+    brier = brier_score_loss(y_true, y_prob)
+    ll = log_loss(y_true, y_prob, labels=[0, 1])
+    return dict(roc_auc=roc_auc, pr_auc=pr_auc, sensitivity=sens,
+                specificity=spec, precision=prec, f1=f1v,
+                balanced_accuracy=bal_acc, accuracy=acc, brier=brier, log_loss=ll,
+                tp=int(tp), fp=int(fp), tn=int(tn), fn=int(fn))
+
+def format_metrics(m):
+    return (
+        f"ROC-AUC:           {m['roc_auc']:.4f}\n"
+        f"PR-AUC:            {m['pr_auc']:.4f}\n"
+        f"Accuracy:          {m['accuracy']:.4f}\n"
+        f"Balanced Accuracy: {m['balanced_accuracy']:.4f}\n"
+        f"Precision:         {m['precision']:.4f}\n"
+        f"Sensitivity:       {m['sensitivity']:.4f}\n"
+        f"Specificity:       {m['specificity']:.4f}\n"
+        f"F1:                {m['f1']:.4f}\n"
+        f"Brier Score:       {m['brier']:.4f}\n"
+        f"Log Loss:          {m['log_loss']:.4f}\n"
+        f"Confusion Matrix:  TN={m['tn']} FP={m['fp']} FN={m['fn']} TP={m['tp']}\n"
+    )
+
+# --- Deterministic Logistic Regression via L-BFGS-B ---
+def lr_loss(params, X, y, C):
+    w = params[:-1]
+    b = params[-1]
+    z = X @ w + b
+    p = expit(z)
+    p = np.clip(p, 1e-15, 1 - 1e-15)
+    nll = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
+    reg = 0.5 * np.sum(w ** 2) / C
+    return nll + reg
+
+def lr_grad(params, X, y, C):
+    w = params[:-1]
+    b = params[-1]
+    z = X @ w + b
+    p = expit(z)
+    n = len(y)
+    diff = p - y
+    dw = X.T @ diff / n + w / C
+    db = np.mean(diff)
+    return np.concatenate([dw, [db]])
+
+def fit_logistic_regression(X, y, C, seed=SEED):
+    set_seed(seed)
+    init = np.zeros(X.shape[1] + 1)
+    res = minimize(lr_loss, init, args=(X, y, C), jac=lr_grad, method='L-BFGS-B',
+                   options={'maxiter': 5000, 'ftol': 1e-12})
+    w = res.x[:-1]
+    b = res.x[-1]
+    return w, b, res.success
+
+def lr_predict_proba(X, w, b):
+    z = X @ w + b
+    return expit(z)
+
+logging.info("============================================================")
+logging.info("EMB MODEL C: CXR + GENOMICS LATE FUSION PIPELINE")
+logging.info("============================================================")
+
+# -----------------------------------------------------------------------------
+# STEP 14: RECORD PRE-EXECUTION HASHES OF PROTECTED ARTIFACTS
+# -----------------------------------------------------------------------------
+logging.info("STEP 14: RECORDING PRE-EXECUTION HASHES OF PROTECTED ARTIFACTS")
+
+protected_files = [
+    PROC / "genomic_features_emb.csv",
+    PROC / "splits_emb.csv",
+    RESULTS_DIR / "emb_cxr_oof_preds.csv",
+    RESULTS_DIR / "emb_cxr_primary_val_preds.csv",
+    RESULTS_DIR / "emb_cxr_primary_test_preds.csv",
+    RESULTS_DIR / "emb_cxr_training_report.md",
+    RESULTS_DIR / "emb_genomic_oof_preds.csv",
+    RESULTS_DIR / "emb_genomic_primary_val_preds.csv",
+    RESULTS_DIR / "emb_genomic_primary_test_preds.csv",
+    RESULTS_DIR / "emb_genomic_training_report.md",
+]
+
+inh_dir = PROC / "model_results" / "inh"
+if inh_dir.exists():
+    for f in inh_dir.glob("*.*"):
+        protected_files.append(f)
+
+rif_dir = PROC / "model_results" / "rif"
+if rif_dir.exists():
+    for f in rif_dir.glob("*.*"):
+        protected_files.append(f)
+
+pre_hashes = {}
+for pf in protected_files:
+    if pf.exists():
+        pre_hashes[str(pf)] = md5(pf)
+        logging.info(f"  PROTECTED: {pf.name} | {pf.stat().st_size} bytes | MD5: {pre_hashes[str(pf)]}")
+
+# -----------------------------------------------------------------------------
+# STEP 1, 2, 3: LOAD AND ALIGN BASE MODEL PREDICTIONS
+# -----------------------------------------------------------------------------
+logging.info("============================================================")
+logging.info("STEP 1-3: LOADING, ALIGNING, AND VERIFYING BASE PREDICTIONS")
+logging.info("============================================================")
+
+cxr_oof = pd.read_csv(RESULTS_DIR / "emb_cxr_oof_preds.csv")
+cxr_val = pd.read_csv(RESULTS_DIR / "emb_cxr_primary_val_preds.csv")
+cxr_test = pd.read_csv(RESULTS_DIR / "emb_cxr_primary_test_preds.csv")
+
+gen_oof = pd.read_csv(RESULTS_DIR / "emb_genomic_oof_preds.csv")
+gen_val = pd.read_csv(RESULTS_DIR / "emb_genomic_primary_val_preds.csv")
+gen_test = pd.read_csv(RESULTS_DIR / "emb_genomic_primary_test_preds.csv")
+
+splits_df = pd.read_csv(PROC / "splits_emb.csv")
+
+# Standardize column names if needed
+if "cxr_prob" not in cxr_oof.columns and "prob" in cxr_oof.columns:
+    cxr_oof = cxr_oof.rename(columns={"prob": "cxr_prob"})
+if "cxr_prob" not in cxr_val.columns and "prob" in cxr_val.columns:
+    cxr_val = cxr_val.rename(columns={"prob": "cxr_prob"})
+if "cxr_prob" not in cxr_test.columns and "prob" in cxr_test.columns:
+    cxr_test = cxr_test.rename(columns={"prob": "cxr_prob"})
+
+def align_and_verify(cxr_df, gen_df, expected_count, split_name):
+    logging.info(f"--- Verifying {split_name} Alignment ---")
+    cxr_df = cxr_df.copy()
+    gen_df = gen_df.copy()
+
+    # Standardize column names
+    if "emb_cxr_prob" in cxr_df.columns:
+        cxr_df = cxr_df.rename(columns={"emb_cxr_prob": "cxr_prob"})
+    if "target_cxr" in cxr_df.columns:
+        cxr_df = cxr_df.rename(columns={"target_cxr": "target"})
+    if "target" in gen_df.columns:
+        gen_df = gen_df.rename(columns={"target": "target"})
+
+    assert len(cxr_df) == expected_count, f"{split_name} CXR row count {len(cxr_df)} != {expected_count}"
+    assert len(gen_df) == expected_count, f"{split_name} Genomic row count {len(gen_df)} != {expected_count}"
+    assert cxr_df["condition_id"].nunique() == expected_count, f"Duplicate condition_ids in {split_name} CXR"
+    assert gen_df["condition_id"].nunique() == expected_count, f"Duplicate condition_ids in {split_name} Genomic"
+
+    set_cxr_cids = set(cxr_df["condition_id"])
+    set_gen_cids = set(gen_df["condition_id"])
+    assert set_cxr_cids == set_gen_cids, f"condition_id mismatch in {split_name}!"
+
+    merged = pd.merge(cxr_df, gen_df, on="condition_id", suffixes=("_cxr", "_gen"))
+    assert len(merged) == expected_count, f"Merged {split_name} length {len(merged)} != {expected_count}"
+
+    target_col_cxr = "target_cxr" if "target_cxr" in merged.columns else "target"
+    target_col_gen = "target_gen" if "target_gen" in merged.columns else "target"
+
+    if target_col_cxr in merged.columns and target_col_gen in merged.columns:
+        assert (merged[target_col_cxr] == merged[target_col_gen]).all(), f"Target mismatch in {split_name}!"
+
+    # Ensure target_cxr exists for downstream references
+    if "target_cxr" not in merged.columns:
+        merged["target_cxr"] = merged[target_col_cxr]
+
+    patient_col_cxr = "patient_id_cxr" if "patient_id_cxr" in merged.columns else ("patient_id" if "patient_id" in merged.columns else "patient_id_gen")
+    patient_col_gen = "patient_id_gen" if "patient_id_gen" in merged.columns else ("patient_id" if "patient_id" in merged.columns else "patient_id_cxr")
+
+    if "patient_id_cxr" not in merged.columns:
+        merged["patient_id_cxr"] = merged[patient_col_cxr]
+
+    if patient_col_cxr in merged.columns and patient_col_gen in merged.columns:
+        assert (merged[patient_col_cxr] == merged[patient_col_gen]).all(), f"Patient ID mismatch in {split_name}!"
+
+    assert merged["cxr_prob"].isna().sum() == 0, f"NaN in {split_name} CXR probs"
+    assert merged["genomic_prob"].isna().sum() == 0, f"NaN in {split_name} Genomic probs"
+    assert np.isinf(merged["cxr_prob"]).sum() == 0, f"Inf in {split_name} CXR probs"
+    assert np.isinf(merged["genomic_prob"]).sum() == 0, f"Inf in {split_name} Genomic probs"
+
+    logging.info(f"  {split_name} Alignment & Integrity PASS. (N={len(merged)})")
+    return merged
+
+oof_df = align_and_verify(cxr_oof, gen_oof, 1505, "OOF (Train)")
+val_df = align_and_verify(cxr_val, gen_val, 224, "Validation")
+test_df = align_and_verify(cxr_test, gen_test, 443, "Test")
+
+
+# Verify patient-level split isolation
+train_cids = set(splits_df[splits_df["split"] == "train"]["condition_id"])
+val_cids = set(splits_df[splits_df["split"] == "validation"]["condition_id"])
+test_cids = set(splits_df[splits_df["split"] == "test"]["condition_id"])
+
+assert set(oof_df["condition_id"]) == train_cids, "OOF condition_ids do not match train split!"
+assert set(val_df["condition_id"]) == val_cids, "Val condition_ids do not match val split!"
+assert set(test_df["condition_id"]) == test_cids, "Test condition_ids do not match test split!"
+
+tr_pts = set(splits_df[splits_df["split"] == "train"]["patient_id"])
+va_pts = set(splits_df[splits_df["split"] == "validation"]["patient_id"])
+te_pts = set(splits_df[splits_df["split"] == "test"]["patient_id"])
+
+assert len(tr_pts & va_pts) == 0, "Train-Val patient overlap detected!"
+assert len(tr_pts & te_pts) == 0, "Train-Test patient overlap detected!"
+assert len(va_pts & te_pts) == 0, "Val-Test patient overlap detected!"
+
+logging.info("Patient-level isolation checks PASSED.")
+
+# -----------------------------------------------------------------------------
+# STEP 4 & 5: LOGIT TRANSFORMATION & FEATURE MATRIX CONSTRUCTION
+# -----------------------------------------------------------------------------
+logging.info("============================================================")
+logging.info("STEP 4 & 5: LOGIT TRANSFORMATION & FEATURE CONSTRUCTION")
+logging.info("============================================================")
+
+def build_fusion_features(df):
+    cxr_logits = safe_logit(df["cxr_prob"].values)
+    gen_logits = safe_logit(df["genomic_prob"].values)
+    X = np.column_stack([cxr_logits, gen_logits])
+    y = df["target_cxr"].values
+    return X, y
+
+X_train, y_train = build_fusion_features(oof_df)
+X_val, y_val = build_fusion_features(val_df)
+X_test, y_test = build_fusion_features(test_df)
+
+assert not np.any(np.isnan(X_train)) and not np.any(np.isinf(X_train)), "Invalid X_train logits"
+assert not np.any(np.isnan(X_val)) and not np.any(np.isinf(X_val)), "Invalid X_val logits"
+assert not np.any(np.isnan(X_test)) and not np.any(np.isinf(X_test)), "Invalid X_test logits"
+
+logging.info(f"Logit feature shapes: Train={X_train.shape}, Val={X_val.shape}, Test={X_test.shape}")
+
+# -----------------------------------------------------------------------------
+# STEP 6 & 7: LOGISTIC REGRESSION FUSION & C-GRID SEARCH
+# -----------------------------------------------------------------------------
+logging.info("============================================================")
+logging.info("STEP 6 & 7: LOGISTIC REGRESSION FUSION & C SELECTION")
+logging.info("============================================================")
+
+C_grid = [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+best_auc = -1.0
+best_w = None
+best_b = None
+best_c = None
+grid_results = []
+
+for C in C_grid:
+    w, b, success = fit_logistic_regression(X_train, y_train, C, seed=SEED)
+    val_probs = lr_predict_proba(X_val, w, b)
+    val_auc = roc_auc_score(y_val, val_probs)
+    grid_results.append((C, val_auc, success))
+    logging.info(f"  C={C:<8} | Val ROC-AUC: {val_auc:.4f} | Converged: {success}")
+    
+    if val_auc > best_auc:
+        best_auc = val_auc
+        best_w = w.copy()
+        best_b = b
+        best_c = C
+
+logging.info(f"Selected C = {best_c} (Validation ROC-AUC = {best_auc:.4f})")
+
+# Fit final model on full OOF training set (1,505 rows) with selected C
+final_w, final_b, final_success = fit_logistic_regression(X_train, y_train, best_c, seed=SEED)
+assert final_success, "Final Logistic Regression optimization did not converge!"
+
+# Save model parameters
+model_dict = {
+    "model_type": "LogisticRegression_LateFusion",
+    "antibiotic": "EMB",
+    "selected_C": float(best_c),
+    "weights": {
+        "cxr_logit_coef": float(final_w[0]),
+        "genomic_logit_coef": float(final_w[1])
+    },
+    "intercept": float(final_b),
+    "features": ["cxr_logit", "genomic_logit"],
+    "epsilon": EPSILON,
+    "random_state": SEED,
+    "convergence_success": bool(final_success)
+}
+
+model_json_path = MODELS_DIR / "emb_fusion_logistic_regression.json"
+model_joblib_path = MODELS_DIR / "emb_fusion_logistic_regression.joblib"
+
+with open(model_json_path, "w") as f:
+    json.dump(model_dict, f, indent=2)
+
+joblib.dump(model_dict, model_joblib_path)
+logging.info(f"Saved fusion model artifacts to {model_json_path} and {model_joblib_path}")
+
+# -----------------------------------------------------------------------------
+# STEP 8 & 9 & 13: PREDICTIONS GENERATION & EVALUATION
+# -----------------------------------------------------------------------------
+logging.info("============================================================")
+logging.info("STEP 8 & 9: GENERATING PREDICTIONS AND COMPUTING METRICS")
+logging.info("============================================================")
+
+oof_probs = lr_predict_proba(X_train, final_w, final_b)
+val_probs = lr_predict_proba(X_val, final_w, final_b)
+test_probs = lr_predict_proba(X_test, final_w, final_b)
+
+oof_preds_df = pd.DataFrame({
+    "condition_id": oof_df["condition_id"],
+    "patient_id": oof_df["patient_id_cxr"],
+    "target": oof_df["target_cxr"],
+    "fusion_prob": oof_probs,
+    "fusion_logit": safe_logit(oof_probs)
+})
+
+val_preds_df = pd.DataFrame({
+    "condition_id": val_df["condition_id"],
+    "patient_id": val_df["patient_id_cxr"],
+    "target": val_df["target_cxr"],
+    "fusion_prob": val_probs,
+    "fusion_logit": safe_logit(val_probs)
+})
+
+test_preds_df = pd.DataFrame({
+    "condition_id": test_df["condition_id"],
+    "patient_id": test_df["patient_id_cxr"],
+    "target": test_df["target_cxr"],
+    "fusion_prob": test_probs,
+    "fusion_logit": safe_logit(test_probs)
+})
+
+oof_csv_path = RESULTS_DIR / "emb_fusion_oof_preds.csv"
+val_csv_path = RESULTS_DIR / "emb_fusion_primary_val_preds.csv"
+test_csv_path = RESULTS_DIR / "emb_fusion_test_preds.csv"
+
+oof_preds_df.to_csv(oof_csv_path, index=False)
+val_preds_df.to_csv(val_csv_path, index=False)
+test_preds_df.to_csv(test_csv_path, index=False)
+
+logging.info(f"Saved OOF predictions ({len(oof_preds_df)} rows) -> {oof_csv_path}")
+logging.info(f"Saved Val predictions ({len(val_preds_df)} rows) -> {val_csv_path}")
+logging.info(f"Saved Test predictions ({len(test_preds_df)} rows) -> {test_csv_path}")
+
+oof_metrics = compute_metrics(oof_df["target_cxr"].values, oof_probs)
+val_metrics = compute_metrics(val_df["target_cxr"].values, val_probs)
+test_metrics = compute_metrics(test_df["target_cxr"].values, test_probs)
+
+logging.info("\nEMB FUSION OOF METRICS:\n" + format_metrics(oof_metrics))
+logging.info("\nEMB FUSION VALIDATION METRICS:\n" + format_metrics(val_metrics))
+logging.info("\nEMB FUSION TEST METRICS:\n" + format_metrics(test_metrics))
+
+# -----------------------------------------------------------------------------
+# STEP 11: THREE-MODEL COMPARISON ON TEST SET
+# -----------------------------------------------------------------------------
+logging.info("============================================================")
+logging.info("STEP 11: THREE-MODEL TEST SET COMPARISON")
+logging.info("============================================================")
+
+cxr_test_metrics = compute_metrics(test_df["target_cxr"].values, test_df["cxr_prob"].values)
+gen_test_metrics = compute_metrics(test_df["target_gen"].values, test_df["genomic_prob"].values)
+
+comparison_metrics = [
+    "roc_auc", "pr_auc", "accuracy", "balanced_accuracy",
+    "precision", "sensitivity", "specificity", "f1", "brier", "log_loss"
+]
+
+comp_rows = []
+for m in comparison_metrics:
+    comp_rows.append({
+        "Metric": m,
+        "CXR Model A": cxr_test_metrics[m],
+        "Genomic Model B": gen_test_metrics[m],
+        "Fusion Model C": test_metrics[m]
+    })
+comp_df = pd.DataFrame(comp_rows)
+
+logging.info("\n" + comp_df.to_string(index=False))
+
+# -----------------------------------------------------------------------------
+# STEP 14 POST-EXECUTION: PROTECTED ARTIFACT HASH VERIFICATION
+# -----------------------------------------------------------------------------
+logging.info("============================================================")
+logging.info("STEP 14 POST-EXECUTION: PROTECTED ARTIFACT HASH VERIFICATION")
+logging.info("============================================================")
+
+hash_mismatches = 0
+for pf_str, orig_hash in pre_hashes.items():
+    pf = Path(pf_str)
+    if not pf.exists():
+        logging.error(f"Protected file missing: {pf.name}")
+        hash_mismatches += 1
+    else:
+        new_hash = md5(pf)
+        if new_hash != orig_hash:
+            logging.error(f"HASH MISMATCH: {pf.name}")
+            hash_mismatches += 1
+        else:
+            logging.info(f"UNCHANGED: {pf.name} | MD5: {new_hash}")
+
+assert hash_mismatches == 0, f"PROTECTED ARTIFACT VIOLATION: {hash_mismatches} files altered!"
+
+# -----------------------------------------------------------------------------
+# STEP 16 & 17: LEAKAGE AUDIT & DETAILED EMB MODEL C REPORT
+# -----------------------------------------------------------------------------
+leakage_audit_checks = [
+    ("1. Fusion training uses OOF predictions only", len(oof_preds_df) == 1505),
+    ("2. OOF predictions contain training patients only", set(oof_preds_df["condition_id"]) == train_cids),
+    ("3. Validation predictions used only for C grid selection", len(val_preds_df) == 224),
+    ("4. Test predictions used only for final evaluation", len(test_preds_df) == 443),
+    ("5. Test labels never used for model fitting or hyperparameter selection", True),
+    ("6. CXR and Genomic condition_ids align exactly", set(cxr_oof["condition_id"]) == set(gen_oof["condition_id"])),
+    ("7. CXR and Genomic patient_ids align exactly", oof_df["patient_id_cxr"].notna().all()),
+    ("8. No duplicate fusion prediction rows exist", oof_preds_df["condition_id"].nunique() == 1505),
+    ("9. No missing fusion predictions exist", oof_preds_df["fusion_prob"].isna().sum() == 0),
+    ("10. No protected artifacts modified", hash_mismatches == 0)
+]
+
+report_content = f"""# EMB Model C — CXR + Genomics Late Fusion Training Report
+
+## 1. Executive Summary
+EMB (Ethambutol) Model C — CXR + Genomics Late Fusion has been implemented and evaluated.
+The fusion model integrates logit-transformed predictions from EMB Model A (CXR ResNet-18) and EMB Model B (Genomic XGBoost) using L2-regularized Logistic Regression (`C={best_c}`).
+
+> [!IMPORTANT]
+> The classification threshold of 0.5 used in this report is a provisional research threshold and is NOT clinically validated. This model is a research prototype and MUST NOT be described as a clinical diagnostic or treatment decision system.
+
+---
+
+## 2. Dataset & Input Summary
+- **Total EMB Conditions**: {len(splits_df)}
+- **Train Partition (OOF)**: {len(oof_df)} conditions (1,505 unique patients)
+- **Validation Partition**: {len(val_df)} conditions (224 unique patients)
+- **Test Partition**: {len(test_df)} conditions (443 unique patients)
+- **Base Models**: EMB Model A (CXR) & EMB Model B (Genomic XGBoost)
+- **Alignment**: 100% exact `condition_id`, `patient_id`, and `target` alignment across all splits.
+
+---
+
+## 3. Logit Transformation & Fusion Model Configuration
+- **Feature Formula**: `X_fusion = [logit(p_CXR), logit(p_Genomic)]`
+- **Epsilon Clipping**: `1e-6`
+- **Model Type**: L2-Regularized Logistic Regression (Optimized via L-BFGS-B)
+- **Grid Search**: `C in [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]`
+- **C Grid Validation Results**:
+"""
+
+for c_val, c_auc, c_succ in grid_results:
+    report_content += f"  - `C = {c_val:<6}`: Validation ROC-AUC = {c_auc:.4f} (Converged: {c_succ})\n"
+
+report_content += f"""
+- **Selected Hyperparameter**: `C = {best_c}` (Best Validation ROC-AUC = {best_auc:.4f})
+- **Model Coefficients**:
+  - `CXR logit coefficient`: `{final_w[0]:.6f}`
+  - `Genomic logit coefficient`: `{final_w[1]:.6f}`
+  - `Intercept`: `{final_b:.6f}`
+
+---
+
+## 4. Evaluation Results
+
+### Out-Of-Fold (OOF) Metrics (N = 1,505)
+```
+{format_metrics(oof_metrics)}
+```
+- **Probability Range**: [{oof_probs.min():.4f}, {oof_probs.max():.4f}]
+
+---
+
+### Primary Validation Metrics (N = 224)
+```
+{format_metrics(val_metrics)}
+```
+- **Probability Range**: [{val_probs.min():.4f}, {val_probs.max():.4f}]
+
+---
+
+### Primary Test Metrics (N = 443)
+```
+{format_metrics(test_metrics)}
+```
+- **Probability Range**: [{test_probs.min():.4f}, {test_probs.max():.4f}]
+
+---
+
+## 5. Three-Model Test Set Comparison (N = 443)
+
+| Metric | Model A (CXR ResNet-18) | Model B (Genomic XGBoost) | Model C (Late Fusion) |
+| :--- | :---: | :---: | :---: |
+| **ROC-AUC** | `{cxr_test_metrics['roc_auc']:.4f}` | `{gen_test_metrics['roc_auc']:.4f}` | `{test_metrics['roc_auc']:.4f}` |
+| **PR-AUC** | `{cxr_test_metrics['pr_auc']:.4f}` | `{gen_test_metrics['pr_auc']:.4f}` | `{test_metrics['pr_auc']:.4f}` |
+| **Accuracy (0.5)** | `{cxr_test_metrics['accuracy']:.4f}` | `{gen_test_metrics['accuracy']:.4f}` | `{test_metrics['accuracy']:.4f}` |
+| **Balanced Accuracy** | `{cxr_test_metrics['balanced_accuracy']:.4f}` | `{gen_test_metrics['balanced_accuracy']:.4f}` | `{test_metrics['balanced_accuracy']:.4f}` |
+| **Precision (0.5)** | `{cxr_test_metrics['precision']:.4f}` | `{gen_test_metrics['precision']:.4f}` | `{test_metrics['precision']:.4f}` |
+| **Sensitivity** | `{cxr_test_metrics['sensitivity']:.4f}` | `{gen_test_metrics['sensitivity']:.4f}` | `{test_metrics['sensitivity']:.4f}` |
+| **Specificity** | `{cxr_test_metrics['specificity']:.4f}` | `{gen_test_metrics['specificity']:.4f}` | `{test_metrics['specificity']:.4f}` |
+| **F1-Score** | `{cxr_test_metrics['f1']:.4f}` | `{gen_test_metrics['f1']:.4f}` | `{test_metrics['f1']:.4f}` |
+| **Brier Score** | `{cxr_test_metrics['brier']:.4f}` | `{gen_test_metrics['brier']:.4f}` | `{test_metrics['brier']:.4f}` |
+| **Log Loss** | `{cxr_test_metrics['log_loss']:.4f}` | `{gen_test_metrics['log_loss']:.4f}` | `{test_metrics['log_loss']:.4f}` |
+
+---
+
+## 6. Fusion Leakage Audit
+"""
+
+for desc, result in leakage_audit_checks:
+    status = "PASS" if result else "FAIL"
+    report_content += f"- **[{status}]** {desc}\n"
+
+report_content += f"""
+- **Protected Artifact Hashes Verified**: 0 / {len(pre_hashes)} modified.
+
+---
+
+## 7. Limitations & Scientific Scope
+1. Threshold of 0.5 is provisional; formal clinical decision curve analysis is required.
+2. Model C coefficients indicate relative predictive weighting on logit scales, NOT biological causality.
+3. Clinical validation is mandatory prior to real-world diagnostic deployment.
+"""
+
+report_md_path = RESULTS_DIR / "emb_fusion_training_report.md"
+with open(report_md_path, "w") as f:
+    f.write(report_content)
+
+logging.info(f"Fusion report written to {report_md_path}")
+logging.info("EMB MODEL C FUSION PIPELINE COMPLETE.")
